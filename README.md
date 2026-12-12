@@ -1,7 +1,7 @@
 # ✨ Marlony.apps — Aplicativos e Jogos
 
-Aplicação web *single-file* em HTML, CSS e JavaScript criada para apresentar os aplicativos e jogos Android do Marlony, com destaque para o **Quiz do Marlony**, catálogo de projetos com download direto de APKs, registro de atualizações e atalhos para o GitHub e o YouTube.
-
+Aplicação web criada para apresentar os aplicativos e jogos Android do Marlony, com destaque para o **Quiz do Marlony**, catálogo de projetos com download direto de APKs, registro de atualizações e atalhos para o GitHub e o YouTube.
+https://marlonyyy.github.io/Marlony.Apps/
 ## 🌟 Funcionalidades
 
 * **Navegação horizontal em 3 telas (*slides*)**: transição lateral deslizante entre **Início**, **Apps** e **Atualizações**, controlada pela barra superior em pílulas expansíveis, setas laterais, indicadores inferiores ou teclas de seta (`←` / `→`).
