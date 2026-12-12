@@ -1,4 +1,4 @@
-# 📱 Aplicativos e Jogos — Marlony
+# 📱 Marlony.Apps
 
 > **Vitrine oficial e exclusiva** onde eu mesmo publico, atualizo e disponibilizo os meus próprios aplicativos e jogos em formato **APK** para Android.
 https://marlonyyy.github.io/APPS-DO-MARLONY/
