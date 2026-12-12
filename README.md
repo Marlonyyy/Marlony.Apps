@@ -1,48 +1,18 @@
-# 📱 Marlony.Apps
+# ✨ Marlony.apps — Aplicativos e Jogos
 
-> **Vitrine oficial e exclusiva** onde eu mesmo publico, atualizo e disponibilizo os meus próprios aplicativos e jogos em formato **APK** para Android.
-https://marlonyyy.github.io/Marlony.Apps/
+Aplicação web *single-file* em HTML, CSS e JavaScript criada para apresentar os aplicativos e jogos Android do Marlony, com destaque para o **Quiz do Marlony**, catálogo de projetos com download direto de APKs, registro de atualizações e atalhos para o GitHub e o YouTube.
 
----
+## 🌟 Funcionalidades
 
-## 🎯 Sobre o Projeto
-
-Este site funciona como um **hub pessoal de distribuição direta** criado por **Marlony**. Aqui **ninguém mais publica APKs**: todo o catálogo, versões, novidades e arquivos para download pertencem exclusivamente aos meus projetos autorais.
-
-### O que você encontra por aqui:
-* ⭐ **Aplicativo Principal em Destaque:** Espaço principal para apresentar o app carro-chefe com versão, descrição e download rápido.
-* 🎮 **Catálogo de Apps e Jogos:** Cards organizados para jogos, utilitários e experimentos próprios com versão visível e botão animado de download.
-* 🆕 **Painel Lateral de Atualizações:** Gaveta deslizante com histórico de versões, datas e notas das melhorias lançadas.
-* ✨ **Visual Moderno e Responsivo:** Tema escuro (`#0f172a`), título com gradiente animado, barra de navegação *liquid glass* e botões com efeito elástico inspirados no *Material 3 Expressive*, adaptados para celular e computador.
-
----
-
-## 📦 Como Funciona a Publicação (Uso Exclusivo do Autor)
-
-1. **Adicione o arquivo `.apk` e a capa** do aplicativo ou jogo no repositório.
-2. **Atualize o `index.html`** com o nome, versão, descrição, imagem e link de download (`href="nome-do-app.apk"`).
-3. **Registre a novidade** no painel lateral de **Atualizações** (`changelog-item`) com data, versão e o que mudou.
-
----
-
-## 📲 Como Instalar um APK no Android
-
-1. Toque no botão **Baixar APK** do aplicativo ou jogo desejado.
-2. Abra o arquivo baixado na barra de notificações ou na pasta **Downloads**.
-3. Caso o Android peça permissão para instalar apps de fontes desconhecidas pelo navegador/gerenciador, autorize e confirme a instalação.
-
----
+* **Navegação horizontal em 3 telas (*slides*)**: transição lateral deslizante entre **Início**, **Apps** e **Atualizações**, controlada pela barra superior em pílulas expansíveis, setas laterais, indicadores inferiores ou teclas de seta (`←` / `→`).
+* **Destaque do Aplicativo Principal**: apresenta o **Quiz do Marlony** (versão **2.0.1**), capa ilustrativa com *fallback* visual caso a imagem não carregue, botão direto para baixar `Quiz_Do_Marlony_Versao_2.0.1.apk` e atalho para as novidades da versão.
+* **Catálogo de Apps e Jogos**: grade com 3 cartões de projetos (atualmente em desenvolvimento), versões indicadas e botões de download de APK com *feedback* visual e notificação *toast*.
+* **Atualizações dos Aplicativos**: registro cronológico de versões e melhorias, incluindo a atualização **v2.0.1** do *Quiz do Marlony* (22/11/2026) e melhorias gerais de desempenho (20/11/2026).
+* **Links externos no cabeçalho**: acesso rápido ao repositório no GitHub (`APPS-DO-MARLONY`) e ao canal no YouTube (`@MARLONYOFICIAL`).
 
 ## 🛠️ Tecnologias Utilizadas
 
-* **HTML5** — Estrutura da página, destaque principal, catálogo e gaveta de atualizações.
-* **CSS3** — Gradientes animados, *backdrop-filter* (*liquid glass*), grid responsivo e transições elásticas.
-* **JavaScript (Vanilla)** — Alternância do título, brilho dinâmico na barra de navegação, abertura/fechamento do painel de atualizações e animação dos botões de download.
-
----
-
----
-
-## 🤖 Créditos
-
-Projeto e descrição do `README.md` elaborados com auxílio do **Gemini**.
+* **HTML5** e **CSS3** (efeitos de vidro escuro, animações de transição e física de pressão/borda nos elementos interativos)
+* **Tailwind CSS** (via CDN, configurado em modo *dark* com paleta personalizada)
+* **JavaScript (Vanilla)**
+* **Google Fonts** (`Poppins`)
