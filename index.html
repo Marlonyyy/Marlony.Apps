@@ -37,12 +37,13 @@
         }
     </script>
     <style>
-        /* Evita salto horizontal quando a barra de rolagem aparece/desaparece */
+        /* Mantém a barra de rolagem estável em todas as abas (evita sumiço abrupto e salto lateral) */
         html {
+            overflow-y: scroll;
             scrollbar-gutter: stable;
         }
 
-        /* Mantém o rodapé sempre no fim da tela sem subir abruptamente em abas curtas */
+        /* Estrutura em altura total para manter o rodapé sempre na base da tela */
         body {
             min-height: 100vh;
             min-height: 100dvh;
@@ -51,7 +52,7 @@
             overflow-x: hidden;
         }
 
-        /* Botões da barra superior: boing fluido com largura exata e ícones centralizados */
+        /* Botões da barra de navegação: boing fluido com largura exata e ícones centralizados */
         nav .nav-pill {
             width: 2.5rem;
             min-width: 2.5rem;
@@ -150,7 +151,6 @@
 
         .header-nav-group {
             opacity: 1;
-            transform: translateY(0) scale(1);
             transition:
                 opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
                 transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
@@ -338,7 +338,7 @@
             transform: scaleX(1.12) scaleY(1.05) translateY(-1px);
         }
 
-        /* Indicadores de página inferiores com boing */
+        /* Indicadores de página inferiores com boing (Desktop) */
         .page-dot {
             width: 8px;
             height: 8px;
@@ -383,15 +383,19 @@
             position: relative;
             z-index: 1;
             flex: 1 0 auto;
-            transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
         }
 
         .slides-track {
             display: flex;
             align-items: flex-start;
             width: 300%;
+            flex: 1 0 auto;
             overflow: visible;
-            transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+            transition:
+                transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.68s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
 
@@ -399,7 +403,7 @@
             width: 33.333333%;
             flex-shrink: 0;
             overflow: visible;
-            transition: opacity 0.45s ease;
+            transition: opacity 0.55s ease;
         }
 
         .slide-panel.inactive-panel {
@@ -413,120 +417,119 @@
         }
 
         /* =========================================================
-           OTIMIZAÇÃO LEVE E RESPONSIVA PARA CELULAR (< 768px)
-           (Design de computador 100% preservado acima de 768px)
+           VERSÃO CELULAR OTIMIZADA (< 768px)
+           - Desktop (>= 768px) permanece 100% intocado
            ========================================================= */
         @media (max-width: 767px) {
-            /* Vidro otimizado: blur leve (12px) e fundo levemente mais sólido para GPU rápida */
+            /* Vidro otimizado e leve para GPU de celular */
             .liquid-glass {
                 background: linear-gradient(
                     165deg,
-                    rgba(38, 44, 54, 0.86) 0%,
-                    rgba(28, 33, 41, 0.80) 100%
+                    rgba(38, 44, 54, 0.84) 0%,
+                    rgba(26, 31, 39, 0.78) 100%
                 );
-                backdrop-filter: blur(12px) saturate(135%);
-                -webkit-backdrop-filter: blur(12px) saturate(135%);
+                backdrop-filter: blur(14px) saturate(145%);
+                -webkit-backdrop-filter: blur(14px) saturate(145%);
                 box-shadow:
-                    0 6px 18px -4px rgba(0, 0, 0, 0.48),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+                    0 8px 22px -5px rgba(0, 0, 0, 0.55),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.24);
             }
 
-            /* Remove camadas de refração por cursor no celular */
-            .liquid-glass::before,
-            .liquid-glass::after {
+            .liquid-glass::before {
                 display: none;
             }
 
             .liquid-glass-active {
                 background: linear-gradient(
                     165deg,
-                    rgba(255, 255, 255, 0.22) 0%,
-                    rgba(255, 255, 255, 0.12) 100%
+                    rgba(255, 255, 255, 0.24) 0%,
+                    rgba(255, 255, 255, 0.13) 100%
                 );
-                backdrop-filter: blur(12px) saturate(140%);
-                -webkit-backdrop-filter: blur(12px) saturate(140%);
-                box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.55);
+                backdrop-filter: blur(14px) saturate(155%);
+                -webkit-backdrop-filter: blur(14px) saturate(155%);
+                box-shadow:
+                    0 8px 20px -5px rgba(0, 0, 0, 0.62),
+                    inset 0 1px 1px rgba(255, 255, 255, 0.38);
             }
 
-            /* Toque leve e rolagem vertical livre no celular */
-            .g-press {
-                will-change: auto;
-                transition: transform 0.2s ease, background-color 0.2s ease;
+            /* Topo no celular: Marlony.apps à esquerda e GitHub + YouTube na mesma altura à direita */
+            #glass-header {
+                padding-top: 0.75rem;
+                padding-bottom: 0.5rem;
             }
 
-            .g-press:active {
-                transform: scale(0.985);
+            #brand-pill {
+                height: 2.75rem;
+                padding-left: 0.85rem;
+                padding-right: 1rem;
+                gap: 0.55rem;
             }
 
-            /* Oculta setas laterais no celular (navegação por toque/swipe ou barra) */
+            #brand-pill > span:first-child {
+                width: 1.65rem;
+                height: 1.65rem;
+            }
+
+            #brand-pill-title {
+                font-size: 0.95rem;
+            }
+
+            .social-pill-btn {
+                width: 2.75rem !important;
+                height: 2.75rem !important;
+            }
+
+            /* Barra de navegação movida para baixo, centralizada e com botões maiores estilo app */
+            #header-nav-group {
+                position: fixed;
+                bottom: 1rem;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 40;
+                height: 3.65rem;
+                padding: 0.375rem;
+                gap: 0.375rem;
+                border-radius: 9999px;
+                box-shadow:
+                    0 14px 34px -6px rgba(0, 0, 0, 0.78),
+                    inset 0 1px 0.5px rgba(255, 255, 255, 0.3);
+            }
+
+            nav .nav-pill {
+                width: 2.9rem;
+                min-width: 2.9rem;
+                height: 2.9rem;
+                font-size: 0.85rem;
+                font-weight: 600;
+            }
+
+            nav .nav-pill .nav-static-icon {
+                width: 1.22rem;
+                height: 1.22rem;
+            }
+
+            nav .nav-pill.nav-expanded {
+                width: var(--pill-expanded-w, auto);
+                padding-left: 1.05rem;
+                padding-right: 1.15rem;
+                gap: 0.45rem;
+            }
+
+            /* Oculta os pontinhos inferiores e as setas laterais no celular */
+            #page-dots-floating,
             .mobile-side-arrows {
                 display: none !important;
             }
 
-            /* Barra superior compacta no celular */
-            #glass-header {
-                padding-top: 0.65rem;
-                padding-bottom: 0.45rem;
-            }
-
-            #brand-pill {
-                height: 2.35rem;
-                padding-left: 0.65rem;
-                padding-right: 0.75rem;
-                gap: 0.45rem;
-            }
-
-            #brand-pill > span:first-child {
-                width: 1.45rem;
-                height: 1.45rem;
-            }
-
-            #brand-pill-title {
-                font-size: 0.84rem;
-            }
-
-            #header-nav-group {
-                height: 2.35rem;
-                padding-left: 0.25rem;
-                padding-right: 0.25rem;
-                gap: 0.2rem;
-            }
-
-            nav .nav-pill {
-                width: 2.05rem;
-                min-width: 2.05rem;
-                height: 1.9rem;
-            }
-
-            nav .nav-pill.nav-expanded {
-                padding-left: 0.65rem;
-                padding-right: 0.7rem;
-                gap: 0.35rem;
-            }
-
-            .social-pill-btn {
-                width: 2.35rem !important;
-                height: 2.35rem !important;
-            }
-
-            .social-pill-btn svg {
-                width: 1.05rem;
-                height: 1.05rem;
-            }
-
-            /* Espaçamentos mais leves nos slides e cards no celular */
+            /* Espaçamento otimizado para telas de celular */
             .slide-panel {
-                padding-top: 0.85rem !important;
-                padding-bottom: 4.25rem !important;
+                padding-top: 0.9rem !important;
+                padding-bottom: 1.5rem !important;
             }
 
             .mobile-card-compact {
-                padding: 1.15rem !important;
+                padding: 1.2rem !important;
                 border-radius: 22px !important;
-            }
-
-            .slides-track {
-                transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
             }
         }
     </style>
@@ -535,9 +538,9 @@
 
     <!-- Barra Superior em Pílulas Separadas de Vidro Realista -->
     <header id="glass-header" class="sticky top-0 z-40 pt-3.5 pb-2.5 px-3 sm:px-6 pointer-events-none">
-        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-2.5">
+        <div class="max-w-6xl mx-auto flex flex-nowrap items-center justify-between gap-2.5">
             <!-- Pílula Logo -->
-            <button id="brand-pill" type="button" data-slide="0" class="nav-pill g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5">
+            <button id="brand-pill" type="button" data-slide="0" class="nav-pill g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0">
                 <span class="w-7 h-7 shrink-0 rounded-full bg-g-terracotta text-[#16191E] flex items-center justify-center">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
@@ -546,8 +549,8 @@
                 <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Marlony<span class="text-g-terracotta">.apps</span></span>
             </button>
 
-            <!-- Grupo Direita: Pílula de Navegação + Círculos GitHub e YouTube -->
-            <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-none">
+            <!-- Grupo Direita: Pílula de Navegação (no topo no PC / embaixo centralizada no celular) + GitHub e YouTube no topo -->
+            <div class="flex items-center gap-2 pointer-events-none shrink-0">
                 <nav id="header-nav-group" class="header-nav-group pointer-events-auto liquid-glass h-12 px-1.5 rounded-full flex items-center gap-1" aria-label="Navegação principal">
                     <button type="button" data-slide="0" data-icon="home" aria-label="Início" class="nav-pill g-press liquid-glass-active nav-expanded h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
                         Início
@@ -615,10 +618,10 @@
 
                         <div class="lg:col-span-6 space-y-3.5 sm:space-y-5">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark text-xs font-semibold">
+                                <span class="px-3.5 py-1.5 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark text-xs font-semibold">
                                     Aplicativo Principal
                                 </span>
-                                <span id="mainAppVersion" class="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-g-sageLight border border-g-sage/30 text-g-sage text-xs font-semibold">
+                                <span id="mainAppVersion" class="px-3.5 py-1.5 rounded-full bg-g-sageLight border border-g-sage/30 text-g-sage text-xs font-semibold">
                                     Versão 2.0.1
                                 </span>
                             </div>
@@ -690,10 +693,10 @@
             <!-- SLIDE 1: Meus Aplicativos e Jogos -->
             <section data-panel="1" class="slide-panel inactive-panel py-8 sm:py-12">
                 <div class="max-w-6xl mx-auto px-4 sm:px-6">
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                         <div>
-                            <h2 class="font-display text-xl sm:text-3xl font-bold text-g-text tracking-tight">Meus Aplicativos e Jogos</h2>
-                            <p class="text-xs sm:text-sm text-g-subtext mt-1">Projetos desenvolvidos para Android — baixe e teste no seu aparelho.</p>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Meus Aplicativos e Jogos</h2>
+                            <p class="text-sm text-g-subtext mt-1">Projetos desenvolvidos para Android — baixe e teste no seu aparelho.</p>
                         </div>
                         <span class="px-3.5 py-1.5 rounded-full bg-g-card border-2 border-g-outline text-xs font-semibold text-g-subtext self-start sm:self-auto">
                             3 projetos listados
@@ -704,7 +707,7 @@
                         <!-- CARD 1 -->
                         <article class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
                             <div>
-                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-3.5 sm:mb-4 flex items-center justify-center">
+                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo1.jpg"
                                          alt="Foto do Jogo 1"
                                          loading="lazy"
@@ -716,14 +719,14 @@
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-base sm:text-lg font-bold text-g-text">em desenvolvimento</h3>
+                                    <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
                                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">Versão 1.0.0</span>
                                 </div>
-                                <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-4 sm:mb-5">Descrição do seu primeiro jogo ou aplicativo criado.</p>
+                                <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição do seu primeiro jogo ou aplicativo criado.</p>
                             </div>
                             <a href="seu-jogo1.apk"
                                download
-                               class="apk-btn g-press w-full py-2.5 sm:py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
                                data-auto-reset="true"
                                data-text-default="Baixar APK 🎮"
                                data-text-success="Baixando... 📥">
@@ -734,7 +737,7 @@
                         <!-- CARD 2 -->
                         <article style="animation-delay: 60ms" class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
                             <div>
-                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-3.5 sm:mb-4 flex items-center justify-center">
+                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo2.jpg"
                                          alt="Foto do Jogo 2"
                                          loading="lazy"
@@ -746,14 +749,14 @@
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-base sm:text-lg font-bold text-g-text">em desenvolvimento</h3>
+                                    <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
                                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">Versão 1.0.0</span>
                                 </div>
-                                <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-4 sm:mb-5">Descrição do seu segundo jogo ou aplicativo criado.</p>
+                                <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição do seu segundo jogo ou aplicativo criado.</p>
                             </div>
                             <a href="seu-jogo2.apk"
                                download
-                               class="apk-btn g-press w-full py-2.5 sm:py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
                                data-auto-reset="true"
                                data-text-default="Baixar APK 🎮"
                                data-text-success="Baixando... 📥">
@@ -764,7 +767,7 @@
                         <!-- CARD 3 -->
                         <article style="animation-delay: 120ms" class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
                             <div>
-                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-3.5 sm:mb-4 flex items-center justify-center">
+                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-app1.jpg"
                                          alt="Foto do App 3"
                                          loading="lazy"
@@ -776,14 +779,14 @@
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-base sm:text-lg font-bold text-g-text">em desenvolvimento</h3>
+                                    <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
                                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage shrink-0">Versão 1.1.0</span>
                                 </div>
-                                <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-4 sm:mb-5">Descrição de uma ferramenta ou aplicativo utilitário em APK.</p>
+                                <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição de uma ferramenta ou aplicativo utilitário em APK.</p>
                             </div>
                             <a href="seu-app.apk"
                                download
-                               class="apk-btn g-press w-full py-2.5 sm:py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
                                data-auto-reset="true"
                                data-text-default="Baixar APK 📱"
                                data-text-success="Baixando... 📥">
@@ -797,20 +800,20 @@
             <!-- SLIDE 2: Atualizações dos Aplicativos -->
             <section data-panel="2" class="slide-panel inactive-panel py-8 sm:py-12">
                 <div class="max-w-6xl mx-auto px-4 sm:px-6">
-                    <div class="mb-5 sm:mb-6">
-                        <h2 class="font-display text-xl sm:text-3xl font-bold text-g-text tracking-tight">Atualizações dos Aplicativos ⚡</h2>
-                        <p class="text-xs sm:text-sm text-g-subtext mt-1">Registro oficial de novidades, melhorias e correções de bugs.</p>
+                    <div class="mb-6">
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Atualizações dos Aplicativos ⚡</h2>
+                        <p class="text-sm text-g-subtext mt-1">Registro oficial de novidades, melhorias e correções de bugs.</p>
                     </div>
 
                     <div class="grid md:grid-cols-2 gap-4 sm:gap-5">
                         <!-- ATUALIZAÇÃO 1 -->
                         <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline space-y-3">
                             <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-display font-bold text-base sm:text-lg text-g-text">Quiz do Marlony</h3>
+                                <h3 class="font-display font-bold text-lg text-g-text">Quiz do Marlony</h3>
                                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage">v2.0.1</span>
                             </div>
                             <span class="block text-xs font-medium text-g-terracotta">22/11/2026</span>
-                            <p class="text-xs sm:text-sm text-g-subtext leading-relaxed">
+                            <p class="text-sm text-g-subtext leading-relaxed">
                                 Atualização 2.0.1. Mudança de música de fundo, agora o fundo das telas tem um novo design, corrigido o bug da música continuar mesmo fechando o app e agora ambas as perguntas têm ilustrações.
                             </p>
                         </article>
@@ -818,11 +821,11 @@
                         <!-- ATUALIZAÇÃO 2 -->
                         <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline space-y-3">
                             <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-display font-bold text-base sm:text-lg text-g-text">em desenvolvimento</h3>
+                                <h3 class="font-display font-bold text-lg text-g-text">em desenvolvimento</h3>
                                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark">v1.0.0</span>
                             </div>
                             <span class="block text-xs font-medium text-g-subtext">20/11/2026</span>
-                            <p class="text-xs sm:text-sm text-g-subtext leading-relaxed">
+                            <p class="text-sm text-g-subtext leading-relaxed">
                                 Melhorias de desempenho no celular e correções gerais.
                             </p>
                         </article>
@@ -852,8 +855,8 @@
         </button>
     </div>
 
-    <!-- Indicador Flutuante de Páginas em Liquid Glass -->
-    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+    <!-- Indicador Flutuante de Páginas em Liquid Glass (Desktop) -->
+    <div id="page-dots-floating" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
         <div id="page-dots-bar" class="pointer-events-auto liquid-glass px-3.5 py-2 rounded-full flex items-center gap-2">
             <button type="button" data-slide="0" aria-label="Ir para Início" class="page-dot is-active"></button>
             <button type="button" data-slide="1" aria-label="Ir para Apps" class="page-dot"></button>
@@ -862,10 +865,10 @@
     </div>
 
     <!-- Container de Notificações Toast -->
-    <div id="toast-container" class="fixed bottom-16 sm:bottom-5 right-4 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-24 sm:bottom-5 right-4 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Rodapé Minimalista (ancorado na base da tela) -->
-    <footer class="relative z-10 mt-auto pt-6 sm:pt-8 pb-20 px-4 sm:px-6 border-t-2 border-g-outline">
+    <footer class="relative z-10 mt-auto pt-8 pb-24 sm:pb-20 px-4 sm:px-6 border-t-2 border-g-outline">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-g-subtext">
             <span class="font-display font-semibold text-g-text">Marlony.apps</span>
             <span>© 2026 Gemini e Marlony • Aplicativos e Jogos</span>
@@ -873,18 +876,18 @@
     </footer>
 
     <script>
-        const isCelularOuToque = () => window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
+        const isTelaCelular = () => window.innerWidth < 768;
 
         // =========================================================
-        // 1. FÍSICA DE PUXAR BORDA SEM TIRAR DO LUGAR (DESKTOP)
+        // 1. FÍSICA DE PRESSIONAR / PUXAR BORDA + BOING NO CELULAR E PC
         // =========================================================
         let elementoArrastado = null;
         let inicioX = 0;
         let inicioY = 0;
         let arrastouSignificativamente = false;
+        let toqueAtivo = false;
 
         document.addEventListener('pointerdown', (e) => {
-            if (e.pointerType === 'touch' || isCelularOuToque()) return;
             const alvo = e.target.closest('.g-press');
             if (!alvo) return;
 
@@ -892,9 +895,12 @@
             inicioX = e.clientX;
             inicioY = e.clientY;
             arrastouSignificativamente = false;
+            toqueAtivo = e.pointerType === 'touch';
 
             alvo.classList.add('is-dragging');
-            alvo.style.transform = 'translate3d(0px, 1.5px, 0px) scale(0.985)';
+            alvo.style.transform = toqueAtivo
+                ? 'scale(0.955)'
+                : 'translate3d(0px, 1.5px, 0px) scale(0.985)';
 
             const rect = alvo.getBoundingClientRect();
             const ripple = document.createElement('span');
@@ -915,6 +921,17 @@
 
             if (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
                 arrastouSignificativamente = true;
+            }
+
+            // No toque do celular, solta a compressão ao rolar a página para manter a rolagem leve
+            if (toqueAtivo) {
+                if (arrastouSignificativamente) {
+                    const el = elementoArrastado;
+                    elementoArrastado = null;
+                    el.classList.remove('is-dragging');
+                    el.style.transform = '';
+                }
+                return;
             }
 
             const pullY = deltaY >= 0
@@ -939,13 +956,15 @@
         function finalizarArrasto() {
             if (!elementoArrastado) return;
             const el = elementoArrastado;
+            const foiToque = toqueAtivo;
             elementoArrastado = null;
+            toqueAtivo = false;
 
             el.classList.remove('is-dragging');
             el.style.transform = '';
             el.style.borderRadius = '';
 
-            if (arrastouSignificativamente) {
+            if (!foiToque && arrastouSignificativamente) {
                 const bloquearClique = (ev) => {
                     ev.stopPropagation();
                     ev.preventDefault();
@@ -961,12 +980,12 @@
         document.addEventListener('pointercancel', finalizarArrasto);
 
         // =========================================================
-        // 2. REFRAÇÃO SUTIL DO VIDRO AO PASSAR O MOUSE (APENAS MOUSE)
+        // 2. REFRAÇÃO SUTIL DO VIDRO AO PASSAR O MOUSE (COMPUTADOR)
         // =========================================================
         const vidrosCache = document.querySelectorAll('.liquid-glass');
 
         document.addEventListener('pointermove', (e) => {
-            if (e.pointerType !== 'mouse' || isCelularOuToque()) return;
+            if (e.pointerType !== 'mouse' || isTelaCelular()) return;
             vidrosCache.forEach(vidro => {
                 const rect = vidro.getBoundingClientRect();
                 const pertoHorizontal = e.clientX >= rect.left - 30 && e.clientX <= rect.right + 30;
@@ -982,7 +1001,7 @@
         }, { passive: true });
 
         function pulsarRefracaoVidroTopo() {
-            if (isCelularOuToque()) return;
+            if (isTelaCelular()) return;
             const pilulasTopo = document.querySelectorAll('#glass-header .liquid-glass');
             pilulasTopo.forEach((pill, i) => {
                 setTimeout(() => {
@@ -993,7 +1012,7 @@
         }
 
         // =========================================================
-        // 3. NAVEGAÇÃO DESLIZANTE LATERAL + BOING NOS BOTÕES DO TOPO
+        // 3. NAVEGAÇÃO DESLIZANTE LATERAL + BOING NOS BOTÕES
         // =========================================================
         let slideAtual = 0;
         const slidesViewport = document.getElementById('slides-viewport');
@@ -1007,9 +1026,9 @@
         let slideTransitionTimeout = null;
 
         const iconesPagina = {
-            home: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>',
-            apps: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>',
-            updates: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>'
+            home: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>',
+            apps: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>',
+            updates: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>'
         };
 
         document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
@@ -1037,7 +1056,7 @@
         });
 
         function calcularLargurasNavPills() {
-            const mobile = window.innerWidth < 768;
+            const mobile = isTelaCelular();
             document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
                 const iconEl = pill.querySelector('.nav-static-icon');
                 const labelEl = pill.querySelector('.nav-expand-label');
@@ -1048,10 +1067,11 @@
                 const labelWidth = Math.ceil(labelEl.scrollWidth);
                 labelEl.style.maxWidth = prevMax;
 
-                const basePadding = mobile
-                    ? (10.4 + 16 + 5.6 + 11.2 + 3)
+                // Largura exata para desktop (ícone 16px) e celular (ícone 19.5px e padding maior)
+                const basePx = mobile
+                    ? (16.8 + 19.5 + 7.2 + 18.4 + 4)
                     : (14 + 16 + 7.2 + 15.2 + 3);
-                const totalPx = Math.ceil(basePadding + labelWidth);
+                const totalPx = Math.ceil(basePx + labelWidth);
                 pill.style.setProperty('--pill-expanded-w', `${totalPx}px`);
             });
         }
@@ -1074,7 +1094,6 @@
 
         function animarLetrasDoBotao(pill) {
             expandirBotaoTopo(pill);
-            if (isCelularOuToque()) return;
             const letras = pill.querySelectorAll('.nav-letter');
             letras.forEach((letra, idx) => {
                 setTimeout(() => {
@@ -1084,6 +1103,17 @@
                     }, 280);
                 }, idx * 24);
             });
+        }
+
+        function animarLogoBoing() {
+            const brandPillTitle = document.getElementById('brand-pill-title');
+            if (!brandPillTitle) return;
+            brandPillTitle.classList.remove('brand-title-pop');
+            void brandPillTitle.offsetWidth;
+            brandPillTitle.classList.add('brand-title-pop');
+            setTimeout(() => {
+                brandPillTitle.classList.remove('brand-title-pop');
+            }, 620);
         }
 
         function atualizarSetasPagina() {
@@ -1108,9 +1138,9 @@
             pulsarRefracaoVidroTopo();
             atualizarSetasPagina();
 
-            // Trava a altura atual antes de revelar o novo painel para transição suave (sem salto do rodapé)
-            const alturaAtual = slidesViewport.offsetHeight;
-            slidesViewport.style.height = `${alturaAtual}px`;
+            // Mede a altura atual da trilha antes de liberar o painel de destino
+            const alturaAtual = slidesTrack.offsetHeight;
+            slidesTrack.style.height = `${alturaAtual}px`;
 
             let painelDestino = null;
             paineis.forEach((painel, idx) => {
@@ -1124,9 +1154,11 @@
             });
 
             if (painelDestino) {
-                const novaAltura = painelDestino.offsetHeight;
+                // Garante que a altura mínima preencha o viewport (rodapé nunca sobe para o meio da tela)
+                const alturaMinimaViewport = slidesViewport.clientHeight;
+                const alturaDestino = Math.max(painelDestino.scrollHeight, alturaMinimaViewport);
                 requestAnimationFrame(() => {
-                    slidesViewport.style.height = `${novaAltura}px`;
+                    slidesTrack.style.height = `${alturaDestino}px`;
                 });
             }
 
@@ -1151,47 +1183,68 @@
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
 
-            const duracaoTransicao = isCelularOuToque() ? 540 : 800;
             slideTransitionTimeout = setTimeout(() => {
                 paineis.forEach((painel, idx) => {
                     if (idx !== slideAtual) {
                         painel.classList.add('inactive-panel');
                     }
                 });
-                slidesViewport.style.height = '';
-            }, duracaoTransicao);
+                slidesTrack.style.height = '';
+            }, 860);
         }
 
         navPills.forEach(pill => {
             pill.addEventListener('click', () => {
-                if (pill.closest('#glass-header nav')) {
-                    animarLetrasDoBotao(pill);
+                if (pill.id === 'brand-pill') {
+                    animarLogoBoing();
                 }
                 const destino = parseInt(pill.dataset.slide, 10);
-                if (!isNaN(destino)) irParaSlide(destino);
+                if (!isNaN(destino)) {
+                    const botaoNavCorrespondente = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNavCorrespondente) {
+                        animarLetrasDoBotao(botaoNavCorrespondente);
+                    }
+                    irParaSlide(destino);
+                }
             });
         });
 
         pageDots.forEach(dot => {
             dot.addEventListener('click', () => {
                 const destino = parseInt(dot.dataset.slide, 10);
-                if (!isNaN(destino)) irParaSlide(destino);
+                if (!isNaN(destino)) {
+                    const botaoNavCorrespondente = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNavCorrespondente) {
+                        animarLetrasDoBotao(botaoNavCorrespondente);
+                    }
+                    irParaSlide(destino);
+                }
             });
         });
 
         if (btnPrevSlide) {
             btnPrevSlide.addEventListener('click', () => {
-                if (slideAtual > 0) irParaSlide(slideAtual - 1);
+                if (slideAtual > 0) {
+                    const destino = slideAtual - 1;
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasDoBotao(botaoNav);
+                    irParaSlide(destino);
+                }
             });
         }
 
         if (btnNextSlide) {
             btnNextSlide.addEventListener('click', () => {
-                if (slideAtual < totalSlides - 1) irParaSlide(slideAtual + 1);
+                if (slideAtual < totalSlides - 1) {
+                    const destino = slideAtual + 1;
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasDoBotao(botaoNav);
+                    irParaSlide(destino);
+                }
             });
         }
 
-        // Navegação por deslize (swipe) horizontal no celular
+        // Navegação por deslize (swipe) horizontal no celular com boing nos botões inferiores
         let toqueInicioX = 0;
         let toqueInicioY = 0;
 
@@ -1207,10 +1260,16 @@
             const deltaY = e.changedTouches[0].clientY - toqueInicioY;
 
             if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+                let destino = null;
                 if (deltaX < 0 && slideAtual < totalSlides - 1) {
-                    irParaSlide(slideAtual + 1);
+                    destino = slideAtual + 1;
                 } else if (deltaX > 0 && slideAtual > 0) {
-                    irParaSlide(slideAtual - 1);
+                    destino = slideAtual - 1;
+                }
+                if (destino !== null) {
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasDoBotao(botaoNav);
+                    irParaSlide(destino);
                 }
             }
         }, { passive: true });
@@ -1225,10 +1284,16 @@
             }
             if (e.key === 'ArrowLeft' && slideAtual > 0) {
                 e.preventDefault();
-                irParaSlide(slideAtual - 1);
+                const destino = slideAtual - 1;
+                const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                if (botaoNav) animarLetrasDoBotao(botaoNav);
+                irParaSlide(destino);
             } else if (e.key === 'ArrowRight' && slideAtual < totalSlides - 1) {
                 e.preventDefault();
-                irParaSlide(slideAtual + 1);
+                const destino = slideAtual + 1;
+                const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                if (botaoNav) animarLetrasDoBotao(botaoNav);
+                irParaSlide(destino);
             }
         });
 
@@ -1241,7 +1306,7 @@
             const container = document.getElementById('toast-container');
             if (!container) return;
             const toast = document.createElement('div');
-            toast.className = 'bg-g-container border-2 border-g-outline text-g-text px-4 py-2.5 sm:py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
+            toast.className = 'bg-g-container border-2 border-g-outline text-g-text px-4 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
             toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-g-sage"></span><span>${mensagem}</span>`;
             container.appendChild(toast);
             requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
@@ -1292,19 +1357,11 @@
         });
 
         // =========================================================
-        // 5. ANIMAÇÃO DE ENTRADA DA BARRA SUPERIOR
+        // 5. ANIMAÇÃO DE ENTRADA DA BARRA DE NAVEGAÇÃO (BOING)
         // =========================================================
-        const brandPillTitle = document.getElementById('brand-pill-title');
         const headerNavGroup = document.getElementById('header-nav-group');
 
-        if (brandPillTitle) {
-            brandPillTitle.classList.remove('brand-title-pop');
-            void brandPillTitle.offsetWidth;
-            brandPillTitle.classList.add('brand-title-pop');
-            setTimeout(() => {
-                brandPillTitle.classList.remove('brand-title-pop');
-            }, 620);
-        }
+        animarLogoBoing();
 
         if (headerNavGroup) {
             const pillsTopo = [...headerNavGroup.querySelectorAll('.nav-pill')];
