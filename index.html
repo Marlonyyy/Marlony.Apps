@@ -2,8 +2,8 @@
 <html lang="pt-BR" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aplicativos e Jogos — Marlony</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Estrelas.mar — Sistema Solar 3D</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,22 +37,57 @@
         }
     </script>
     <style>
-        /* Mantém a barra de rolagem estável em todas as abas (evita sumiço abrupto e salto lateral) */
-        html {
-            overflow-y: scroll;
-            scrollbar-gutter: stable;
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #16191E;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* Estrutura em altura total para manter o rodapé sempre na base da tela */
-        body {
-            min-height: 100vh;
-            min-height: 100dvh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
+        /* Canvas 3D em tela cheia */
+        #solar-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: block;
+            cursor: grab;
+        }
+        #solar-canvas:active {
+            cursor: grabbing;
         }
 
-        /* Botões da barra de navegação: boing fluido com largura exata e ícones centralizados */
+        /* Estrelas de 4 pontas sutis no fundo */
+        .four-point-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 50%, #1d222b 0%, #16191E 58%, #0e1014 100%);
+        }
+
+        .star-4p {
+            position: absolute;
+            width: var(--sz, 12px);
+            height: var(--sz, 12px);
+            opacity: 0.45;
+            animation: starPulse var(--dur, 4s) ease-in-out infinite;
+            animation-delay: var(--del, 0s);
+        }
+
+        @keyframes starPulse {
+            0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.22; }
+            50% { transform: scale(1.15) rotate(12deg); opacity: 0.72; }
+        }
+
+        /* =========================================================
+           BOTÕES DA BARRA DE NAVEGAÇÃO (BOING FLUIDO — ESTILO MARLONY)
+           ========================================================= */
         nav .nav-pill {
             width: 2.5rem;
             min-width: 2.5rem;
@@ -146,14 +181,16 @@
             animation: brandTitlePopBoing 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        .header-nav-group {
-            opacity: 1;
-            transition:
-                opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+        .nav-letter {
+            display: inline-block;
+            transition: transform 0.62s cubic-bezier(0.22, 1.15, 0.36, 1);
         }
 
-        /* Setas laterais em Liquid Glass para navegação entre páginas */
+        .nav-letter.letter-pop {
+            transform: scaleX(1.12) scaleY(1.05) translateY(-1px);
+        }
+
+        /* Setas laterais em Liquid Glass */
         .page-arrow-btn {
             transition:
                 opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
@@ -165,12 +202,6 @@
         .page-arrow-btn:hover:not(.is-disabled) {
             border-color: rgba(255, 255, 255, 0.42);
             transform: scale(1.08);
-        }
-
-        .page-arrow-btn.is-disabled {
-            opacity: 0.22;
-            pointer-events: none;
-            transform: scale(0.88);
         }
 
         /* =========================================================
@@ -196,7 +227,6 @@
                 inset 0 -1px 0.5px rgba(255, 255, 255, 0.12);
         }
 
-        /* Reflexo óptico sutil que segue o cursor no vidro */
         .liquid-glass::before {
             content: "";
             position: absolute;
@@ -215,7 +245,6 @@
             opacity: 1;
         }
 
-        /* Fio fino de refração na borda inferior do vidro */
         .liquid-glass::after {
             content: "";
             position: absolute;
@@ -278,7 +307,6 @@
             overflow: hidden;
             cursor: pointer;
             user-select: none;
-            touch-action: pan-y;
             -webkit-tap-highlight-color: transparent;
             transition:
                 transform 0.68s cubic-bezier(0.22, 1.12, 0.36, 1),
@@ -287,26 +315,7 @@
                 border-color 0.32s ease;
         }
 
-        @media (min-width: 768px) {
-            .g-press {
-                will-change: transform, border-radius;
-            }
-            nav .nav-pill {
-                will-change: width;
-            }
-            nav .nav-pill .nav-expand-label {
-                will-change: opacity, transform;
-            }
-            #brand-pill-title {
-                will-change: transform;
-            }
-            .nav-letter {
-                will-change: transform;
-            }
-        }
-
         .g-press.is-dragging {
-            cursor: pointer;
             transition: none !important;
         }
 
@@ -320,38 +329,10 @@
         }
 
         @keyframes gRippleAnim {
-            to {
-                transform: scale(3.2);
-                opacity: 0;
-            }
+            to { transform: scale(3.2); opacity: 0; }
         }
 
-        /* Transição suave dos cartões */
-        @keyframes gFadeUp {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .g-enter {
-            animation: gFadeUp 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-        }
-
-        .nav-letter {
-            display: inline-block;
-            transition: transform 0.62s cubic-bezier(0.22, 1.15, 0.36, 1), letter-spacing 0.62s cubic-bezier(0.22, 1.15, 0.36, 1);
-        }
-
-        .nav-letter.letter-pop {
-            transform: scaleX(1.12) scaleY(1.05) translateY(-1px);
-        }
-
-        /* Indicadores de página inferiores com boing (Desktop) */
+        /* Indicadores de astros inferiores com boing (Desktop) */
         .page-dot {
             width: 8px;
             height: 8px;
@@ -374,90 +355,162 @@
             background: #E88D67;
         }
 
-        /* Botão de download com transição de texto */
-        .apk-btn .btn-text {
+        /* =========================================================
+           RÓTULOS FLUTUANTES DOS PLANETAS EM 3D
+           ========================================================= */
+        .planet-pin {
+            position: fixed;
+            z-index: 12;
+            transform: translate(-50%, -100%);
+            padding: 4px 11px;
+            border-radius: 9999px;
+            background: rgba(31, 36, 44, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #F1F3F4;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
-            transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.34, 1.38, 0.64, 1);
+            gap: 6px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+            transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
         }
 
-        .apk-btn .btn-text.fade-out {
-            opacity: 0;
-            transform: translateY(-6px) scale(0.94);
+        .planet-pin:hover,
+        .planet-pin.is-selected {
+            border-color: #E88D67;
+            background: rgba(40, 46, 56, 0.94);
+        }
+
+        .planet-pin .au-tag {
+            color: #E88D67;
+            font-weight: 500;
+            font-size: 10px;
         }
 
         /* =========================================================
-           NAVEGAÇÃO LATERAL DESLIZANTE (3 PÁGINAS)
+           BARRA RÁPIDA DE PLANETAS (SCROLL HORIZONTAL LIMPO)
            ========================================================= */
-        .slides-viewport {
-            overflow: hidden;
-            width: 100%;
-            position: relative;
-            z-index: 1;
-            flex: 1 0 auto;
+        .planet-strip {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .planet-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* =========================================================
+           CARD COMPACTO AO LADO DO PLANETA (NÃO OCUPA A TELA INTEIRA)
+           ========================================================= */
+        #astro-side-card {
+            position: fixed;
+            z-index: 30;
+            width: 348px;
+            max-width: calc(100vw - 24px);
+            max-height: min(460px, calc(100dvh - 140px));
+            border-radius: 24px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
+            gap: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-10px) scale(0.96);
+            transition:
+                opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.45s cubic-bezier(0.34, 1.38, 0.64, 1);
         }
 
-        .slides-track {
-            display: flex;
-            align-items: flex-start;
-            width: 300%;
-            flex: 1 0 auto;
-            overflow: visible;
-            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform;
+        #astro-side-card.is-open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
         }
 
-        .slide-panel {
-            width: 33.333333%;
-            flex-shrink: 0;
-            overflow: visible;
+        .card-scroll-body {
+            overflow-y: auto;
+            padding-right: 4px;
+            user-select: text;
+        }
+
+        .card-scroll-body::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .card-scroll-body::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+        }
+
+        /* Desfoque sutil apenas nas estrelas distantes ao abrir o card (sem cobrir o planeta!) */
+        #star-soft-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: radial-gradient(circle at 38% 50%, rgba(22, 25, 30, 0) 24%, rgba(14, 16, 20, 0.52) 100%);
+            opacity: 0;
             transition: opacity 0.45s ease;
         }
 
-        .slide-panel.inactive-panel {
-            height: 0;
-            min-height: 0;
-            padding-top: 0;
-            padding-bottom: 0;
-            overflow: hidden;
-            opacity: 0;
-            pointer-events: none;
+        #star-soft-vignette.active {
+            opacity: 1;
+        }
+
+        /* Skeleton de carregamento Wikipédia */
+        .skeleton-line {
+            height: 11px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.16) 50%, rgba(255,255,255,0.06) 75%);
+            background-size: 200% 100%;
+            animation: shimmerLoad 1.35s infinite;
+            margin-bottom: 8px;
+        }
+
+        @keyframes shimmerLoad {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
         }
 
         /* =========================================================
-           MODO ULTRA OTIMIZADO PARA CELULARES DE 4GB DE RAM (< 768px)
-           - Desktop (>= 768px) permanece 100% intocado
+           MODO ULTRA OTIMIZADO PARA CELULARES (< 768px — ESTILO MARLONY)
            ========================================================= */
         @media (max-width: 767px) {
-            /* Apenas as barras flutuantes (topo e dock inferior) usam blur leve (8px) */
             #brand-pill.liquid-glass,
             .social-pill-btn.liquid-glass,
             #header-nav-group.liquid-glass {
-                background: rgba(31, 36, 44, 0.86);
+                background: rgba(31, 36, 44, 0.88);
                 backdrop-filter: blur(8px);
                 -webkit-backdrop-filter: blur(8px);
                 box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
             }
 
-            /* Cartões e botões internos: zero backdrop-filter (evita 8+ passes de GPU blur e blur aninhado) */
-            .mobile-card-compact.liquid-glass,
-            nav .nav-pill.liquid-glass {
+            /* Card no celular: sem blur aninhado pesado, posicionado na parte inferior deixando o planeta livre em cima */
+            #astro-side-card.liquid-glass {
                 background: linear-gradient(
                     165deg,
-                    rgba(43, 50, 61, 0.94) 0%,
-                    rgba(31, 36, 44, 0.92) 100%
+                    rgba(43, 50, 61, 0.95) 0%,
+                    rgba(31, 36, 44, 0.94) 100%
                 );
-                backdrop-filter: none !important;
-                -webkit-backdrop-filter: none !important;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
-                contain: layout style paint;
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                left: 12px !important;
+                right: 12px !important;
+                top: auto !important;
+                bottom: 4.95rem !important;
+                width: auto !important;
+                max-width: none !important;
+                max-height: 41dvh !important;
+                padding: 14px 16px;
+                border-radius: 22px;
             }
 
             nav .nav-pill.liquid-glass {
                 background: rgba(255, 255, 255, 0.06);
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
                 box-shadow: none;
             }
 
@@ -472,18 +525,11 @@
                 box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
             }
 
-            /* Remove pseudo-elementos de refração pesada no celular */
             .liquid-glass::before,
             .liquid-glass::after {
                 display: none !important;
             }
 
-            /* Abas inativas não consomem RAM nem ciclo de renderização */
-            .slide-panel.inactive-panel {
-                content-visibility: hidden;
-            }
-
-            /* Resposta elástica (boing) nativa por GPU sem custo de layout */
             .g-press {
                 transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
             }
@@ -493,15 +539,6 @@
                 transition: transform 0.08s ease-out;
             }
 
-            .g-enter {
-                animation-duration: 0.38s;
-            }
-
-            .slides-track {
-                transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
-            }
-
-            /* Topo no celular: Marlony.apps à esquerda e GitHub + YouTube na mesma altura à direita */
             #glass-header {
                 padding-top: 0.7rem;
                 padding-bottom: 0.45rem;
@@ -528,893 +565,1532 @@
                 height: 2.65rem !important;
             }
 
-            /* Barra de navegação embaixo centralizada e com botões maiores estilo app */
+            /* Barra de navegação embaixo centralizada estilo app */
             #header-nav-group {
                 position: fixed;
-                bottom: 0.95rem;
+                bottom: 0.85rem;
                 left: 50%;
                 transform: translate3d(-50%, 0, 0);
                 z-index: 40;
-                height: 3.55rem;
-                padding: 0.35rem;
-                gap: 0.35rem;
+                height: 3.45rem;
+                padding: 0.32rem;
+                gap: 0.32rem;
                 border-radius: 9999px;
             }
 
             nav .nav-pill {
-                width: 2.85rem;
-                min-width: 2.85rem;
-                height: 2.85rem;
-                font-size: 0.83rem;
+                width: 2.8rem;
+                min-width: 2.8rem;
+                height: 2.8rem;
+                font-size: 0.82rem;
                 font-weight: 600;
             }
 
             nav .nav-pill .nav-static-icon {
-                width: 1.2rem;
-                height: 1.2rem;
+                width: 1.18rem;
+                height: 1.18rem;
             }
 
             nav .nav-pill.nav-expanded {
                 width: var(--pill-expanded-w, auto);
-                padding-left: 1rem;
-                padding-right: 1.1rem;
+                padding-left: 0.95rem;
+                padding-right: 1.05rem;
                 gap: 0.42rem;
             }
 
-            /* Oculta os pontinhos inferiores e as setas laterais no celular */
             #page-dots-floating,
             .mobile-side-arrows {
                 display: none !important;
-            }
-
-            /* Espaçamento otimizado para telas de celular */
-            .slide-panel {
-                padding-top: 0.85rem !important;
-                padding-bottom: 1.4rem !important;
-            }
-
-            .mobile-card-compact {
-                padding: 1.15rem !important;
-                border-radius: 22px !important;
             }
         }
     </style>
 </head>
 <body class="bg-g-surface text-g-text antialiased selection:bg-g-terracottaLight selection:text-g-terracottaDark">
 
+    <!-- Fundo de Estrelas de 4 Pontas -->
+    <div class="four-point-layer" id="four-point-layer"></div>
+
+    <!-- Cena 3D -->
+    <canvas id="solar-canvas"></canvas>
+
+    <!-- Vinheta suave de foco quando o card está aberto -->
+    <div id="star-soft-vignette"></div>
+
+    <!-- Rótulos flutuantes nos astros -->
+    <div id="pins-container"></div>
+
     <!-- Barra Superior em Pílulas Separadas de Vidro Realista -->
-    <header id="glass-header" class="sticky top-0 z-40 pt-3.5 pb-2.5 px-3 sm:px-6 pointer-events-none">
+    <header id="glass-header" class="fixed top-0 left-0 right-0 z-40 pt-3.5 pb-2 px-3 sm:px-6 pointer-events-none">
         <div class="max-w-6xl mx-auto flex flex-nowrap items-center justify-between gap-2.5">
-            <!-- Pílula Logo -->
-            <button id="brand-pill" type="button" data-slide="0" class="nav-pill g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0">
+            <!-- Pílula Logo Estrelas.mar -->
+            <button id="brand-pill" type="button" class="g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0" title="Voltar à visão geral">
                 <span class="w-7 h-7 shrink-0 rounded-full bg-g-terracotta text-[#16191E] flex items-center justify-center">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
                     </svg>
                 </span>
-                <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Marlony<span class="text-g-terracotta">.apps</span></span>
+                <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Estrelas<span class="text-g-terracotta">.mar</span></span>
             </button>
 
-            <!-- Grupo Direita: Pílula de Navegação (no topo no PC / embaixo centralizada no celular) + GitHub e YouTube no topo -->
+            <!-- Grupo Direita: Navegação Expansível + Botão Vista Geral -->
             <div class="flex items-center gap-2 pointer-events-none shrink-0">
-                <nav id="header-nav-group" class="header-nav-group pointer-events-auto liquid-glass h-12 px-1.5 rounded-full flex items-center gap-1" aria-label="Navegação principal">
-                    <button type="button" data-slide="0" data-icon="home" aria-label="Início" class="nav-pill g-press liquid-glass-active nav-expanded h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
-                        Início
+                <nav id="header-nav-group" class="header-nav-group pointer-events-auto liquid-glass h-12 px-1.5 rounded-full flex items-center gap-1" aria-label="Navegação espacial">
+                    <button type="button" data-mode="explore" data-icon="orbit" aria-label="Sistema" class="nav-pill g-press liquid-glass-active nav-expanded h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                        Sistema
                     </button>
-                    <button type="button" data-slide="1" data-icon="apps" aria-label="Apps" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
-                        Apps
+                    <button type="button" data-mode="planets" data-icon="planet" aria-label="Planetas" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                        Planetas
                     </button>
-                    <button type="button" data-slide="2" data-icon="updates" aria-label="Atualizações" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
-                        Atualizações
+                    <button type="button" data-mode="distances" data-icon="ruler" aria-label="Distâncias" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                        Distâncias
                     </button>
                 </nav>
 
-                <!-- Botão GitHub em Liquid Glass -->
-                <a href="https://github.com/Marlonyyy/APPS-DO-MARLONY"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   aria-label="Abrir página no GitHub"
-                   title="GitHub"
-                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-text hover:text-white">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                <!-- Botão Resetar Câmera em Liquid Glass -->
+                <button id="btn-reset-view"
+                   type="button"
+                   aria-label="Visão Geral do Sistema"
+                   title="Visão Geral (0,39 UA – 30,05 UA)"
+                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-text hover:text-g-terracottaDark">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/>
                     </svg>
-                </a>
+                </button>
+            </div>
+        </div>
 
-                <!-- Botão YouTube em Liquid Glass -->
-                <a href="https://www.youtube.com/@MARLONYOFICIAL/featured"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   aria-label="Abrir canal no YouTube"
-                   title="YouTube"
-                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-[#ff6b6b] hover:text-[#ff8585]">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                    </svg>
-                </a>
+        <!-- Barra Rápida de Seleção dos Astros (Sol + 8 Planetas) -->
+        <div id="planet-quick-bar" class="max-w-6xl mx-auto mt-2.5 pointer-events-none transition-all duration-300">
+            <div id="planet-strip-inner" class="planet-strip pointer-events-auto inline-flex max-w-full items-center gap-1.5 overflow-x-auto py-1 px-1">
+                <!-- Preenchido via JS -->
             </div>
         </div>
     </header>
 
-    <!-- Viewport Horizontal Deslizante -->
-    <main id="slides-viewport" class="slides-viewport">
-        <div id="slides-track" class="slides-track">
-
-            <!-- SLIDE 0: Destaque do Aplicativo Principal -->
-            <section data-panel="0" class="slide-panel pt-6 pb-16 sm:pt-10 sm:pb-20">
-                <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-4 sm:space-y-6">
-
-                    <!-- Cartão Principal Dark Liquid Glass -->
-                    <div class="mobile-card-compact liquid-glass rounded-[28px] border-2 border-g-outline p-6 sm:p-10 shadow-xl grid lg:grid-cols-12 gap-5 sm:gap-8 items-center g-enter">
-                        <div class="lg:col-span-6">
-                            <div class="relative rounded-[20px] sm:rounded-[22px] overflow-hidden border-2 border-g-outline bg-g-card aspect-[16/10] flex items-center justify-center">
-                                <img src="icone.png"
-                                     alt="Foto do Aplicativo Principal"
-                                     decoding="async"
-                                     class="w-full h-full object-cover"
-                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                <div class="hidden w-full h-full flex-col items-center justify-center gap-3 p-6 text-center bg-g-surface/80">
-                                    <span class="w-14 h-14 rounded-2xl bg-g-terracottaLight border border-g-terracotta/40 text-g-terracotta flex items-center justify-center">
-                                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                    </span>
-                                    <span class="font-display font-bold text-sm text-g-text">Quiz do Marlony</span>
-                                    <span class="text-xs text-g-subtext">Capa do Aplicativo Principal</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="lg:col-span-6 space-y-3.5 sm:space-y-5">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-3.5 py-1.5 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark text-xs font-semibold">
-                                    Aplicativo Principal
-                                </span>
-                                <span id="mainAppVersion" class="px-3.5 py-1.5 rounded-full bg-g-sageLight border border-g-sage/30 text-g-sage text-xs font-semibold">
-                                    Versão 2.0.1
-                                </span>
-                            </div>
-
-                            <h1 id="mainAppName" class="font-display text-2xl sm:text-5xl font-bold text-g-text tracking-tight leading-[1.12]">
-                                Quiz do Marlony
-                            </h1>
-
-                            <p id="mainAppDesc" class="text-sm sm:text-base text-g-subtext max-w-xl leading-relaxed">
-                                Quiz com 2 perguntas legais. Em breve mais perguntas.
-                            </p>
-
-                            <div class="flex flex-wrap gap-2.5 sm:gap-3 pt-1">
-                                <a href="Quiz_Do_Marlony_Versao_2.0.1.apk"
-                                   download
-                                   class="apk-btn g-press px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm inline-flex items-center gap-2"
-                                   data-auto-reset="true"
-                                   data-text-default="Baixar APK ⚡"
-                                   data-text-success="Baixando... 📥">
-                                    <span class="btn-text">Baixar APK ⚡</span>
-                                </a>
-
-                                <button type="button" data-slide="2" class="nav-pill g-press px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-g-container border-2 border-g-outline hover:border-white/30 text-g-text font-medium text-xs sm:text-sm">
-                                    Ver Novidades da v2.0.1
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Atalhos em Cards de Vidro Realista -->
-                    <div class="grid sm:grid-cols-3 gap-3 sm:gap-4">
-                        <button type="button" data-slide="1" class="mobile-card-compact nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
-                            <div>
-                                <span class="text-xs font-semibold text-g-terracotta">Catálogo</span>
-                                <h3 class="font-display font-bold text-base text-g-text mt-0.5">Meus Apps e Jogos</h3>
-                                <p class="text-xs text-g-subtext mt-1">Explore todos os projetos e baixe os APKs direto.</p>
-                            </div>
-                            <span class="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0 aspect-square text-g-text">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                            </span>
-                        </button>
-
-                        <button type="button" data-slide="2" class="mobile-card-compact nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
-                            <div>
-                                <span class="text-xs font-semibold text-g-sage">Changelog</span>
-                                <h3 class="font-display font-bold text-base text-g-text mt-0.5">Atualizações</h3>
-                                <p class="text-xs text-g-subtext mt-1">Veja o que mudou na versão 2.0.1 e nos outros apps.</p>
-                            </div>
-                            <span class="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0 aspect-square text-g-text">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                            </span>
-                        </button>
-
-                        <a href="https://github.com/Marlonyyy/APPS-DO-MARLONY" target="_blank" rel="noopener noreferrer" class="mobile-card-compact g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
-                            <div>
-                                <span class="text-xs font-semibold text-amber-300">Repositório</span>
-                                <h3 class="font-display font-bold text-base text-g-text mt-0.5">Código no GitHub</h3>
-                                <p class="text-xs text-g-subtext mt-1">Acompanhe os lançamentos e arquivos oficiais.</p>
-                            </div>
-                            <span class="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0 aspect-square text-g-text">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                            </span>
-                        </a>
-                    </div>
-
-                </div>
-            </section>
-
-            <!-- SLIDE 1: Meus Aplicativos e Jogos -->
-            <section data-panel="1" class="slide-panel inactive-panel py-8 sm:py-12">
-                <div class="max-w-6xl mx-auto px-4 sm:px-6">
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-                        <div>
-                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Meus Aplicativos e Jogos</h2>
-                            <p class="text-sm text-g-subtext mt-1">Projetos desenvolvidos para Android — baixe e teste no seu aparelho.</p>
-                        </div>
-                        <span class="px-3.5 py-1.5 rounded-full bg-g-card border-2 border-g-outline text-xs font-semibold text-g-subtext self-start sm:self-auto">
-                            3 projetos listados
-                        </span>
-                    </div>
-
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                        <!-- CARD 1 -->
-                        <article class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
-                            <div>
-                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-4 flex items-center justify-center">
-                                    <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo1.jpg"
-                                         alt="Foto do Jogo 1"
-                                         loading="lazy"
-                                         decoding="async"
-                                         class="w-full h-full object-cover"
-                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                    <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
-                                        <svg class="w-8 h-8 text-g-terracotta" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        <span class="text-xs font-medium">Jogo 1 • Em breve</span>
-                                    </div>
-                                </div>
-                                <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">Versão 1.0.0</span>
-                                </div>
-                                <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição do seu primeiro jogo ou aplicativo criado.</p>
-                            </div>
-                            <a href="seu-jogo1.apk"
-                               download
-                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
-                               data-auto-reset="true"
-                               data-text-default="Baixar APK 🎮"
-                               data-text-success="Baixando... 📥">
-                                <span class="btn-text">Baixar APK 🎮</span>
-                            </a>
-                        </article>
-
-                        <!-- CARD 2 -->
-                        <article style="animation-delay: 60ms" class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
-                            <div>
-                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-4 flex items-center justify-center">
-                                    <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo2.jpg"
-                                         alt="Foto do Jogo 2"
-                                         loading="lazy"
-                                         decoding="async"
-                                         class="w-full h-full object-cover"
-                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                    <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
-                                        <svg class="w-8 h-8 text-g-sage" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
-                                        <span class="text-xs font-medium">Jogo 2 • Em breve</span>
-                                    </div>
-                                </div>
-                                <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">Versão 1.0.0</span>
-                                </div>
-                                <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição do seu segundo jogo ou aplicativo criado.</p>
-                            </div>
-                            <a href="seu-jogo2.apk"
-                               download
-                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
-                               data-auto-reset="true"
-                               data-text-default="Baixar APK 🎮"
-                               data-text-success="Baixando... 📥">
-                                <span class="btn-text">Baixar APK 🎮</span>
-                            </a>
-                        </article>
-
-                        <!-- CARD 3 -->
-                        <article style="animation-delay: 120ms" class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
-                            <div>
-                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-4 flex items-center justify-center">
-                                    <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-app1.jpg"
-                                         alt="Foto do App 3"
-                                         loading="lazy"
-                                         decoding="async"
-                                         class="w-full h-full object-cover"
-                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                    <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
-                                        <svg class="w-8 h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                                        <span class="text-xs font-medium">App Utilitário • Em breve</span>
-                                    </div>
-                                </div>
-                                <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage shrink-0">Versão 1.1.0</span>
-                                </div>
-                                <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição de uma ferramenta ou aplicativo utilitário em APK.</p>
-                            </div>
-                            <a href="seu-app.apk"
-                               download
-                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
-                               data-auto-reset="true"
-                               data-text-default="Baixar APK 📱"
-                               data-text-success="Baixando... 📥">
-                                <span class="btn-text">Baixar APK 📱</span>
-                            </a>
-                        </article>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SLIDE 2: Atualizações dos Aplicativos -->
-            <section data-panel="2" class="slide-panel inactive-panel py-8 sm:py-12">
-                <div class="max-w-6xl mx-auto px-4 sm:px-6">
-                    <div class="mb-6">
-                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Atualizações dos Aplicativos ⚡</h2>
-                        <p class="text-sm text-g-subtext mt-1">Registro oficial de novidades, melhorias e correções de bugs.</p>
-                    </div>
-
-                    <div class="grid md:grid-cols-2 gap-4 sm:gap-5">
-                        <!-- ATUALIZAÇÃO 1 -->
-                        <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-display font-bold text-lg text-g-text">Quiz do Marlony</h3>
-                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage">v2.0.1</span>
-                            </div>
-                            <span class="block text-xs font-medium text-g-terracotta">22/11/2026</span>
-                            <p class="text-sm text-g-subtext leading-relaxed">
-                                Atualização 2.0.1. Mudança de música de fundo, agora o fundo das telas tem um novo design, corrigido o bug da música continuar mesmo fechando o app e agora ambas as perguntas têm ilustrações.
-                            </p>
-                        </article>
-
-                        <!-- ATUALIZAÇÃO 2 -->
-                        <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-display font-bold text-lg text-g-text">em desenvolvimento</h3>
-                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark">v1.0.0</span>
-                            </div>
-                            <span class="block text-xs font-medium text-g-subtext">20/11/2026</span>
-                            <p class="text-sm text-g-subtext leading-relaxed">
-                                Melhorias de desempenho no celular e correções gerais.
-                            </p>
-                        </article>
-                    </div>
-                </div>
-            </section>
-
-        </div>
-    </main>
-
-    <!-- Setas Laterais em Liquid Glass (Desktop) -->
-    <div class="mobile-side-arrows fixed left-2.5 sm:left-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
-        <button id="btn-prev-slide" type="button" aria-label="Página anterior" title="Página anterior (←)"
-            class="page-arrow-btn pointer-events-auto g-press liquid-glass is-disabled w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-g-text">
+    <!-- Setas Laterais em Liquid Glass (Desktop — Anterior / Próximo Astro) -->
+    <div class="mobile-side-arrows fixed left-2.5 sm:left-5 top-1/2 -translate-y-1/2 z-30 pointer-events-none">
+        <button id="btn-prev-astro" type="button" aria-label="Astro anterior" title="Astro anterior (←)"
+            class="page-arrow-btn pointer-events-auto g-press liquid-glass w-11 h-11 rounded-full flex items-center justify-center text-g-text">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
             </svg>
         </button>
     </div>
 
-    <div class="mobile-side-arrows fixed right-2.5 sm:right-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
-        <button id="btn-next-slide" type="button" aria-label="Próxima página" title="Próxima página (→)"
-            class="page-arrow-btn pointer-events-auto g-press liquid-glass w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-g-text">
+    <div class="mobile-side-arrows fixed right-2.5 sm:right-5 top-1/2 -translate-y-1/2 z-30 pointer-events-none">
+        <button id="btn-next-astro" type="button" aria-label="Próximo astro" title="Próximo astro (→)"
+            class="page-arrow-btn pointer-events-auto g-press liquid-glass w-11 h-11 rounded-full flex items-center justify-center text-g-text">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>
         </button>
     </div>
 
-    <!-- Indicador Flutuante de Páginas em Liquid Glass (Desktop) -->
-    <div id="page-dots-floating" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-        <div id="page-dots-bar" class="pointer-events-auto liquid-glass px-3.5 py-2 rounded-full flex items-center gap-2">
-            <button type="button" data-slide="0" aria-label="Ir para Início" class="page-dot is-active"></button>
-            <button type="button" data-slide="1" aria-label="Ir para Apps" class="page-dot"></button>
-            <button type="button" data-slide="2" aria-label="Ir para Atualizações" class="page-dot"></button>
+    <!-- Card Compacto ao Lado do Planeta (Não ocupa a tela inteira) -->
+    <aside id="astro-side-card" class="liquid-glass border-2 border-g-outline" role="dialog" aria-labelledby="card-astro-name">
+        <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span id="card-astro-dot" class="w-9 h-9 rounded-full shrink-0 border border-white/25 shadow-inner flex items-center justify-center text-xs font-bold text-[#16191E]"></span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <h2 id="card-astro-name" class="font-display font-bold text-lg text-g-text leading-tight truncate">Terra</h2>
+                        <span id="card-astro-au" class="px-2 py-0.5 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark text-[10px] font-semibold shrink-0">1,00 UA</span>
+                    </div>
+                    <p id="card-astro-type" class="text-[11px] text-g-subtext truncate">Planeta Rochoso • 3º do Sistema</p>
+                </div>
+            </div>
+            <button id="btn-close-card" type="button" aria-label="Fechar card"
+                class="g-press w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-g-text flex items-center justify-center shrink-0 text-xs">
+                ✕
+            </button>
         </div>
+
+        <!-- Métricas Reais Compactas -->
+        <div class="grid grid-cols-3 gap-1.5" id="card-astro-metrics"></div>
+
+        <!-- Texto da Wikipédia -->
+        <div class="card-scroll-body text-xs sm:text-[13px] text-g-subtext leading-relaxed" id="card-wiki-content"></div>
+
+        <!-- Rodapé do Card -->
+        <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-g-subtext flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-g-sage"></span>
+                Wikipédia (PT)
+            </span>
+            <a id="card-wiki-url" href="#" target="_blank" rel="noopener noreferrer"
+               class="text-g-terracottaDark hover:text-g-terracotta font-semibold inline-flex items-center gap-1">
+                Artigo completo ↗
+            </a>
+        </div>
+    </aside>
+
+    <!-- Indicador Flutuante Inferior de Astros em Liquid Glass (Desktop) -->
+    <div id="page-dots-floating" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+        <div id="astro-dots-bar" class="pointer-events-auto liquid-glass px-3.5 py-2 rounded-full flex items-center gap-2"></div>
     </div>
 
-    <!-- Container de Notificações Toast -->
+    <!-- Toast de Feedback -->
     <div id="toast-container" class="fixed bottom-24 sm:bottom-5 right-4 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Rodapé Minimalista (ancorado na base da tela) -->
-    <footer class="relative z-10 mt-auto pt-8 pb-24 sm:pb-20 px-4 sm:px-6 border-t-2 border-g-outline">
-        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-g-subtext">
-            <span class="font-display font-semibold text-g-text">Marlony.apps</span>
-            <span>© 2026 Gemini e Marlony • Aplicativos e Jogos</span>
-        </div>
-    </footer>
+    <!-- Import Map Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+            }
+        }
+    </script>
 
-    <script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
         const isTelaCelular = () => window.innerWidth < 768;
+        const isMobileDevice = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent) || isTelaCelular();
 
-        // =========================================================
-        // 1. FÍSICA DE PRESSIONAR / PUXAR BORDA (APENAS MOUSE NO DESKTOP)
-        // =========================================================
-        let elementoArrastado = null;
-        let inicioX = 0;
-        let inicioY = 0;
-        let arrastouSignificativamente = false;
-
-        document.addEventListener('pointerdown', (e) => {
-            if (e.pointerType !== 'mouse' || isTelaCelular()) return;
-            const alvo = e.target.closest('.g-press');
-            if (!alvo) return;
-
-            elementoArrastado = alvo;
-            inicioX = e.clientX;
-            inicioY = e.clientY;
-            arrastouSignificativamente = false;
-
-            alvo.classList.add('is-dragging');
-            alvo.style.transform = 'translate3d(0px, 1.5px, 0px) scale(0.985)';
-
-            const rect = alvo.getBoundingClientRect();
-            const ripple = document.createElement('span');
-            const size = Math.max(rect.width, rect.height);
-            ripple.style.width = ripple.style.height = `${size}px`;
-            ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-            ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-            ripple.className = 'g-ripple';
-            alvo.appendChild(ripple);
-            setTimeout(() => ripple.remove(), 550);
-        });
-
-        document.addEventListener('pointermove', (e) => {
-            if (!elementoArrastado) return;
-
-            const deltaX = e.clientX - inicioX;
-            const deltaY = e.clientY - inicioY;
-
-            if (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
-                arrastouSignificativamente = true;
-            }
-
-            const pullY = deltaY >= 0
-                ? 4.5 * (1 - Math.exp(-deltaY / 70))
-                : -3 * (1 - Math.exp(deltaY / 50));
-
-            const pullX = Math.sign(deltaX) * 3.5 * (1 - Math.exp(-Math.abs(deltaX) / 70));
-
-            const puxarBaixo = Math.max(0, deltaY);
-            const bordaInferior = Math.min(28, 16 + puxarBaixo * 0.22).toFixed(1);
-            const bordaSuperior = Math.max(8, 16 - puxarBaixo * 0.08).toFixed(1);
-
-            const scaleX = (0.985 + Math.abs(pullX) * 0.0015).toFixed(4);
-            const scaleY = (0.985 + Math.max(0, pullY) * 0.002).toFixed(4);
-
-            elementoArrastado.style.transform =
-                `translate3d(${pullX.toFixed(1)}px, ${(pullY + 1.5).toFixed(1)}px, 0px) scale(${scaleX}, ${scaleY})`;
-            elementoArrastado.style.borderRadius =
-                `${bordaSuperior}px ${bordaSuperior}px ${bordaInferior}px ${bordaInferior}px`;
-        });
-
-        function finalizarArrasto() {
-            if (!elementoArrastado) return;
-            const el = elementoArrastado;
-            elementoArrastado = null;
-
-            el.classList.remove('is-dragging');
-            el.style.transform = '';
-            el.style.borderRadius = '';
-
-            if (arrastouSignificativamente) {
-                const bloquearClique = (ev) => {
-                    ev.stopPropagation();
-                    ev.preventDefault();
-                };
-                el.addEventListener('click', bloquearClique, { capture: true, once: true });
-                setTimeout(() => {
-                    el.removeEventListener('click', bloquearClique, { capture: true });
-                }, 60);
-            }
-        }
-
-        document.addEventListener('pointerup', finalizarArrasto);
-        document.addEventListener('pointercancel', finalizarArrasto);
-
-        // =========================================================
-        // 2. REFRAÇÃO SUTIL DO VIDRO AO PASSAR O MOUSE (COMPUTADOR)
-        // =========================================================
-        const vidrosCache = document.querySelectorAll('.liquid-glass');
-
-        document.addEventListener('pointermove', (e) => {
-            if (e.pointerType !== 'mouse' || isTelaCelular()) return;
-            vidrosCache.forEach(vidro => {
-                const rect = vidro.getBoundingClientRect();
-                const pertoHorizontal = e.clientX >= rect.left - 30 && e.clientX <= rect.right + 30;
-                const pertoVertical = e.clientY >= rect.top - 20 && e.clientY <= rect.bottom + 35;
-                if (pertoHorizontal && pertoVertical) {
-                    vidro.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
-                    vidro.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
-                    vidro.classList.add('glass-refracting');
-                } else {
-                    vidro.classList.remove('glass-refracting');
-                }
-            });
-        }, { passive: true });
-
-        function pulsarRefracaoVidroTopo() {
-            if (isTelaCelular()) return;
-            const pilulasTopo = document.querySelectorAll('#glass-header .liquid-glass');
-            pilulasTopo.forEach((pill, i) => {
-                setTimeout(() => {
-                    pill.classList.add('glass-refracting');
-                    setTimeout(() => pill.classList.remove('glass-refracting'), 450);
-                }, i * 40);
-            });
-        }
-
-        // =========================================================
-        // 3. NAVEGAÇÃO DESLIZANTE LATERAL + BOING NOS BOTÕES
-        // =========================================================
-        let slideAtual = 0;
-        const slidesViewport = document.getElementById('slides-viewport');
-        const slidesTrack = document.getElementById('slides-track');
-        const paineis = document.querySelectorAll('.slide-panel');
-        const navPills = document.querySelectorAll('.nav-pill');
-        const totalSlides = paineis.length;
-        const btnPrevSlide = document.getElementById('btn-prev-slide');
-        const btnNextSlide = document.getElementById('btn-next-slide');
-        const pageDots = document.querySelectorAll('#page-dots-bar .page-dot');
-        let slideTransitionTimeout = null;
-
-        const iconesPagina = {
-            home: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>',
-            apps: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>',
-            updates: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>'
+        // Perfil de Hardware: Máximo no PC / Otimizado no Celular
+        const QUALITY = isMobileDevice ? {
+            pixelRatio: Math.min(window.devicePixelRatio || 1, 1.35),
+            antialias: false,
+            texW: 512,
+            texH: 256,
+            sphereSegs: 32,
+            sunSegs: 36,
+            sunOctaves: 3,
+            starCount: 950,
+            asteroidCount: 380,
+            fourPointCount: 14,
+            orbitSegs: 96
+        } : {
+            pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+            antialias: true,
+            texW: 1536,
+            texH: 768,
+            sphereSegs: 72,
+            sunSegs: 88,
+            sunOctaves: 6,
+            starCount: 3800,
+            asteroidCount: 1900,
+            fourPointCount: 30,
+            orbitSegs: 220
         };
 
-        document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
-            const textoOriginal = pill.textContent.trim();
-            if (!textoOriginal) return;
+        // =========================================================
+        // 1. ESTRELAS DE 4 PONTAS SUTIS NO FUNDO
+        // =========================================================
+        const fourPointLayer = document.getElementById('four-point-layer');
+        const starTint = ['#F1F3F4', '#F2A98A', '#7EC8A3', '#cbd5e1'];
+        for (let i = 0; i < QUALITY.fourPointCount; i++) {
+            const d = document.createElement('div');
+            d.className = 'star-4p';
+            const sz = (isMobileDevice ? 8 : 10) + Math.random() * 10;
+            const c = starTint[i % starTint.length];
+            d.style.left = `${Math.random() * 100}%`;
+            d.style.top = `${Math.random() * 100}%`;
+            d.style.setProperty('--sz', `${sz}px`);
+            d.style.setProperty('--dur', `${3 + Math.random() * 4}s`);
+            d.style.setProperty('--del', `${Math.random() * 4}s`);
+            d.innerHTML = `<svg viewBox="0 0 24 24" fill="${c}"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>`;
+            fourPointLayer.appendChild(d);
+        }
 
-            const iconKey = pill.dataset.icon || 'home';
+        // =========================================================
+        // 2. DADOS ASTRONÔMICOS EM DISTÂNCIAS REAIS (UA PROPORCIONAL)
+        // 1 UA = 22 unidades 3D (escala real exata das órbitas!)
+        // =========================================================
+        const AU_SCALE = 22;
+
+        const ASTROS = [
+            {
+                id: 'sun',
+                name: 'Sol',
+                wikiTitle: 'Sol',
+                type: 'Estrela Anã Amarela • Tipo G2V',
+                au: 0.00,
+                auLabel: '0,00 UA',
+                kmLabel: 'Centro',
+                diameter: '1,39 mi km',
+                temp: '5.500 °C',
+                dayOrYear: '25d rotação',
+                radius: 3.1,
+                angle: 0,
+                orbitSpeed: 0,
+                rotSpeed: 0.06,
+                tilt: 7.25,
+                badgeColor: 'radial-gradient(circle at 30% 30%, #fff7ed, #E88D67 60%, #c2410c)',
+                ringColor: 0xE88D67
+            },
+            {
+                id: 'mercury',
+                name: 'Mercúrio',
+                wikiTitle: 'Mercúrio (planeta)',
+                type: 'Planeta Rochoso • 1º do Sistema',
+                au: 0.39,
+                auLabel: '0,39 UA',
+                kmLabel: '57,9 mi km',
+                diameter: '4.879 km',
+                temp: '167 °C',
+                dayOrYear: '88d órbita',
+                radius: 0.36,
+                angle: 0.55,
+                orbitSpeed: 0.045,
+                rotSpeed: 0.14,
+                tilt: 0.03,
+                badgeColor: 'radial-gradient(circle at 30% 30%, #e2e8f0, #94a3b8 65%, #475569)',
+                ringColor: 0x94a3b8
+            },
+            {
+                id: 'venus',
+                name: 'Vênus',
+                wikiTitle: 'Vênus (planeta)',
+                type: 'Planeta Rochoso • 2º do Sistema',
+                au: 0.72,
+                auLabel: '0,72 UA',
+                kmLabel: '108,2 mi km',
+                diameter: '12.104 km',
+                temp: '464 °C',
+                dayOrYear: '225d órbita',
+                radius: 0.58,
+                angle: 2.15,
+                orbitSpeed: 0.032,
+                rotSpeed: -0.09,
+                tilt: 177.3,
+                badgeColor: 'radial-gradient(circle at 30% 30%, #fef3c7, #f59e0b 65%, #b45309)',
+                ringColor: 0xfbbf24
+            },
+            {
+                id: 'earth',
+                name: 'Terra',
+                wikiTitle: 'Terra',
+                type: 'Planeta Rochoso • 3º do Sistema',
+                au: 1.00,
+                auLabel: '1,00 UA',
+                kmLabel: '149,6 mi km',
+                diameter: '12.742 km',
+                temp: '15 °C',
+                dayOrYear: '365,2d órbita',
+                radius: 0.64,
+                angle: -0.35,
+                orbitSpeed: 0.024,
+                rotSpeed: 0.34,
+                tilt: 23.44,
+                badgeColor: 'radial-gradient(circle at 30% 30%, #bae6fd, #0284c7 55%, #10b981)',
+                ringColor: 0x38bdf8
+            },
+            {
+                id: 'mars',
+                name: 'Marte',
+                wikiTitle: 'Marte (planeta)',
+                type: 'Planeta Rochoso • 4º do Sistema',
+                au: 1.52,
+                auLabel: '1,52 UA',
+                kmLabel: '227,9 mi km',
+                diameter: '6.779 km',
+                temp: '-65 °C',
+                dayOrYear: '687d órbita',
+                radius: 0.46,
+                angle: 1.25,
+                orbitSpeed: 0.018,
+                rotSpeed: 0.32,
+                tilt: 25.19,
+                badgeColor: 'radial-gradient(circle at 30% 30%, #fed7aa, #ea580c 65%, #9a3412)',
+                ringColor: 0xf97316
+            },
+            {
+                id: 'jupiter',
+                name: 'Júpiter',
+                wikiTitle: 'Júpiter (planeta)',
+                type: 'Gigante Gasoso • 5º do Sistema',
+                au: 5.20,
+                auLabel: '5,20 UA',
+                kmLabel: '778,5 mi km',
+                diameter: '139.820 km',
+                temp: '-110 °C',
+                dayOrYear: '11,9a órbita',
+                radius: 2.15,
+                angle: 0.25,
+                orbitSpeed: 0.009,
+                rotSpeed: 0.55,
+                tilt: 3.13,
+                badgeColor: 'radial-gradient(circle at 30% 30%, #ffedd5, #d97706 60%, #78350f)',
+                ringColor: 0xf59e0b
+            },
+            {
+                id: 'saturn',
+                name: 'Saturno',
+                wikiTitle: 'Saturno (planeta)',
+                type: 'Gigante Gasoso • 6º do Sistema',
+                au: 9.58,
+                auLabel: '9,58 UA',
+                kmLabel: '1,43 bi km',
+                diameter: '116.460 km',
+                temp: '-140 °C',
+                dayOrYear: '29,5a órbita',
+                radius: 1.78,
+                angle: -0.52,
+                orbitSpeed: 0.006,
+                rotSpeed: 0.48,
+                tilt: 26.73,
+                badgeColor: 'radial-gradient(circle at 30% 30%, #fef9c3, #eab308 62%, #854d0e)',
+                ringColor: 0xfde047
+            },
+            {
+                id: 'uranus',
+                name: 'Urano',
+                wikiTitle: 'Urano (planeta)',
+                type: 'Gigante de Gelo • 7º do Sistema',
+                au: 19.20,
+                auLabel: '19,20 UA',
+                kmLabel: '2,87 bi km',
+                diameter: '50.724 km',
+                temp: '-195 °C',
+                dayOrYear: '84a órbita',
+                radius: 1.18,
+                angle: 0.42,
+                orbitSpeed: 0.0035,
+                rotSpeed: -0.36,
+                tilt: 97.77,
+                badgeColor: 'radial-gradient(circle at 30% 30%, #cffafe, #22d3ee 62%, #0e7490)',
+                ringColor: 0x22d3ee
+            },
+            {
+                id: 'neptune',
+                name: 'Netuno',
+                wikiTitle: 'Netuno (planeta)',
+                type: 'Gigante de Gelo • 8º do Sistema',
+                au: 30.05,
+                auLabel: '30,05 UA',
+                kmLabel: '4,50 bi km',
+                diameter: '49.244 km',
+                temp: '-200 °C',
+                dayOrYear: '165a órbita',
+                radius: 1.14,
+                angle: -0.22,
+                orbitSpeed: 0.0022,
+                rotSpeed: 0.38,
+                tilt: 28.32,
+                badgeColor: 'radial-gradient(circle at 30% 30%, #bfdbfe, #2563eb 62%, #1e3a8a)',
+                ringColor: 0x3b82f6
+            }
+        ];
+
+        // =========================================================
+        // 3. CENA THREE.JS + RENDERER OTIMIZADO
+        // =========================================================
+        const canvas = document.getElementById('solar-canvas');
+        const renderer = new THREE.WebGLRenderer({
+            canvas,
+            antialias: QUALITY.antialias,
+            alpha: true,
+            powerPreference: isMobileDevice ? 'low-power' : 'high-performance'
+        });
+        renderer.setPixelRatio(QUALITY.pixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.18;
+
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2500);
+        camera.position.set(16, 26, isMobileDevice ? 52 : 42);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.065;
+        controls.minDistance = 1.2;
+        controls.maxDistance = 1150;
+        controls.target.set(14, 0, 0);
+
+        // Iluminação Solar Realista
+        const sunPointLight = new THREE.PointLight(0xfff5e4, 4.5, 2200, 0.08);
+        sunPointLight.position.set(0, 0, 0);
+        scene.add(sunPointLight);
+
+        const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 0.38);
+        scene.add(hemiLight);
+
+        // Campo de Estrelas 3D Profundo
+        const starGeo = new THREE.BufferGeometry();
+        const starPositions = new Float32Array(QUALITY.starCount * 3);
+        const starColors = new Float32Array(QUALITY.starCount * 3);
+        const starPalette = [
+            new THREE.Color('#ffffff'),
+            new THREE.Color('#fde68a'),
+            new THREE.Color('#bae6fd'),
+            new THREE.Color('#F2A98A')
+        ];
+
+        for (let i = 0; i < QUALITY.starCount; i++) {
+            const r = 850 + Math.random() * 900;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+            starPositions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+            starPositions[i * 3 + 2] = r * Math.cos(phi);
+
+            const col = starPalette[i % starPalette.length];
+            starColors[i * 3] = col.r;
+            starColors[i * 3 + 1] = col.g;
+            starColors[i * 3 + 2] = col.b;
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+        starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+
+        const starPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({
+            size: isMobileDevice ? 2.4 : 2.1,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.85
+        }));
+        scene.add(starPoints);
+
+        // =========================================================
+        // 4. GERADOR DE TEXTURAS PROCEDURAIS DE ALTA QUALIDADE
+        // =========================================================
+        function hash2(x, y) {
+            const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+            return s - Math.floor(s);
+        }
+
+        function noise3D(x, y, z) {
+            let v = 0;
+            v += Math.sin(x * 2.2 + Math.cos(y * 2.0)) * 0.44;
+            v += Math.cos(y * 3.5 - Math.sin(z * 2.8)) * 0.28;
+            v += Math.sin((x + z) * 6.1 + y * 4.4) * 0.16;
+            v += Math.cos((x - y) * 12.2 + z * 9.8) * 0.08;
+            v += Math.sin((y + z) * 21.0 - x * 17.5) * 0.04;
+            return v;
+        }
+
+        function createGlowSprite(inner, mid, scale) {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+            const g = ctx.createRadialGradient(128, 128, 12, 128, 128, 128);
+            g.addColorStop(0, inner);
+            g.addColorStop(0.35, mid);
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 256, 256);
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: new THREE.CanvasTexture(c),
+                blending: THREE.AdditiveBlending,
+                transparent: true,
+                depthWrite: false
+            }));
+            sp.scale.set(scale, scale, 1);
+            return sp;
+        }
+
+        // Textura da Terra (Continentes + Oceanos + Nuvens + Luzes Noturnas)
+        function createEarthAssets() {
+            const w = QUALITY.texW;
+            const h = QUALITY.texH;
+            const diffCanvas = document.createElement('canvas');
+            diffCanvas.width = w; diffCanvas.height = h;
+            const dCtx = diffCanvas.getContext('2d');
+            const dImg = dCtx.createImageData(w, h);
+
+            const roughCanvas = document.createElement('canvas');
+            roughCanvas.width = w; roughCanvas.height = h;
+            const rCtx = roughCanvas.getContext('2d');
+            const rImg = rCtx.createImageData(w, h);
+
+            const cloudCanvas = document.createElement('canvas');
+            cloudCanvas.width = w; cloudCanvas.height = h;
+            const cCtx = cloudCanvas.getContext('2d');
+            const cImg = cCtx.createImageData(w, h);
+
+            for (let py = 0; py < h; py++) {
+                const v = py / h;
+                const phi = v * Math.PI;
+                const lat = Math.abs(v - 0.5) * 2;
+                for (let px = 0; px < w; px++) {
+                    const u = px / w;
+                    const theta = u * Math.PI * 2;
+                    const sx = Math.sin(phi) * Math.cos(theta);
+                    const sy = Math.cos(phi);
+                    const sz = Math.sin(phi) * Math.sin(theta);
+
+                    const n = noise3D(sx * 1.15, sy * 1.15, sz * 1.15);
+                    const idx = (py * w + px) * 4;
+
+                    if (lat > 0.87 + n * 0.06) {
+                        // Calota Polar
+                        dImg.data[idx] = 244; dImg.data[idx + 1] = 249; dImg.data[idx + 2] = 255;
+                        rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = 210;
+                    } else if (n > 0.04) {
+                        // Continentes com florestas, savanas e cordilheiras
+                        const hNorm = Math.min((n - 0.04) / 0.58, 1);
+                        const arid = Math.max(0, 1 - Math.abs(lat - 0.28) * 4.5);
+                        const r = Math.floor(34 + hNorm * 105 + arid * 68);
+                        const g = Math.floor(132 - hNorm * 22 + arid * 38);
+                        const b = Math.floor(64 + hNorm * 26 + arid * 12);
+                        dImg.data[idx] = r; dImg.data[idx + 1] = g; dImg.data[idx + 2] = b;
+                        rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = 225;
+                    } else {
+                        // Oceanos profundos + plataforma costeira turquesa
+                        const coastal = Math.max(0, (n + 0.08) / 0.12);
+                        dImg.data[idx] = Math.floor(10 + coastal * 26);
+                        dImg.data[idx + 1] = Math.floor(48 + coastal * 98);
+                        dImg.data[idx + 2] = Math.floor(132 + coastal * 85);
+                        rImg.data[idx] = rImg.data[idx + 1] = rImg.data[idx + 2] = 55; // Água reflete o Sol!
+                    }
+                    dImg.data[idx + 3] = 255;
+                    rImg.data[idx + 3] = 255;
+
+                    // Nuvens espirais
+                    const swirl = Math.sin(sy * 7.0 + n * 4.5) * 0.14;
+                    const cn = noise3D(sx * 1.9 + swirl + 1.2, sy * 2.1 - 0.8, sz * 1.9 + 0.5);
+                    const cAlpha = cn > 0.13 ? Math.min((cn - 0.13) * 340, 235) : 0;
+                    cImg.data[idx] = 255; cImg.data[idx + 1] = 255; cImg.data[idx + 2] = 255;
+                    cImg.data[idx + 3] = cAlpha;
+                }
+            }
+
+            dCtx.putImageData(dImg, 0, 0);
+            rCtx.putImageData(rImg, 0, 0);
+            cCtx.putImageData(cImg, 0, 0);
+
+            const map = new THREE.CanvasTexture(diffCanvas);
+            map.colorSpace = THREE.SRGBColorSpace;
+            const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+            const cloudMap = new THREE.CanvasTexture(cloudCanvas);
+            return { map, roughnessMap, cloudMap };
+        }
+
+        // Textura procedural para cada planeta rochoso ou gasoso
+        function createPlanetTexture(id) {
+            const w = QUALITY.texW;
+            const h = QUALITY.texH;
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            const img = ctx.createImageData(w, h);
+
+            // Crateras pré-geradas para Mercúrio e Lua
+            const craters = [];
+            if (id === 'mercury' || id === 'moon' || id === 'mars') {
+                const count = id === 'mars' ? 28 : 55;
+                for (let k = 0; k < count; k++) {
+                    craters.push({
+                        x: hash2(k, 1.3) * 2 - 1,
+                        y: hash2(k, 4.7) * 2 - 1,
+                        z: hash2(k, 8.1) * 2 - 1,
+                        r: 0.06 + hash2(k, 2.9) * (id === 'mercury' ? 0.22 : 0.14)
+                    });
+                }
+            }
+
+            for (let py = 0; py < h; py++) {
+                const v = py / h;
+                const phi = v * Math.PI;
+                const lat = Math.abs(v - 0.5) * 2;
+                for (let px = 0; px < w; px++) {
+                    const u = px / w;
+                    const theta = u * Math.PI * 2;
+                    const sx = Math.sin(phi) * Math.cos(theta);
+                    const sy = Math.cos(phi);
+                    const sz = Math.sin(phi) * Math.sin(theta);
+                    const idx = (py * w + px) * 4;
+
+                    let r = 180, g = 180, b = 180;
+
+                    if (id === 'mercury' || id === 'moon') {
+                        const base = noise3D(sx * 2.6, sy * 2.6, sz * 2.6);
+                        let shade = (id === 'mercury' ? 132 : 155) + base * 42;
+                        for (let k = 0; k < craters.length; k++) {
+                            const cr = craters[k];
+                            const d = Math.hypot(sx - cr.x, sy - cr.y, sz - cr.z);
+                            if (d < cr.r) {
+                                const t = d / cr.r;
+                                shade += t > 0.78 ? 26 : -22 * (1 - t);
+                            }
+                        }
+                        r = Math.min(255, Math.max(45, shade + (id === 'mercury' ? 8 : 0)));
+                        g = Math.min(255, Math.max(45, shade + (id === 'mercury' ? 3 : 0)));
+                        b = Math.min(255, Math.max(45, shade - (id === 'mercury' ? 5 : 0)));
+                    } else if (id === 'venus') {
+                        const turb = noise3D(sx * 2.2, sy * 3.8, sz * 2.2);
+                        const band = Math.sin(v * Math.PI * 9 + turb * 3.2) * 0.5 + 0.5;
+                        r = 228 + band * 22;
+                        g = 178 + band * 34;
+                        b = 98 + band * 32;
+                    } else if (id === 'mars') {
+                        if (lat > 0.89) {
+                            r = 245; g = 242; b = 240;
+                        } else {
+                            const n = noise3D(sx * 2.1, sy * 2.1, sz * 2.1);
+                            const darkBasalt = n < -0.14 ? 0.68 : 1.0;
+                            r = Math.min(255, (206 + n * 48) * darkBasalt);
+                            g = Math.min(255, (96 + n * 34) * darkBasalt);
+                            b = Math.min(255, (58 + n * 24) * darkBasalt);
+                        }
+                    } else if (id === 'jupiter') {
+                        const turb = noise3D(sx * 3.5, sy * 8.5, sz * 3.5) * 0.16;
+                        const yBand = v + turb * 0.25;
+                        const b1 = Math.sin(yBand * Math.PI * 18);
+                        const b2 = Math.cos(yBand * Math.PI * 32);
+                        // Grande Mancha Vermelha (latitude sul ~0.62)
+                        const dx = (u - 0.35) * 2.1;
+                        const dy = (v - 0.62) * 5.2;
+                        const spotDist = Math.hypot(dx, dy);
+
+                        if (spotDist < 0.24) {
+                            const st = 1 - spotDist / 0.24;
+                            r = 216 + st * 24;
+                            g = 94 - st * 18;
+                            b = 62 - st * 14;
+                        } else {
+                            r = 212 + b1 * 28 + b2 * 10;
+                            g = 176 + b1 * 34 - b2 * 8;
+                            b = 136 + b1 * 36 - b2 * 14;
+                        }
+                    } else if (id === 'saturn') {
+                        const turb = noise3D(sx * 2.5, sy * 9.0, sz * 2.5) * 0.08;
+                        const band = Math.sin((v + turb) * Math.PI * 22);
+                        r = 228 + band * 16;
+                        g = 202 + band * 18;
+                        b = 144 + band * 20;
+                    } else if (id === 'uranus') {
+                        const band = Math.sin(v * Math.PI * 10) * 8;
+                        r = 142 + band;
+                        g = 224 + band;
+                        b = 232 + band * 0.5;
+                    } else if (id === 'neptune') {
+                        const turb = noise3D(sx * 3.2, sy * 6.0, sz * 3.2);
+                        const band = Math.sin((v + turb * 0.12) * Math.PI * 14);
+                        const cirrus = turb > 0.34 ? 48 : 0;
+                        r = 44 + band * 14 + cirrus;
+                        g = 96 + band * 24 + cirrus;
+                        b = 218 + band * 26 + cirrus * 0.5;
+                    }
+
+                    img.data[idx] = Math.min(255, Math.max(0, r));
+                    img.data[idx + 1] = Math.min(255, Math.max(0, g));
+                    img.data[idx + 2] = Math.min(255, Math.max(0, b));
+                    img.data[idx + 3] = 255;
+                }
+            }
+
+            ctx.putImageData(img, 0, 0);
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        // Textura Radial dos Anéis de Saturno (com Divisão de Cassini)
+        function createSaturnRingTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 16;
+            const ctx = c.getContext('2d');
+            for (let x = 0; x < 512; x++) {
+                const t = x / 512; // 0 = borda interna, 1 = borda externa
+                let alpha = 0;
+                let r = 228, g = 205, b = 162;
+
+                if (t < 0.16) {
+                    // Anel C (tênue)
+                    alpha = (t / 0.16) * 0.28;
+                    r = 175; g = 158; b = 132;
+                } else if (t < 0.58) {
+                    // Anel B (denso e brilhante)
+                    const ripple = Math.sin(t * 140) * 0.08 + Math.cos(t * 65) * 0.06;
+                    alpha = 0.86 + ripple;
+                    r = 238; g = 216; b = 172;
+                } else if (t < 0.65) {
+                    // Divisão de Cassini (faixa escura)
+                    alpha = 0.06;
+                } else if (t < 0.96) {
+                    // Anel A
+                    const ripple = Math.sin(t * 190) * 0.06;
+                    alpha = 0.64 + ripple;
+                    r = 216; g = 196; b = 158;
+                } else {
+                    alpha = (1 - t) / 0.04 * 0.3;
+                }
+
+                ctx.fillStyle = `rgba(${r},${g},${b},${Math.max(0, Math.min(1, alpha))})`;
+                ctx.fillRect(x, 0, 1, 16);
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        // =========================================================
+        // 5. CONSTRUÇÃO DO SOL E DOS 8 PLANETAS EM ÓRBITAS REAIS
+        // =========================================================
+        const astroObjects = {};
+        const clickableMeshes = [];
+        const sunUniforms = { uTime: { value: 0 } };
+        let earthCloudsMesh = null;
+        let moonPivot = null;
+
+        ASTROS.forEach((astro) => {
+            const pivot = new THREE.Group();
+            scene.add(pivot);
+
+            const bodyGroup = new THREE.Group();
+            const distUnits = astro.au * AU_SCALE;
+            bodyGroup.position.set(
+                Math.cos(astro.angle) * distUnits,
+                0,
+                Math.sin(astro.angle) * distUnits
+            );
+            bodyGroup.rotation.z = THREE.MathUtils.degToRad(astro.tilt);
+            pivot.add(bodyGroup);
+
+            let mainMesh;
+
+            if (astro.id === 'sun') {
+                const sunMat = new THREE.ShaderMaterial({
+                    uniforms: sunUniforms,
+                    vertexShader: `
+                        varying vec3 vNormal;
+                        varying vec3 vPos;
+                        void main() {
+                            vNormal = normalize(normalMatrix * normal);
+                            vPos = position;
+                            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                        }
+                    `,
+                    fragmentShader: `
+                        uniform float uTime;
+                        varying vec3 vNormal;
+                        varying vec3 vPos;
+
+                        float hash(vec3 p) {
+                            p = fract(p * 0.3183099 + 0.1);
+                            p *= 17.0;
+                            return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+                        }
+                        float noise(vec3 x) {
+                            vec3 i = floor(x);
+                            vec3 f = fract(x);
+                            f = f * f * (3.0 - 2.0 * f);
+                            return mix(
+                                mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                                    mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+                                mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                                    mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+                                f.z
+                            );
+                        }
+                        float fbm(vec3 p) {
+                            float v = 0.0;
+                            float a = 0.5;
+                            for (int i = 0; i < ${QUALITY.sunOctaves}; i++) {
+                                v += a * noise(p);
+                                p = p * 2.05 + vec3(0.14, -0.11, 0.17);
+                                a *= 0.5;
+                            }
+                            return v;
+                        }
+                        void main() {
+                            vec3 d = normalize(vPos);
+                            float n1 = fbm(d * 4.2 + vec3(uTime * 0.16, -uTime * 0.1, uTime * 0.08));
+                            float n2 = fbm(d * 9.5 - vec3(uTime * 0.22));
+                            float p = clamp(n1 * 0.72 + n2 * 0.42, 0.0, 1.0);
+
+                            vec3 cDark = vec3(0.72, 0.16, 0.03);
+                            vec3 cMid  = vec3(0.96, 0.48, 0.12);
+                            vec3 cHot  = vec3(1.0, 0.94, 0.68);
+
+                            vec3 col = mix(cDark, cMid, smoothstep(0.22, 0.58, p));
+                            col = mix(col, cHot, smoothstep(0.58, 0.92, p));
+
+                            float rim = 1.0 - max(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0)), 0.0);
+                            col += vec3(1.0, 0.55, 0.22) * pow(rim, 2.3) * 0.62;
+                            gl_FragColor = vec4(col, 1.0);
+                        }
+                    `
+                });
+
+                mainMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(astro.radius, QUALITY.sunSegs, QUALITY.sunSegs),
+                    sunMat
+                );
+                bodyGroup.add(mainMesh);
+                bodyGroup.add(createGlowSprite('rgba(255, 224, 150, 0.95)', 'rgba(232, 141, 103, 0.36)', astro.radius * 3.7));
+            } else if (astro.id === 'earth') {
+                const { map, roughnessMap, cloudMap } = createEarthAssets();
+                mainMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(astro.radius, QUALITY.sphereSegs, QUALITY.sphereSegs),
+                    new THREE.MeshStandardMaterial({
+                        map,
+                        roughnessMap,
+                        roughness: 0.85,
+                        metalness: 0.08
+                    })
+                );
+                bodyGroup.add(mainMesh);
+
+                earthCloudsMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(astro.radius * 1.018, QUALITY.sphereSegs, QUALITY.sphereSegs),
+                    new THREE.MeshStandardMaterial({
+                        map: cloudMap,
+                        transparent: true,
+                        opacity: 0.85,
+                        depthWrite: false
+                    })
+                );
+                bodyGroup.add(earthCloudsMesh);
+                bodyGroup.add(createGlowSprite('rgba(56, 189, 248, 0.48)', 'rgba(14, 165, 233, 0.14)', astro.radius * 2.95));
+
+                // Lua orbitando a Terra
+                moonPivot = new THREE.Group();
+                bodyGroup.add(moonPivot);
+                const moonMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.17, 24, 24),
+                    new THREE.MeshStandardMaterial({
+                        map: createPlanetTexture('moon'),
+                        roughness: 0.92
+                    })
+                );
+                moonMesh.position.set(1.45, 0.12, 0);
+                moonPivot.add(moonMesh);
+            } else {
+                const tex = createPlanetTexture(astro.id);
+                mainMesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(astro.radius, QUALITY.sphereSegs, QUALITY.sphereSegs),
+                    new THREE.MeshStandardMaterial({
+                        map: tex,
+                        roughness: ['jupiter', 'saturn', 'uranus', 'neptune'].includes(astro.id) ? 0.72 : 0.88,
+                        metalness: 0.04
+                    })
+                );
+                bodyGroup.add(mainMesh);
+
+                // Atmosferas sutis
+                if (astro.id === 'venus') {
+                    bodyGroup.add(createGlowSprite('rgba(253, 230, 138, 0.34)', 'rgba(245, 158, 11, 0.1)', astro.radius * 2.75));
+                } else if (astro.id === 'mars') {
+                    bodyGroup.add(createGlowSprite('rgba(251, 146, 60, 0.25)', 'rgba(234, 88, 12, 0.07)', astro.radius * 2.6));
+                } else if (astro.id === 'neptune' || astro.id === 'uranus') {
+                    bodyGroup.add(createGlowSprite('rgba(56, 189, 248, 0.32)', 'rgba(37, 99, 235, 0.1)', astro.radius * 2.75));
+                }
+
+                // Anéis de Saturno
+                if (astro.id === 'saturn') {
+                    const innerR = astro.radius * 1.28;
+                    const outerR = astro.radius * 2.38;
+                    const ringGeo = new THREE.RingGeometry(innerR, outerR, isMobileDevice ? 64 : 128);
+                    // Mapeia UV radialmente (u = 0 na borda interna -> 1 na borda externa)
+                    const pos = ringGeo.attributes.position;
+                    const uv = ringGeo.attributes.uv;
+                    for (let i = 0; i < pos.count; i++) {
+                        const vx = pos.getX(i);
+                        const vy = pos.getY(i);
+                        const dist = Math.hypot(vx, vy);
+                        uv.setXY(i, (dist - innerR) / (outerR - innerR), 0.5);
+                    }
+                    const ringMesh = new THREE.Mesh(
+                        ringGeo,
+                        new THREE.MeshStandardMaterial({
+                            map: createSaturnRingTexture(),
+                            side: THREE.DoubleSide,
+                            transparent: true,
+                            opacity: 0.94,
+                            roughness: 0.7
+                        })
+                    );
+                    ringMesh.rotation.x = Math.PI / 2;
+                    bodyGroup.add(ringMesh);
+                }
+
+                // Anel fino de Urano
+                if (astro.id === 'uranus') {
+                    const uRing = new THREE.Mesh(
+                        new THREE.RingGeometry(astro.radius * 1.55, astro.radius * 1.66, 64),
+                        new THREE.MeshBasicMaterial({
+                            color: 0x67e8f9,
+                            side: THREE.DoubleSide,
+                            transparent: true,
+                            opacity: 0.26
+                        })
+                    );
+                    uRing.rotation.x = Math.PI / 2;
+                    bodyGroup.add(uRing);
+                }
+            }
+
+            // Hitbox invisível ligeiramente maior para facilitar clique/toque em planetas pequenos (Mercúrio/Marte)
+            const hitSphere = new THREE.Mesh(
+                new THREE.SphereGeometry(Math.max(astro.radius * 1.65, 0.95), 14, 14),
+                new THREE.MeshBasicMaterial({ visible: false })
+            );
+            hitSphere.userData.astroId = astro.id;
+            bodyGroup.add(hitSphere);
+            clickableMeshes.push(hitSphere);
+
+            // Linha de Órbita Real
+            let orbitLine = null;
+            if (astro.au > 0) {
+                const pts = [];
+                for (let s = 0; s <= QUALITY.orbitSegs; s++) {
+                    const a = (s / QUALITY.orbitSegs) * Math.PI * 2;
+                    pts.push(new THREE.Vector3(Math.cos(a) * distUnits, 0, Math.sin(a) * distUnits));
+                }
+                const orbitGeo = new THREE.BufferGeometry().setFromPoints(pts);
+                orbitLine = new THREE.Line(
+                    orbitGeo,
+                    new THREE.LineBasicMaterial({
+                        color: astro.ringColor,
+                        transparent: true,
+                        opacity: 0.22
+                    })
+                );
+                scene.add(orbitLine);
+            }
+
+            astroObjects[astro.id] = {
+                data: astro,
+                pivot,
+                bodyGroup,
+                mainMesh,
+                orbitLine,
+                distUnits
+            };
+        });
+
+        // Cinturão de Asteroides entre Marte (1,52 UA) e Júpiter (5,20 UA) -> ~2,2 a 3,3 UA
+        const astGeo = new THREE.BufferGeometry();
+        const astPos = new Float32Array(QUALITY.asteroidCount * 3);
+        for (let i = 0; i < QUALITY.asteroidCount; i++) {
+            const au = 2.2 + Math.random() * 1.1;
+            const r = au * AU_SCALE;
+            const a = Math.random() * Math.PI * 2;
+            astPos[i * 3] = Math.cos(a) * r;
+            astPos[i * 3 + 1] = (Math.random() - 0.5) * 1.4;
+            astPos[i * 3 + 2] = Math.sin(a) * r;
+        }
+        astGeo.setAttribute('position', new THREE.BufferAttribute(astPos, 3));
+        const asteroidBelt = new THREE.Points(astGeo, new THREE.PointsMaterial({
+            color: 0xA8B0BC,
+            size: isMobileDevice ? 0.24 : 0.18,
+            transparent: true,
+            opacity: 0.42
+        }));
+        scene.add(asteroidBelt);
+
+        // =========================================================
+        // 6. UI: PINS FLUTUANTES, BARRA RÁPIDA, DOTS E CARD LATERAL
+        // =========================================================
+        const pinsContainer = document.getElementById('pins-container');
+        const stripInner = document.getElementById('planet-strip-inner');
+        const dotsBar = document.getElementById('astro-dots-bar');
+        const sideCard = document.getElementById('astro-side-card');
+        const starVignette = document.getElementById('star-soft-vignette');
+
+        const pinElements = {};
+        const stripButtons = {};
+        const dotButtons = {};
+
+        ASTROS.forEach((astro, idx) => {
+            // Pin flutuante no canvas
+            const pin = document.createElement('button');
+            pin.type = 'button';
+            pin.className = 'planet-pin';
+            pin.innerHTML = `<span>${astro.name}</span><span class="au-tag">${astro.auLabel}</span>`;
+            pin.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectAstro(astro.id);
+            });
+            pinsContainer.appendChild(pin);
+            pinElements[astro.id] = pin;
+
+            // Pílula rápida no topo
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'g-press liquid-glass px-3 py-1.5 rounded-full text-[11px] font-medium text-g-text inline-flex items-center gap-1.5 shrink-0';
+            chip.innerHTML = `
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${astro.badgeColor}"></span>
+                <span>${astro.name}</span>
+                <span class="text-[10px] text-g-terracottaDark au-chip-label">${astro.auLabel}</span>
+            `;
+            chip.addEventListener('click', () => selectAstro(astro.id));
+            stripInner.appendChild(chip);
+            stripButtons[astro.id] = chip;
+
+            // Pontinho inferior (Desktop)
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'page-dot';
+            dot.setAttribute('aria-label', `Focar em ${astro.name}`);
+            dot.title = `${astro.name} (${astro.auLabel})`;
+            dot.addEventListener('click', () => selectAstro(astro.id));
+            dotsBar.appendChild(dot);
+            dotButtons[astro.id] = dot;
+        });
+
+        // Estado de seleção e câmera
+        let selectedAstroId = null;
+        let showDistances = true;
+        let cameraTween = null;
+        const wikiCache = {};
+
+        function mostrarToast(msg) {
+            const box = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'bg-g-container border-2 border-g-outline text-g-text px-4 py-2.5 rounded-full shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0';
+            el.innerHTML = `<span class="w-2 h-2 rounded-full bg-g-terracotta"></span><span>${msg}</span>`;
+            box.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 2600);
+        }
+
+        async function loadWikipediaSummary(astro) {
+            const bodyEl = document.getElementById('card-wiki-content');
+            const urlEl = document.getElementById('card-wiki-url');
+
+            urlEl.href = `https://pt.wikipedia.org/wiki/${encodeURIComponent(astro.wikiTitle)}`;
+            bodyEl.innerHTML = `
+                <div class="skeleton-line" style="width:96%"></div>
+                <div class="skeleton-line" style="width:90%"></div>
+                <div class="skeleton-line" style="width:93%"></div>
+                <div class="skeleton-line" style="width:72%"></div>
+            `;
+
+            try {
+                let data = wikiCache[astro.id];
+                if (!data) {
+                    const res = await fetch(`https://pt.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(astro.wikiTitle)}`);
+                    if (!res.ok) throw new Error('Erro Wikipédia');
+                    data = await res.json();
+                    wikiCache[astro.id] = data;
+                }
+                if (selectedAstroId !== astro.id) return;
+                if (data.content_urls?.desktop?.page) {
+                    urlEl.href = data.content_urls.desktop.page;
+                }
+                bodyEl.innerHTML = `<p>${data.extract || 'Resumo indisponível no momento.'}</p>`;
+            } catch {
+                if (selectedAstroId !== astro.id) return;
+                bodyEl.innerHTML = `<p>Não foi possível carregar o resumo online agora. Toque em <strong>Artigo completo</strong> para abrir na Wikipédia.</p>`;
+            }
+        }
+
+        function selectAstro(id) {
+            const obj = astroObjects[id];
+            if (!obj) return;
+            selectedAstroId = id;
+
+            // Atualiza destaques visuais
+            ASTROS.forEach((a) => {
+                const active = a.id === id;
+                pinElements[a.id].classList.toggle('is-selected', active);
+                dotButtons[a.id].classList.toggle('is-active', active);
+                if (active) {
+                    stripButtons[a.id].classList.remove('liquid-glass');
+                    stripButtons[a.id].classList.add('liquid-glass-active');
+                    stripButtons[a.id].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                } else {
+                    stripButtons[a.id].classList.remove('liquid-glass-active');
+                    stripButtons[a.id].classList.add('liquid-glass');
+                }
+                if (astroObjects[a.id].orbitLine) {
+                    astroObjects[a.id].orbitLine.material.opacity = active ? 0.55 : 0.22;
+                }
+            });
+
+            // Preenche o Card Compacto
+            const astro = obj.data;
+            document.getElementById('card-astro-dot').style.background = astro.badgeColor;
+            document.getElementById('card-astro-name').textContent = astro.name;
+            document.getElementById('card-astro-au').textContent = `${astro.auLabel} • ${astro.kmLabel}`;
+            document.getElementById('card-astro-type').textContent = astro.type;
+
+            document.getElementById('card-astro-metrics').innerHTML = `
+                <div class="rounded-2xl bg-white/5 border border-white/10 px-2.5 py-2">
+                    <div class="text-[9px] uppercase tracking-wider text-g-subtext">Diâmetro</div>
+                    <div class="text-xs font-semibold text-g-text mt-0.5">${astro.diameter}</div>
+                </div>
+                <div class="rounded-2xl bg-white/5 border border-white/10 px-2.5 py-2">
+                    <div class="text-[9px] uppercase tracking-wider text-g-subtext">Temp. Média</div>
+                    <div class="text-xs font-semibold text-g-text mt-0.5">${astro.temp}</div>
+                </div>
+                <div class="rounded-2xl bg-white/5 border border-white/10 px-2.5 py-2">
+                    <div class="text-[9px] uppercase tracking-wider text-g-subtext">Ciclo</div>
+                    <div class="text-xs font-semibold text-g-text mt-0.5">${astro.dayOrYear}</div>
+                </div>
+            `;
+
+            sideCard.classList.add('is-open');
+            starVignette.classList.add('active');
+            loadWikipediaSummary(astro);
+
+            // Calcula enquadramento suave da câmera para deixar o planeta bem visível ao lado do card
+            const worldPos = new THREE.Vector3();
+            obj.bodyGroup.getWorldPosition(worldPos);
+
+            const viewDist = Math.max(astro.radius * (isTelaCelular() ? 5.6 : 4.6), 2.3);
+            const camDir = new THREE.Vector3().subVectors(camera.position, worldPos);
+            if (camDir.lengthSq() < 0.001) camDir.set(0.4, 0.35, 1);
+            camDir.y = Math.max(camDir.y, 0.25);
+            camDir.normalize();
+
+            const newCamPos = worldPos.clone().addScaledVector(camDir, viewDist);
+            // Desloca levemente o target para a direita no desktop (assim o planeta fica à esquerda e o card ao lado direito!)
+            // ou para baixo no celular (assim o planeta fica na metade superior da tela!)
+            const rightVec = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), camDir).normalize();
+            const targetOffset = isTelaCelular()
+                ? new THREE.Vector3(0, -astro.radius * 0.95, 0)
+                : rightVec.multiplyScalar(astro.radius * 1.15);
+
+            cameraTween = {
+                progress: 0,
+                startPos: camera.position.clone(),
+                endPos: newCamPos,
+                startTarget: controls.target.clone(),
+                endTarget: worldPos.clone().add(targetOffset)
+            };
+        }
+
+        function closeSideCard() {
+            selectedAstroId = null;
+            sideCard.classList.remove('is-open');
+            starVignette.classList.remove('active');
+            ASTROS.forEach((a) => {
+                pinElements[a.id].classList.remove('is-selected');
+                dotButtons[a.id].classList.remove('is-active');
+                stripButtons[a.id].classList.remove('liquid-glass-active');
+                stripButtons[a.id].classList.add('liquid-glass');
+                if (astroObjects[a.id].orbitLine) {
+                    astroObjects[a.id].orbitLine.material.opacity = 0.22;
+                }
+            });
+        }
+
+        function resetOverviewCamera() {
+            closeSideCard();
+            cameraTween = {
+                progress: 0,
+                startPos: camera.position.clone(),
+                endPos: new THREE.Vector3(16, 26, isTelaCelular() ? 52 : 42),
+                startTarget: controls.target.clone(),
+                endTarget: new THREE.Vector3(14, 0, 0)
+            };
+        }
+
+        document.getElementById('btn-close-card').addEventListener('click', closeSideCard);
+        document.getElementById('btn-reset-view').addEventListener('click', () => {
+            resetOverviewCamera();
+            mostrarToast('Visão geral do Sistema Solar');
+        });
+
+        // Navegação sequencial entre os astros (Setas laterais + Teclado)
+        function stepAstro(delta) {
+            const currentIdx = ASTROS.findIndex(a => a.id === selectedAstroId);
+            const nextIdx = currentIdx === -1
+                ? (delta > 0 ? 0 : ASTROS.length - 1)
+                : (currentIdx + delta + ASTROS.length) % ASTROS.length;
+            selectAstro(ASTROS[nextIdx].id);
+        }
+
+        document.getElementById('btn-prev-astro').addEventListener('click', () => stepAstro(-1));
+        document.getElementById('btn-next-astro').addEventListener('click', () => stepAstro(1));
+
+        window.addEventListener('keydown', (e) => {
+            if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+            if (e.key === 'Escape') closeSideCard();
+            if (e.key === 'ArrowLeft') stepAstro(-1);
+            if (e.key === 'ArrowRight') stepAstro(1);
+        });
+
+        // =========================================================
+        // 7. CLIQUE / TOQUE NOS PLANETAS EM 3D (RAYCASTER)
+        // =========================================================
+        const raycaster = new THREE.Raycaster();
+        const pointerNDC = new THREE.Vector2();
+        let downXY = { x: 0, y: 0 };
+
+        canvas.addEventListener('pointerdown', (e) => {
+            downXY = { x: e.clientX, y: e.clientY };
+            cameraTween = null; // Interrompe transição automática se o usuário arrastar manualmente
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+            if (Math.hypot(e.clientX - downXY.x, e.clientY - downXY.y) > 7) return;
+            pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+            pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(pointerNDC, camera);
+            const hits = raycaster.intersectObjects(clickableMeshes, false);
+            if (hits.length > 0 && hits[0].object.userData.astroId) {
+                selectAstro(hits[0].object.userData.astroId);
+            }
+        });
+
+        if (!isMobileDevice) {
+            canvas.addEventListener('pointermove', (e) => {
+                pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+                pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(pointerNDC, camera);
+                const hits = raycaster.intersectObjects(clickableMeshes, false);
+                canvas.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+            }, { passive: true });
+        }
+
+        // =========================================================
+        // 8. BARRA DE NAVEGAÇÃO EXPANSÍVEL + BOING + FÍSICA DE VIDRO (ESTILO MARLONY)
+        // =========================================================
+        const iconesNav = {
+            orbit: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-24 12 12)"/></svg>',
+            planet: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path stroke-linecap="round" d="M3.5 15.5c2.2 1.6 14.8-3.8 17-7"/></svg>',
+            ruler: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3"/></svg>'
+        };
+
+        document.querySelectorAll('#header-nav-group .nav-pill').forEach(pill => {
+            const label = pill.textContent.trim();
             const iconWrap = document.createElement('span');
             iconWrap.className = 'nav-static-icon inline-flex items-center justify-center';
-            iconWrap.innerHTML = iconesPagina[iconKey] || iconesPagina.home;
+            iconWrap.innerHTML = iconesNav[pill.dataset.icon] || iconesNav.orbit;
 
-            const labelWrap = document.createElement('span');
-            labelWrap.className = 'nav-expand-label';
-
-            [...textoOriginal].forEach(char => {
-                const span = document.createElement('span');
-                span.className = 'nav-letter';
-                span.textContent = char === ' ' ? '\u00A0' : char;
-                labelWrap.appendChild(span);
+            const textWrap = document.createElement('span');
+            textWrap.className = 'nav-expand-label';
+            [...label].forEach(ch => {
+                const s = document.createElement('span');
+                s.className = 'nav-letter';
+                s.textContent = ch;
+                textWrap.appendChild(s);
             });
 
             pill.textContent = '';
             pill.appendChild(iconWrap);
-            pill.appendChild(labelWrap);
+            pill.appendChild(textWrap);
         });
 
-        function calcularLargurasNavPills() {
+        function calcularLargurasPills() {
             const mobile = isTelaCelular();
-            document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
-                const iconEl = pill.querySelector('.nav-static-icon');
+            document.querySelectorAll('#header-nav-group .nav-pill').forEach(pill => {
                 const labelEl = pill.querySelector('.nav-expand-label');
-                if (!iconEl || !labelEl) return;
-
-                const prevMax = labelEl.style.maxWidth;
+                if (!labelEl) return;
+                const prev = labelEl.style.maxWidth;
                 labelEl.style.maxWidth = 'none';
-                const labelWidth = Math.ceil(labelEl.scrollWidth);
-                labelEl.style.maxWidth = prevMax;
-
-                const basePx = mobile
-                    ? (16 + 19.2 + 6.7 + 17.6 + 4)
-                    : (14 + 16 + 7.2 + 15.2 + 3);
-                const totalPx = Math.ceil(basePx + labelWidth);
-                pill.style.setProperty('--pill-expanded-w', `${totalPx}px`);
+                const w = Math.ceil(labelEl.scrollWidth);
+                labelEl.style.maxWidth = prev;
+                const base = mobile ? 64 : 56;
+                pill.style.setProperty('--pill-expanded-w', `${base + w}px`);
             });
         }
-
-        calcularLargurasNavPills();
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(calcularLargurasNavPills);
-        }
-        window.addEventListener('resize', calcularLargurasNavPills);
-
-        function expandirBotaoTopo(pillAtivo) {
-            document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
-                if (pill === pillAtivo) {
-                    pill.classList.add('nav-expanded');
-                } else {
-                    pill.classList.remove('nav-expanded');
-                }
-            });
-        }
-
-        function animarLetrasDoBotao(pill) {
-            expandirBotaoTopo(pill);
-            // No celular, o próprio boing elástico da pílula e do ícone já anima sem timers por letra
-            if (isTelaCelular()) return;
-
-            const letras = pill.querySelectorAll('.nav-letter');
-            letras.forEach((letra, idx) => {
-                setTimeout(() => {
-                    letra.classList.add('letter-pop');
-                    setTimeout(() => {
-                        letra.classList.remove('letter-pop');
-                    }, 280);
-                }, idx * 24);
-            });
-        }
+        calcularLargurasPills();
+        if (document.fonts?.ready) document.fonts.ready.then(calcularLargurasPills);
+        window.addEventListener('resize', calcularLargurasPills);
 
         function animarLogoBoing() {
-            const brandPillTitle = document.getElementById('brand-pill-title');
-            if (!brandPillTitle) return;
-            brandPillTitle.classList.remove('brand-title-pop');
-            void brandPillTitle.offsetWidth;
-            brandPillTitle.classList.add('brand-title-pop');
-            setTimeout(() => {
-                brandPillTitle.classList.remove('brand-title-pop');
-            }, 620);
+            const el = document.getElementById('brand-pill-title');
+            if (!el) return;
+            el.classList.remove('brand-title-pop');
+            void el.offsetWidth;
+            el.classList.add('brand-title-pop');
         }
-
-        function atualizarSetasPagina() {
-            if (btnPrevSlide) {
-                btnPrevSlide.classList.toggle('is-disabled', slideAtual <= 0);
-                btnPrevSlide.setAttribute('aria-disabled', slideAtual <= 0 ? 'true' : 'false');
-            }
-            if (btnNextSlide) {
-                btnNextSlide.classList.toggle('is-disabled', slideAtual >= totalSlides - 1);
-                btnNextSlide.setAttribute('aria-disabled', slideAtual >= totalSlides - 1 ? 'true' : 'false');
-            }
-            pageDots.forEach((dot, idx) => {
-                dot.classList.toggle('is-active', idx === slideAtual);
-            });
-        }
-
-        function irParaSlide(indice) {
-            if (indice < 0 || indice >= totalSlides || indice === slideAtual) return;
-            slideAtual = indice;
-
-            clearTimeout(slideTransitionTimeout);
-            pulsarRefracaoVidroTopo();
-            atualizarSetasPagina();
-
-            paineis.forEach((painel, idx) => {
-                if (idx === indice) {
-                    painel.classList.remove('inactive-panel');
-                    painel.classList.remove('g-enter');
-                    void painel.offsetWidth;
-                    painel.classList.add('g-enter');
-                }
-            });
-
-            slidesTrack.style.transform = `translate3d(-${indice * (100 / totalSlides)}%, 0, 0)`;
-
-            navPills.forEach(pill => {
-                const targetSlide = parseInt(pill.dataset.slide, 10);
-                if (pill.closest('nav')) {
-                    if (targetSlide === indice) {
-                        pill.classList.remove('liquid-glass');
-                        pill.classList.add('liquid-glass-active');
-                        pill.classList.add('nav-expanded');
-                    } else {
-                        pill.classList.remove('liquid-glass-active');
-                        pill.classList.add('liquid-glass');
-                        pill.classList.remove('nav-expanded');
-                    }
-                }
-            });
-
-            if (window.scrollY > 8) {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-
-            const duracao = isTelaCelular() ? 570 : 860;
-            slideTransitionTimeout = setTimeout(() => {
-                paineis.forEach((painel, idx) => {
-                    if (idx !== slideAtual) {
-                        painel.classList.add('inactive-panel');
-                    }
-                });
-            }, duracao);
-        }
-
-        navPills.forEach(pill => {
-            pill.addEventListener('click', () => {
-                if (pill.id === 'brand-pill') {
-                    animarLogoBoing();
-                }
-                const destino = parseInt(pill.dataset.slide, 10);
-                if (!isNaN(destino)) {
-                    const botaoNavCorrespondente = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                    if (botaoNavCorrespondente) {
-                        animarLetrasDoBotao(botaoNavCorrespondente);
-                    }
-                    irParaSlide(destino);
-                }
-            });
-        });
-
-        pageDots.forEach(dot => {
-            dot.addEventListener('click', () => {
-                const destino = parseInt(dot.dataset.slide, 10);
-                if (!isNaN(destino)) {
-                    const botaoNavCorrespondente = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                    if (botaoNavCorrespondente) {
-                        animarLetrasDoBotao(botaoNavCorrespondente);
-                    }
-                    irParaSlide(destino);
-                }
-            });
-        });
-
-        if (btnPrevSlide) {
-            btnPrevSlide.addEventListener('click', () => {
-                if (slideAtual > 0) {
-                    const destino = slideAtual - 1;
-                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                    if (botaoNav) animarLetrasDoBotao(botaoNav);
-                    irParaSlide(destino);
-                }
-            });
-        }
-
-        if (btnNextSlide) {
-            btnNextSlide.addEventListener('click', () => {
-                if (slideAtual < totalSlides - 1) {
-                    const destino = slideAtual + 1;
-                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                    if (botaoNav) animarLetrasDoBotao(botaoNav);
-                    irParaSlide(destino);
-                }
-            });
-        }
-
-        // Navegação por deslize (swipe) horizontal no celular com boing nos botões inferiores
-        let toqueInicioX = 0;
-        let toqueInicioY = 0;
-
-        slidesViewport.addEventListener('touchstart', (e) => {
-            if (e.touches.length !== 1) return;
-            toqueInicioX = e.touches[0].clientX;
-            toqueInicioY = e.touches[0].clientY;
-        }, { passive: true });
-
-        slidesViewport.addEventListener('touchend', (e) => {
-            if (!e.changedTouches || e.changedTouches.length !== 1) return;
-            const deltaX = e.changedTouches[0].clientX - toqueInicioX;
-            const deltaY = e.changedTouches[0].clientY - toqueInicioY;
-
-            if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
-                let destino = null;
-                if (deltaX < 0 && slideAtual < totalSlides - 1) {
-                    destino = slideAtual + 1;
-                } else if (deltaX > 0 && slideAtual > 0) {
-                    destino = slideAtual - 1;
-                }
-                if (destino !== null) {
-                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                    if (botaoNav) animarLetrasDoBotao(botaoNav);
-                    irParaSlide(destino);
-                }
-            }
-        }, { passive: true });
-
-        document.addEventListener('keydown', (e) => {
-            if (
-                e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
-                ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) ||
-                e.target.isContentEditable
-            ) {
-                return;
-            }
-            if (e.key === 'ArrowLeft' && slideAtual > 0) {
-                e.preventDefault();
-                const destino = slideAtual - 1;
-                const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                if (botaoNav) animarLetrasDoBotao(botaoNav);
-                irParaSlide(destino);
-            } else if (e.key === 'ArrowRight' && slideAtual < totalSlides - 1) {
-                e.preventDefault();
-                const destino = slideAtual + 1;
-                const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                if (botaoNav) animarLetrasDoBotao(botaoNav);
-                irParaSlide(destino);
-            }
-        });
-
-        atualizarSetasPagina();
-
-        // =========================================================
-        // 4. TOASTS & BOTÕES DE DOWNLOAD APK
-        // =========================================================
-        function mostrarToast(mensagem) {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            toast.className = 'bg-g-container border-2 border-g-outline text-g-text px-4 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
-            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-g-sage"></span><span>${mensagem}</span>`;
-            container.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
-            setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
-        }
-
-        document.querySelectorAll('.apk-btn').forEach(btn => {
-            const btnText = btn.querySelector('.btn-text');
-            const defaultText = btn.dataset.textDefault || 'Baixar APK';
-            const successText = btn.dataset.textSuccess || 'Baixando... 📥';
-            const autoReset = btn.dataset.autoReset === 'true';
-
-            let isBusy = false;
-            let resetTimer = null;
-
-            btn.addEventListener('click', () => {
-                if (isBusy) return;
-                mostrarToast('Download iniciado!');
-
-                btn.classList.remove('bg-g-terracotta', 'hover:bg-g-terracottaDark');
-                btn.classList.add('bg-g-sage');
-                btnText.classList.add('fade-out');
-
-                setTimeout(() => {
-                    btnText.textContent = successText;
-                    btnText.classList.remove('fade-out');
-                }, 280);
-
-                if (autoReset) {
-                    isBusy = true;
-                    clearTimeout(resetTimer);
-                    resetTimer = setTimeout(() => {
-                        btnText.classList.add('fade-out');
-                        btn.classList.remove('bg-g-sage');
-                        btn.classList.add('bg-g-terracotta', 'hover:bg-g-terracottaDark');
-
-                        setTimeout(() => {
-                            btnText.textContent = defaultText;
-                            btnText.classList.remove('fade-out');
-                            isBusy = false;
-                        }, 280);
-                    }, 3400);
-                }
-            });
-        });
-
-        // =========================================================
-        // 5. ANIMAÇÃO DE ENTRADA DA BARRA DE NAVEGAÇÃO (BOING)
-        // =========================================================
-        const headerNavGroup = document.getElementById('header-nav-group');
-
         animarLogoBoing();
 
-        if (headerNavGroup) {
-            const pillsTopo = [...headerNavGroup.querySelectorAll('.nav-pill')];
-            const ordemOutros = [...pillsTopo]
-                .filter(pill => parseInt(pill.dataset.slide, 10) !== 0)
-                .sort((a, b) => parseInt(b.dataset.slide, 10) - parseInt(a.dataset.slide, 10));
+        document.getElementById('brand-pill').addEventListener('click', () => {
+            animarLogoBoing();
+            resetOverviewCamera();
+        });
 
-            setTimeout(() => {
-                const passoExpansaoMs = 150;
-                const pausaAbertaMs = 460;
-                const passoRecolhimentoMs = 100;
-
-                const pillAtivo = pillsTopo.find(p => parseInt(p.dataset.slide, 10) === slideAtual);
-                if (pillAtivo) pillAtivo.classList.add('nav-expanded');
-
-                ordemOutros.forEach((pill, idx) => {
-                    setTimeout(() => {
-                        pill.classList.add('nav-expanded');
-                    }, idx * passoExpansaoMs);
+        document.querySelectorAll('#header-nav-group .nav-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('#header-nav-group .nav-pill').forEach(p => {
+                    const isThis = p === pill;
+                    p.classList.toggle('nav-expanded', isThis);
+                    p.classList.toggle('liquid-glass-active', isThis);
+                    p.classList.toggle('liquid-glass', !isThis);
                 });
 
-                const inicioRecolhimentoMs = (ordemOutros.length - 1) * passoExpansaoMs + pausaAbertaMs;
+                if (!isTelaCelular()) {
+                    pill.querySelectorAll('.nav-letter').forEach((l, idx) => {
+                        setTimeout(() => {
+                            l.classList.add('letter-pop');
+                            setTimeout(() => l.classList.remove('letter-pop'), 260);
+                        }, idx * 22);
+                    });
+                }
 
-                ordemOutros.forEach((pill, idx) => {
-                    setTimeout(() => {
-                        if (parseInt(pill.dataset.slide, 10) !== slideAtual) {
-                            pill.classList.remove('nav-expanded');
-                        }
-                    }, inicioRecolhimentoMs + idx * passoRecolhimentoMs);
-                });
-            }, 520);
+                const mode = pill.dataset.mode;
+                if (mode === 'explore') {
+                    resetOverviewCamera();
+                } else if (mode === 'planets') {
+                    if (!selectedAstroId) selectAstro('earth');
+                    else stepAstro(1);
+                } else if (mode === 'distances') {
+                    showDistances = !showDistances;
+                    document.querySelectorAll('.au-tag, .au-chip-label').forEach(el => {
+                        el.style.display = showDistances ? '' : 'none';
+                    });
+                    mostrarToast(showDistances ? 'Distâncias reais (UA) visíveis' : 'Distâncias reais ocultas');
+                }
+            });
+        });
+
+        // Física de pressionar / puxar borda e refração óptica no desktop
+        let dragEl = null, startX = 0, startY = 0;
+        document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse' || isTelaCelular()) return;
+            const alvo = e.target.closest('.g-press');
+            if (!alvo) return;
+            dragEl = alvo;
+            startX = e.clientX;
+            startY = e.clientY;
+            alvo.classList.add('is-dragging');
+            alvo.style.transform = 'translate3d(0px, 1.5px, 0px) scale(0.985)';
+        });
+
+        document.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse' || isTelaCelular()) return;
+            document.querySelectorAll('.liquid-glass').forEach(v => {
+                const r = v.getBoundingClientRect();
+                if (e.clientX >= r.left - 25 && e.clientX <= r.right + 25 && e.clientY >= r.top - 20 && e.clientY <= r.bottom + 25) {
+                    v.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
+                    v.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
+                    v.classList.add('glass-refracting');
+                } else {
+                    v.classList.remove('glass-refracting');
+                }
+            });
+
+            if (!dragEl) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            const py = dy >= 0 ? 4 * (1 - Math.exp(-dy / 70)) : -2.5 * (1 - Math.exp(dy / 50));
+            const px = Math.sign(dx) * 3 * (1 - Math.exp(-Math.abs(dx) / 70));
+            dragEl.style.transform = `translate3d(${px.toFixed(1)}px, ${(py + 1.5).toFixed(1)}px, 0px) scale(0.985)`;
+        }, { passive: true });
+
+        ['pointerup', 'pointercancel'].forEach(evt => {
+            document.addEventListener(evt, () => {
+                if (!dragEl) return;
+                dragEl.classList.remove('is-dragging');
+                dragEl.style.transform = '';
+                dragEl = null;
+            });
+        });
+
+        // =========================================================
+        // 9. LOOP DE ANIMAÇÃO + POSICIONAMENTO DINÂMICO DO CARD AO LADO DO PLANETA
+        // =========================================================
+        const clock = new THREE.Clock();
+        const projVec = new THREE.Vector3();
+        const edgeVec = new THREE.Vector3();
+        const camRight = new THREE.Vector3();
+
+        function updatePinsAndSideCard() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const mobile = isTelaCelular();
+
+            ASTROS.forEach((astro) => {
+                const obj = astroObjects[astro.id];
+                const pin = pinElements[astro.id];
+                obj.bodyGroup.getWorldPosition(projVec);
+                projVec.y += astro.radius * 1.25 + 0.35;
+                projVec.project(camera);
+
+                const inFront = projVec.z < 1 && projVec.x >= -1.08 && projVec.x <= 1.08 && projVec.y >= -1.08 && projVec.y <= 1.08;
+                pin.style.opacity = inFront ? '1' : '0';
+                pin.style.pointerEvents = inFront ? 'auto' : 'none';
+                if (inFront) {
+                    const sx = (projVec.x * 0.5 + 0.5) * w;
+                    const sy = (-projVec.y * 0.5 + 0.5) * h;
+                    pin.style.left = `${sx.toFixed(1)}px`;
+                    pin.style.top = `${sy.toFixed(1)}px`;
+                }
+            });
+
+            // No Desktop, posiciona o Card Compacto exatamente ao lado do planeta selecionado!
+            if (selectedAstroId && !mobile) {
+                const obj = astroObjects[selectedAstroId];
+                obj.bodyGroup.getWorldPosition(projVec);
+
+                // Calcula o raio aparente do planeta na tela em pixels
+                camRight.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+                edgeVec.copy(projVec).addScaledVector(camRight, obj.data.radius);
+
+                projVec.project(camera);
+                edgeVec.project(camera);
+
+                const sx = (projVec.x * 0.5 + 0.5) * w;
+                const sy = (-projVec.y * 0.5 + 0.5) * h;
+                const ex = (edgeVec.x * 0.5 + 0.5) * w;
+                const screenRadius = Math.min(Math.max(Math.abs(ex - sx), 36), w * 0.28);
+
+                const cardW = sideCard.offsetWidth || 348;
+                const cardH = sideCard.offsetHeight || 360;
+                const gap = 22;
+
+                // Coloca à direita do planeta; se não couber, coloca à esquerda do planeta
+                let cardLeft = sx + screenRadius + gap;
+                if (cardLeft + cardW > w - 64) {
+                    cardLeft = sx - screenRadius - cardW - gap;
+                }
+                cardLeft = Math.max(64, Math.min(w - cardW - 64, cardLeft));
+
+                let cardTop = sy - cardH * 0.5;
+                cardTop = Math.max(118, Math.min(h - cardH - 68, cardTop));
+
+                sideCard.style.left = `${cardLeft.toFixed(1)}px`;
+                sideCard.style.top = `${cardTop.toFixed(1)}px`;
+            }
         }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const elapsed = clock.elapsedTime;
+
+            sunUniforms.uTime.value = elapsed;
+
+            // Rotação dos astros e órbita suave (pausa translação do astro focado para a câmera ficar firme nele)
+            ASTROS.forEach((astro) => {
+                const obj = astroObjects[astro.id];
+                obj.mainMesh.rotation.y += astro.rotSpeed * dt;
+
+                if (astro.au > 0 && selectedAstroId !== astro.id) {
+                    astro.angle += astro.orbitSpeed * dt * 0.35;
+                    obj.bodyGroup.position.set(
+                        Math.cos(astro.angle) * obj.distUnits,
+                        0,
+                        Math.sin(astro.angle) * obj.distUnits
+                    );
+                }
+            });
+
+            if (earthCloudsMesh) earthCloudsMesh.rotation.y += 0.42 * dt;
+            if (moonPivot) moonPivot.rotation.y += 0.9 * dt;
+            asteroidBelt.rotation.y += 0.008 * dt;
+
+            // Transição suave de câmera (Cubic Ease-Out)
+            if (cameraTween) {
+                cameraTween.progress = Math.min(1, cameraTween.progress + dt * 1.45);
+                const t = 1 - Math.pow(1 - cameraTween.progress, 3);
+                camera.position.lerpVectors(cameraTween.startPos, cameraTween.endPos, t);
+                controls.target.lerpVectors(cameraTween.startTarget, cameraTween.endTarget, t);
+                if (cameraTween.progress >= 1) cameraTween = null;
+            }
+
+            // Zoom adaptativo conforme a distância ao alvo (preciso perto de Mercúrio, ágil perto de Netuno)
+            const distToTarget = camera.position.distanceTo(controls.target);
+            controls.zoomSpeed = Math.max(0.7, Math.min(2.6, distToTarget * 0.035));
+
+            controls.update();
+            updatePinsAndSideCard();
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
     </script>
 </body>
 </html>
