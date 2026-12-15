@@ -37,6 +37,20 @@
         }
     </script>
     <style>
+        /* Evita salto horizontal quando a barra de rolagem aparece/desaparece */
+        html {
+            scrollbar-gutter: stable;
+        }
+
+        /* Mantém o rodapé sempre no fim da tela sem subir abruptamente em abas curtas */
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
         /* Botões da barra superior: boing fluido com largura exata e ícones centralizados */
         nav .nav-pill {
             width: 2.5rem;
@@ -163,7 +177,7 @@
         }
 
         /* =========================================================
-           VIDRO REALISTA (DARK OPTICAL GLASS)
+           VIDRO REALISTA (DARK OPTICAL GLASS — DESKTOP)
            ========================================================= */
         .liquid-glass {
             position: relative;
@@ -267,7 +281,7 @@
             overflow: hidden;
             cursor: pointer;
             user-select: none;
-            touch-action: pan-x;
+            touch-action: pan-y;
             -webkit-tap-highlight-color: transparent;
             transition:
                 transform 0.68s cubic-bezier(0.22, 1.12, 0.36, 1),
@@ -368,6 +382,8 @@
             width: 100%;
             position: relative;
             z-index: 1;
+            flex: 1 0 auto;
+            transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .slides-track {
@@ -375,7 +391,7 @@
             align-items: flex-start;
             width: 300%;
             overflow: visible;
-            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
 
@@ -383,7 +399,7 @@
             width: 33.333333%;
             flex-shrink: 0;
             overflow: visible;
-            transition: opacity 0.55s ease;
+            transition: opacity 0.45s ease;
         }
 
         .slide-panel.inactive-panel {
@@ -395,13 +411,131 @@
             opacity: 0;
             pointer-events: none;
         }
+
+        /* =========================================================
+           OTIMIZAÇÃO LEVE E RESPONSIVA PARA CELULAR (< 768px)
+           (Design de computador 100% preservado acima de 768px)
+           ========================================================= */
+        @media (max-width: 767px) {
+            /* Vidro otimizado: blur leve (12px) e fundo levemente mais sólido para GPU rápida */
+            .liquid-glass {
+                background: linear-gradient(
+                    165deg,
+                    rgba(38, 44, 54, 0.86) 0%,
+                    rgba(28, 33, 41, 0.80) 100%
+                );
+                backdrop-filter: blur(12px) saturate(135%);
+                -webkit-backdrop-filter: blur(12px) saturate(135%);
+                box-shadow:
+                    0 6px 18px -4px rgba(0, 0, 0, 0.48),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            }
+
+            /* Remove camadas de refração por cursor no celular */
+            .liquid-glass::before,
+            .liquid-glass::after {
+                display: none;
+            }
+
+            .liquid-glass-active {
+                background: linear-gradient(
+                    165deg,
+                    rgba(255, 255, 255, 0.22) 0%,
+                    rgba(255, 255, 255, 0.12) 100%
+                );
+                backdrop-filter: blur(12px) saturate(140%);
+                -webkit-backdrop-filter: blur(12px) saturate(140%);
+                box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.55);
+            }
+
+            /* Toque leve e rolagem vertical livre no celular */
+            .g-press {
+                will-change: auto;
+                transition: transform 0.2s ease, background-color 0.2s ease;
+            }
+
+            .g-press:active {
+                transform: scale(0.985);
+            }
+
+            /* Oculta setas laterais no celular (navegação por toque/swipe ou barra) */
+            .mobile-side-arrows {
+                display: none !important;
+            }
+
+            /* Barra superior compacta no celular */
+            #glass-header {
+                padding-top: 0.65rem;
+                padding-bottom: 0.45rem;
+            }
+
+            #brand-pill {
+                height: 2.35rem;
+                padding-left: 0.65rem;
+                padding-right: 0.75rem;
+                gap: 0.45rem;
+            }
+
+            #brand-pill > span:first-child {
+                width: 1.45rem;
+                height: 1.45rem;
+            }
+
+            #brand-pill-title {
+                font-size: 0.84rem;
+            }
+
+            #header-nav-group {
+                height: 2.35rem;
+                padding-left: 0.25rem;
+                padding-right: 0.25rem;
+                gap: 0.2rem;
+            }
+
+            nav .nav-pill {
+                width: 2.05rem;
+                min-width: 2.05rem;
+                height: 1.9rem;
+            }
+
+            nav .nav-pill.nav-expanded {
+                padding-left: 0.65rem;
+                padding-right: 0.7rem;
+                gap: 0.35rem;
+            }
+
+            .social-pill-btn {
+                width: 2.35rem !important;
+                height: 2.35rem !important;
+            }
+
+            .social-pill-btn svg {
+                width: 1.05rem;
+                height: 1.05rem;
+            }
+
+            /* Espaçamentos mais leves nos slides e cards no celular */
+            .slide-panel {
+                padding-top: 0.85rem !important;
+                padding-bottom: 4.25rem !important;
+            }
+
+            .mobile-card-compact {
+                padding: 1.15rem !important;
+                border-radius: 22px !important;
+            }
+
+            .slides-track {
+                transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+        }
     </style>
 </head>
 <body class="bg-g-surface text-g-text antialiased selection:bg-g-terracottaLight selection:text-g-terracottaDark">
 
     <!-- Barra Superior em Pílulas Separadas de Vidro Realista -->
     <header id="glass-header" class="sticky top-0 z-40 pt-3.5 pb-2.5 px-3 sm:px-6 pointer-events-none">
-        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-2.5">
             <!-- Pílula Logo -->
             <button id="brand-pill" type="button" data-slide="0" class="nav-pill g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5">
                 <span class="w-7 h-7 shrink-0 rounded-full bg-g-terracotta text-[#16191E] flex items-center justify-center">
@@ -413,7 +547,7 @@
             </button>
 
             <!-- Grupo Direita: Pílula de Navegação + Círculos GitHub e YouTube -->
-            <div class="flex items-center gap-2 pointer-events-none">
+            <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-none">
                 <nav id="header-nav-group" class="header-nav-group pointer-events-auto liquid-glass h-12 px-1.5 rounded-full flex items-center gap-1" aria-label="Navegação principal">
                     <button type="button" data-slide="0" data-icon="home" aria-label="Início" class="nav-pill g-press liquid-glass-active nav-expanded h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
                         Início
@@ -432,7 +566,7 @@
                    rel="noopener noreferrer"
                    aria-label="Abrir página no GitHub"
                    title="GitHub"
-                   class="g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-text hover:text-white">
+                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-text hover:text-white">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
                     </svg>
@@ -444,7 +578,7 @@
                    rel="noopener noreferrer"
                    aria-label="Abrir canal no YouTube"
                    title="YouTube"
-                   class="g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-[#ff6b6b] hover:text-[#ff8585]">
+                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-[#ff6b6b] hover:text-[#ff8585]">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                     </svg>
@@ -454,17 +588,17 @@
     </header>
 
     <!-- Viewport Horizontal Deslizante -->
-    <main class="slides-viewport">
+    <main id="slides-viewport" class="slides-viewport">
         <div id="slides-track" class="slides-track">
 
             <!-- SLIDE 0: Destaque do Aplicativo Principal -->
             <section data-panel="0" class="slide-panel pt-6 pb-16 sm:pt-10 sm:pb-20">
-                <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-4 sm:space-y-6">
 
                     <!-- Cartão Principal Dark Liquid Glass -->
-                    <div class="liquid-glass rounded-[28px] border-2 border-g-outline p-6 sm:p-10 shadow-xl grid lg:grid-cols-12 gap-8 items-center g-enter">
+                    <div class="mobile-card-compact liquid-glass rounded-[28px] border-2 border-g-outline p-6 sm:p-10 shadow-xl grid lg:grid-cols-12 gap-5 sm:gap-8 items-center g-enter">
                         <div class="lg:col-span-6">
-                            <div class="relative rounded-[22px] overflow-hidden border-2 border-g-outline bg-g-card aspect-[16/10] flex items-center justify-center">
+                            <div class="relative rounded-[20px] sm:rounded-[22px] overflow-hidden border-2 border-g-outline bg-g-card aspect-[16/10] flex items-center justify-center">
                                 <img src="icone.png"
                                      alt="Foto do Aplicativo Principal"
                                      class="w-full h-full object-cover"
@@ -479,35 +613,35 @@
                             </div>
                         </div>
 
-                        <div class="lg:col-span-6 space-y-5">
+                        <div class="lg:col-span-6 space-y-3.5 sm:space-y-5">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-3.5 py-1.5 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark text-xs font-semibold">
+                                <span class="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark text-xs font-semibold">
                                     Aplicativo Principal
                                 </span>
-                                <span id="mainAppVersion" class="px-3.5 py-1.5 rounded-full bg-g-sageLight border border-g-sage/30 text-g-sage text-xs font-semibold">
+                                <span id="mainAppVersion" class="px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-g-sageLight border border-g-sage/30 text-g-sage text-xs font-semibold">
                                     Versão 2.0.1
                                 </span>
                             </div>
 
-                            <h1 id="mainAppName" class="font-display text-3xl sm:text-5xl font-bold text-g-text tracking-tight leading-[1.12]">
+                            <h1 id="mainAppName" class="font-display text-2xl sm:text-5xl font-bold text-g-text tracking-tight leading-[1.12]">
                                 Quiz do Marlony
                             </h1>
 
-                            <p id="mainAppDesc" class="text-base text-g-subtext max-w-xl leading-relaxed">
+                            <p id="mainAppDesc" class="text-sm sm:text-base text-g-subtext max-w-xl leading-relaxed">
                                 Quiz com 2 perguntas legais. Em breve mais perguntas.
                             </p>
 
-                            <div class="flex flex-wrap gap-3 pt-1">
+                            <div class="flex flex-wrap gap-2.5 sm:gap-3 pt-1">
                                 <a href="Quiz_Do_Marlony_Versao_2.0.1.apk"
                                    download
-                                   class="apk-btn g-press px-6 py-3.5 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-sm inline-flex items-center gap-2"
+                                   class="apk-btn g-press px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm inline-flex items-center gap-2"
                                    data-auto-reset="true"
                                    data-text-default="Baixar APK ⚡"
                                    data-text-success="Baixando... 📥">
                                     <span class="btn-text">Baixar APK ⚡</span>
                                 </a>
 
-                                <button type="button" data-slide="2" class="nav-pill g-press px-6 py-3.5 rounded-full bg-g-container border-2 border-g-outline hover:border-white/30 text-g-text font-medium text-sm">
+                                <button type="button" data-slide="2" class="nav-pill g-press px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-g-container border-2 border-g-outline hover:border-white/30 text-g-text font-medium text-xs sm:text-sm">
                                     Ver Novidades da v2.0.1
                                 </button>
                             </div>
@@ -515,8 +649,8 @@
                     </div>
 
                     <!-- Atalhos em Cards de Vidro Realista -->
-                    <div class="grid sm:grid-cols-3 gap-4">
-                        <button type="button" data-slide="1" class="nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
+                    <div class="grid sm:grid-cols-3 gap-3 sm:gap-4">
+                        <button type="button" data-slide="1" class="mobile-card-compact nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
                                 <span class="text-xs font-semibold text-g-terracotta">Catálogo</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Meus Apps e Jogos</h3>
@@ -527,7 +661,7 @@
                             </span>
                         </button>
 
-                        <button type="button" data-slide="2" class="nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
+                        <button type="button" data-slide="2" class="mobile-card-compact nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
                                 <span class="text-xs font-semibold text-g-sage">Changelog</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Atualizações</h3>
@@ -538,7 +672,7 @@
                             </span>
                         </button>
 
-                        <a href="https://github.com/Marlonyyy/APPS-DO-MARLONY" target="_blank" rel="noopener noreferrer" class="g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
+                        <a href="https://github.com/Marlonyyy/APPS-DO-MARLONY" target="_blank" rel="noopener noreferrer" class="mobile-card-compact g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
                                 <span class="text-xs font-semibold text-amber-300">Repositório</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Código no GitHub</h3>
@@ -556,23 +690,24 @@
             <!-- SLIDE 1: Meus Aplicativos e Jogos -->
             <section data-panel="1" class="slide-panel inactive-panel py-8 sm:py-12">
                 <div class="max-w-6xl mx-auto px-4 sm:px-6">
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
                         <div>
-                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Meus Aplicativos e Jogos</h2>
-                            <p class="text-sm text-g-subtext mt-1">Projetos desenvolvidos para Android — baixe e teste no seu aparelho.</p>
+                            <h2 class="font-display text-xl sm:text-3xl font-bold text-g-text tracking-tight">Meus Aplicativos e Jogos</h2>
+                            <p class="text-xs sm:text-sm text-g-subtext mt-1">Projetos desenvolvidos para Android — baixe e teste no seu aparelho.</p>
                         </div>
                         <span class="px-3.5 py-1.5 rounded-full bg-g-card border-2 border-g-outline text-xs font-semibold text-g-subtext self-start sm:self-auto">
                             3 projetos listados
                         </span>
                     </div>
 
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                         <!-- CARD 1 -->
-                        <article class="g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
+                        <article class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
                             <div>
-                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-44 mb-4 flex items-center justify-center">
+                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-3.5 sm:mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo1.jpg"
                                          alt="Foto do Jogo 1"
+                                         loading="lazy"
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
@@ -581,14 +716,14 @@
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
+                                    <h3 class="font-display text-base sm:text-lg font-bold text-g-text">em desenvolvimento</h3>
                                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">Versão 1.0.0</span>
                                 </div>
-                                <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição do seu primeiro jogo ou aplicativo criado.</p>
+                                <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-4 sm:mb-5">Descrição do seu primeiro jogo ou aplicativo criado.</p>
                             </div>
                             <a href="seu-jogo1.apk"
                                download
-                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               class="apk-btn g-press w-full py-2.5 sm:py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
                                data-auto-reset="true"
                                data-text-default="Baixar APK 🎮"
                                data-text-success="Baixando... 📥">
@@ -597,11 +732,12 @@
                         </article>
 
                         <!-- CARD 2 -->
-                        <article style="animation-delay: 60ms" class="g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
+                        <article style="animation-delay: 60ms" class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
                             <div>
-                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-44 mb-4 flex items-center justify-center">
+                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-3.5 sm:mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo2.jpg"
                                          alt="Foto do Jogo 2"
+                                         loading="lazy"
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
@@ -610,14 +746,14 @@
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
+                                    <h3 class="font-display text-base sm:text-lg font-bold text-g-text">em desenvolvimento</h3>
                                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">Versão 1.0.0</span>
                                 </div>
-                                <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição do seu segundo jogo ou aplicativo criado.</p>
+                                <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-4 sm:mb-5">Descrição do seu segundo jogo ou aplicativo criado.</p>
                             </div>
                             <a href="seu-jogo2.apk"
                                download
-                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               class="apk-btn g-press w-full py-2.5 sm:py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
                                data-auto-reset="true"
                                data-text-default="Baixar APK 🎮"
                                data-text-success="Baixando... 📥">
@@ -626,11 +762,12 @@
                         </article>
 
                         <!-- CARD 3 -->
-                        <article style="animation-delay: 120ms" class="g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
+                        <article style="animation-delay: 120ms" class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
                             <div>
-                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-44 mb-4 flex items-center justify-center">
+                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-3.5 sm:mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-app1.jpg"
                                          alt="Foto do App 3"
+                                         loading="lazy"
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
@@ -639,14 +776,14 @@
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
+                                    <h3 class="font-display text-base sm:text-lg font-bold text-g-text">em desenvolvimento</h3>
                                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage shrink-0">Versão 1.1.0</span>
                                 </div>
-                                <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição de uma ferramenta ou aplicativo utilitário em APK.</p>
+                                <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-4 sm:mb-5">Descrição de uma ferramenta ou aplicativo utilitário em APK.</p>
                             </div>
                             <a href="seu-app.apk"
                                download
-                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               class="apk-btn g-press w-full py-2.5 sm:py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
                                data-auto-reset="true"
                                data-text-default="Baixar APK 📱"
                                data-text-success="Baixando... 📥">
@@ -660,32 +797,32 @@
             <!-- SLIDE 2: Atualizações dos Aplicativos -->
             <section data-panel="2" class="slide-panel inactive-panel py-8 sm:py-12">
                 <div class="max-w-6xl mx-auto px-4 sm:px-6">
-                    <div class="mb-6">
-                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Atualizações dos Aplicativos ⚡</h2>
-                        <p class="text-sm text-g-subtext mt-1">Registro oficial de novidades, melhorias e correções de bugs.</p>
+                    <div class="mb-5 sm:mb-6">
+                        <h2 class="font-display text-xl sm:text-3xl font-bold text-g-text tracking-tight">Atualizações dos Aplicativos ⚡</h2>
+                        <p class="text-xs sm:text-sm text-g-subtext mt-1">Registro oficial de novidades, melhorias e correções de bugs.</p>
                     </div>
 
-                    <div class="grid md:grid-cols-2 gap-5">
+                    <div class="grid md:grid-cols-2 gap-4 sm:gap-5">
                         <!-- ATUALIZAÇÃO 1 -->
-                        <article class="g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline space-y-3">
+                        <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline space-y-3">
                             <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-display font-bold text-lg text-g-text">Quiz do Marlony</h3>
+                                <h3 class="font-display font-bold text-base sm:text-lg text-g-text">Quiz do Marlony</h3>
                                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage">v2.0.1</span>
                             </div>
                             <span class="block text-xs font-medium text-g-terracotta">22/11/2026</span>
-                            <p class="text-sm text-g-subtext leading-relaxed">
-                                Atualização 2.0.1. Mudança de música de fundo, agora o fundo das tem um novo design, corrigido o bug da música continuar mesmo fechando o app e agora ambas as perguntas tem ilustrações.
+                            <p class="text-xs sm:text-sm text-g-subtext leading-relaxed">
+                                Atualização 2.0.1. Mudança de música de fundo, agora o fundo das telas tem um novo design, corrigido o bug da música continuar mesmo fechando o app e agora ambas as perguntas têm ilustrações.
                             </p>
                         </article>
 
                         <!-- ATUALIZAÇÃO 2 -->
-                        <article class="g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline space-y-3">
+                        <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline space-y-3">
                             <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-display font-bold text-lg text-g-text">em desenvolvimento</h3>
+                                <h3 class="font-display font-bold text-base sm:text-lg text-g-text">em desenvolvimento</h3>
                                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark">v1.0.0</span>
                             </div>
                             <span class="block text-xs font-medium text-g-subtext">20/11/2026</span>
-                            <p class="text-sm text-g-subtext leading-relaxed">
+                            <p class="text-xs sm:text-sm text-g-subtext leading-relaxed">
                                 Melhorias de desempenho no celular e correções gerais.
                             </p>
                         </article>
@@ -696,8 +833,8 @@
         </div>
     </main>
 
-    <!-- Setas Laterais em Liquid Glass -->
-    <div class="fixed left-2.5 sm:left-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
+    <!-- Setas Laterais em Liquid Glass (Desktop) -->
+    <div class="mobile-side-arrows fixed left-2.5 sm:left-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
         <button id="btn-prev-slide" type="button" aria-label="Página anterior" title="Página anterior (←)"
             class="page-arrow-btn pointer-events-auto g-press liquid-glass is-disabled w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-g-text">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -706,7 +843,7 @@
         </button>
     </div>
 
-    <div class="fixed right-2.5 sm:right-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
+    <div class="mobile-side-arrows fixed right-2.5 sm:right-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
         <button id="btn-next-slide" type="button" aria-label="Próxima página" title="Próxima página (→)"
             class="page-arrow-btn pointer-events-auto g-press liquid-glass w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-g-text">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -725,10 +862,10 @@
     </div>
 
     <!-- Container de Notificações Toast -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-16 sm:bottom-5 right-4 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Rodapé Minimalista -->
-    <footer class="relative z-10 pt-8 pb-20 px-4 sm:px-6 border-t-2 border-g-outline mt-8">
+    <!-- Rodapé Minimalista (ancorado na base da tela) -->
+    <footer class="relative z-10 mt-auto pt-6 sm:pt-8 pb-20 px-4 sm:px-6 border-t-2 border-g-outline">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-g-subtext">
             <span class="font-display font-semibold text-g-text">Marlony.apps</span>
             <span>© 2026 Gemini e Marlony • Aplicativos e Jogos</span>
@@ -736,8 +873,10 @@
     </footer>
 
     <script>
+        const isCelularOuToque = () => window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
+
         // =========================================================
-        // 1. FÍSICA DE PUXAR BORDA SEM TIRAR DO LUGAR
+        // 1. FÍSICA DE PUXAR BORDA SEM TIRAR DO LUGAR (DESKTOP)
         // =========================================================
         let elementoArrastado = null;
         let inicioX = 0;
@@ -745,6 +884,7 @@
         let arrastouSignificativamente = false;
 
         document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'touch' || isCelularOuToque()) return;
             const alvo = e.target.closest('.g-press');
             if (!alvo) return;
 
@@ -821,10 +961,13 @@
         document.addEventListener('pointercancel', finalizarArrasto);
 
         // =========================================================
-        // 2. REFRAÇÃO SUTIL DO VIDRO AO PASSAR SOBRE OS ELEMENTOS
+        // 2. REFRAÇÃO SUTIL DO VIDRO AO PASSAR O MOUSE (APENAS MOUSE)
         // =========================================================
+        const vidrosCache = document.querySelectorAll('.liquid-glass');
+
         document.addEventListener('pointermove', (e) => {
-            document.querySelectorAll('.liquid-glass').forEach(vidro => {
+            if (e.pointerType !== 'mouse' || isCelularOuToque()) return;
+            vidrosCache.forEach(vidro => {
                 const rect = vidro.getBoundingClientRect();
                 const pertoHorizontal = e.clientX >= rect.left - 30 && e.clientX <= rect.right + 30;
                 const pertoVertical = e.clientY >= rect.top - 20 && e.clientY <= rect.bottom + 35;
@@ -836,9 +979,10 @@
                     vidro.classList.remove('glass-refracting');
                 }
             });
-        });
+        }, { passive: true });
 
         function pulsarRefracaoVidroTopo() {
+            if (isCelularOuToque()) return;
             const pilulasTopo = document.querySelectorAll('#glass-header .liquid-glass');
             pilulasTopo.forEach((pill, i) => {
                 setTimeout(() => {
@@ -852,6 +996,7 @@
         // 3. NAVEGAÇÃO DESLIZANTE LATERAL + BOING NOS BOTÕES DO TOPO
         // =========================================================
         let slideAtual = 0;
+        const slidesViewport = document.getElementById('slides-viewport');
         const slidesTrack = document.getElementById('slides-track');
         const paineis = document.querySelectorAll('.slide-panel');
         const navPills = document.querySelectorAll('.nav-pill');
@@ -892,6 +1037,7 @@
         });
 
         function calcularLargurasNavPills() {
+            const mobile = window.innerWidth < 768;
             document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
                 const iconEl = pill.querySelector('.nav-static-icon');
                 const labelEl = pill.querySelector('.nav-expand-label');
@@ -902,7 +1048,10 @@
                 const labelWidth = Math.ceil(labelEl.scrollWidth);
                 labelEl.style.maxWidth = prevMax;
 
-                const totalPx = Math.ceil(14 + 16 + 7.2 + labelWidth + 15.2 + 3);
+                const basePadding = mobile
+                    ? (10.4 + 16 + 5.6 + 11.2 + 3)
+                    : (14 + 16 + 7.2 + 15.2 + 3);
+                const totalPx = Math.ceil(basePadding + labelWidth);
                 pill.style.setProperty('--pill-expanded-w', `${totalPx}px`);
             });
         }
@@ -925,6 +1074,7 @@
 
         function animarLetrasDoBotao(pill) {
             expandirBotaoTopo(pill);
+            if (isCelularOuToque()) return;
             const letras = pill.querySelectorAll('.nav-letter');
             letras.forEach((letra, idx) => {
                 setTimeout(() => {
@@ -958,14 +1108,27 @@
             pulsarRefracaoVidroTopo();
             atualizarSetasPagina();
 
+            // Trava a altura atual antes de revelar o novo painel para transição suave (sem salto do rodapé)
+            const alturaAtual = slidesViewport.offsetHeight;
+            slidesViewport.style.height = `${alturaAtual}px`;
+
+            let painelDestino = null;
             paineis.forEach((painel, idx) => {
                 if (idx === indice) {
+                    painelDestino = painel;
                     painel.classList.remove('inactive-panel');
                     painel.classList.remove('g-enter');
                     void painel.offsetWidth;
                     painel.classList.add('g-enter');
                 }
             });
+
+            if (painelDestino) {
+                const novaAltura = painelDestino.offsetHeight;
+                requestAnimationFrame(() => {
+                    slidesViewport.style.height = `${novaAltura}px`;
+                });
+            }
 
             slidesTrack.style.transform = `translateX(-${indice * (100 / totalSlides)}%)`;
 
@@ -984,14 +1147,19 @@
                 }
             });
 
+            if (window.scrollY > 8) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            const duracaoTransicao = isCelularOuToque() ? 540 : 800;
             slideTransitionTimeout = setTimeout(() => {
                 paineis.forEach((painel, idx) => {
                     if (idx !== slideAtual) {
                         painel.classList.add('inactive-panel');
                     }
                 });
-                window.scrollTo({ top: 0, behavior: 'instant' });
-            }, 860);
+                slidesViewport.style.height = '';
+            }, duracaoTransicao);
         }
 
         navPills.forEach(pill => {
@@ -1023,6 +1191,30 @@
             });
         }
 
+        // Navegação por deslize (swipe) horizontal no celular
+        let toqueInicioX = 0;
+        let toqueInicioY = 0;
+
+        slidesViewport.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            toqueInicioX = e.touches[0].clientX;
+            toqueInicioY = e.touches[0].clientY;
+        }, { passive: true });
+
+        slidesViewport.addEventListener('touchend', (e) => {
+            if (!e.changedTouches || e.changedTouches.length !== 1) return;
+            const deltaX = e.changedTouches[0].clientX - toqueInicioX;
+            const deltaY = e.changedTouches[0].clientY - toqueInicioY;
+
+            if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+                if (deltaX < 0 && slideAtual < totalSlides - 1) {
+                    irParaSlide(slideAtual + 1);
+                } else if (deltaX > 0 && slideAtual > 0) {
+                    irParaSlide(slideAtual - 1);
+                }
+            }
+        }, { passive: true });
+
         document.addEventListener('keydown', (e) => {
             if (
                 e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
@@ -1049,7 +1241,7 @@
             const container = document.getElementById('toast-container');
             if (!container) return;
             const toast = document.createElement('div');
-            toast.className = 'bg-g-container border-2 border-g-outline text-g-text px-4 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
+            toast.className = 'bg-g-container border-2 border-g-outline text-g-text px-4 py-2.5 sm:py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
             toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-g-sage"></span><span>${mensagem}</span>`;
             container.appendChild(toast);
             requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
