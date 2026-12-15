@@ -70,7 +70,6 @@
                 background-color 0.32s ease,
                 border-color 0.32s ease,
                 box-shadow 0.32s ease;
-            will-change: width;
         }
 
         nav .nav-pill .nav-static-icon {
@@ -91,7 +90,6 @@
                 max-width 0.42s cubic-bezier(0.25, 1, 0.5, 1),
                 opacity 0.22s ease,
                 transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-            will-change: opacity, transform;
         }
 
         nav .nav-pill.nav-expanded {
@@ -141,7 +139,6 @@
 
         #brand-pill-title {
             display: inline-block;
-            will-change: transform;
             pointer-events: none;
         }
 
@@ -288,7 +285,24 @@
                 border-radius 0.68s cubic-bezier(0.22, 1.12, 0.36, 1),
                 background-color 0.32s ease,
                 border-color 0.32s ease;
-            will-change: transform, border-radius;
+        }
+
+        @media (min-width: 768px) {
+            .g-press {
+                will-change: transform, border-radius;
+            }
+            nav .nav-pill {
+                will-change: width;
+            }
+            nav .nav-pill .nav-expand-label {
+                will-change: opacity, transform;
+            }
+            #brand-pill-title {
+                will-change: transform;
+            }
+            .nav-letter {
+                will-change: transform;
+            }
         }
 
         .g-press.is-dragging {
@@ -331,7 +345,6 @@
         .nav-letter {
             display: inline-block;
             transition: transform 0.62s cubic-bezier(0.22, 1.15, 0.36, 1), letter-spacing 0.62s cubic-bezier(0.22, 1.15, 0.36, 1);
-            will-change: transform;
         }
 
         .nav-letter.letter-pop {
@@ -393,9 +406,7 @@
             width: 300%;
             flex: 1 0 auto;
             overflow: visible;
-            transition:
-                transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-                height 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
 
@@ -403,7 +414,7 @@
             width: 33.333333%;
             flex-shrink: 0;
             overflow: visible;
-            transition: opacity 0.55s ease;
+            transition: opacity 0.45s ease;
         }
 
         .slide-panel.inactive-panel {
@@ -417,102 +428,137 @@
         }
 
         /* =========================================================
-           VERSÃO CELULAR OTIMIZADA (< 768px)
+           MODO ULTRA OTIMIZADO PARA CELULARES DE 4GB DE RAM (< 768px)
            - Desktop (>= 768px) permanece 100% intocado
            ========================================================= */
         @media (max-width: 767px) {
-            /* Vidro otimizado e leve para GPU de celular */
-            .liquid-glass {
+            /* Apenas as barras flutuantes (topo e dock inferior) usam blur leve (8px) */
+            #brand-pill.liquid-glass,
+            .social-pill-btn.liquid-glass,
+            #header-nav-group.liquid-glass {
+                background: rgba(31, 36, 44, 0.86);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+            }
+
+            /* Cartões e botões internos: zero backdrop-filter (evita 8+ passes de GPU blur e blur aninhado) */
+            .mobile-card-compact.liquid-glass,
+            nav .nav-pill.liquid-glass {
                 background: linear-gradient(
                     165deg,
-                    rgba(38, 44, 54, 0.84) 0%,
-                    rgba(26, 31, 39, 0.78) 100%
+                    rgba(43, 50, 61, 0.94) 0%,
+                    rgba(31, 36, 44, 0.92) 100%
                 );
-                backdrop-filter: blur(14px) saturate(145%);
-                -webkit-backdrop-filter: blur(14px) saturate(145%);
-                box-shadow:
-                    0 8px 22px -5px rgba(0, 0, 0, 0.55),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+                contain: layout style paint;
             }
 
-            .liquid-glass::before {
-                display: none;
+            nav .nav-pill.liquid-glass {
+                background: rgba(255, 255, 255, 0.06);
+                box-shadow: none;
             }
 
-            .liquid-glass-active {
+            nav .nav-pill.liquid-glass-active {
                 background: linear-gradient(
                     165deg,
                     rgba(255, 255, 255, 0.24) 0%,
-                    rgba(255, 255, 255, 0.13) 100%
+                    rgba(255, 255, 255, 0.14) 100%
                 );
-                backdrop-filter: blur(14px) saturate(155%);
-                -webkit-backdrop-filter: blur(14px) saturate(155%);
-                box-shadow:
-                    0 8px 20px -5px rgba(0, 0, 0, 0.62),
-                    inset 0 1px 1px rgba(255, 255, 255, 0.38);
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+            }
+
+            /* Remove pseudo-elementos de refração pesada no celular */
+            .liquid-glass::before,
+            .liquid-glass::after {
+                display: none !important;
+            }
+
+            /* Abas inativas não consomem RAM nem ciclo de renderização */
+            .slide-panel.inactive-panel {
+                content-visibility: hidden;
+            }
+
+            /* Resposta elástica (boing) nativa por GPU sem custo de layout */
+            .g-press {
+                transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+
+            .g-press:active {
+                transform: scale(0.95);
+                transition: transform 0.08s ease-out;
+            }
+
+            .g-enter {
+                animation-duration: 0.38s;
+            }
+
+            .slides-track {
+                transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
             }
 
             /* Topo no celular: Marlony.apps à esquerda e GitHub + YouTube na mesma altura à direita */
             #glass-header {
-                padding-top: 0.75rem;
-                padding-bottom: 0.5rem;
+                padding-top: 0.7rem;
+                padding-bottom: 0.45rem;
             }
 
             #brand-pill {
-                height: 2.75rem;
-                padding-left: 0.85rem;
-                padding-right: 1rem;
-                gap: 0.55rem;
+                height: 2.65rem;
+                padding-left: 0.8rem;
+                padding-right: 0.95rem;
+                gap: 0.5rem;
             }
 
             #brand-pill > span:first-child {
-                width: 1.65rem;
-                height: 1.65rem;
+                width: 1.55rem;
+                height: 1.55rem;
             }
 
             #brand-pill-title {
-                font-size: 0.95rem;
+                font-size: 0.92rem;
             }
 
             .social-pill-btn {
-                width: 2.75rem !important;
-                height: 2.75rem !important;
+                width: 2.65rem !important;
+                height: 2.65rem !important;
             }
 
-            /* Barra de navegação movida para baixo, centralizada e com botões maiores estilo app */
+            /* Barra de navegação embaixo centralizada e com botões maiores estilo app */
             #header-nav-group {
                 position: fixed;
-                bottom: 1rem;
+                bottom: 0.95rem;
                 left: 50%;
-                transform: translateX(-50%);
+                transform: translate3d(-50%, 0, 0);
                 z-index: 40;
-                height: 3.65rem;
-                padding: 0.375rem;
-                gap: 0.375rem;
+                height: 3.55rem;
+                padding: 0.35rem;
+                gap: 0.35rem;
                 border-radius: 9999px;
-                box-shadow:
-                    0 14px 34px -6px rgba(0, 0, 0, 0.78),
-                    inset 0 1px 0.5px rgba(255, 255, 255, 0.3);
             }
 
             nav .nav-pill {
-                width: 2.9rem;
-                min-width: 2.9rem;
-                height: 2.9rem;
-                font-size: 0.85rem;
+                width: 2.85rem;
+                min-width: 2.85rem;
+                height: 2.85rem;
+                font-size: 0.83rem;
                 font-weight: 600;
             }
 
             nav .nav-pill .nav-static-icon {
-                width: 1.22rem;
-                height: 1.22rem;
+                width: 1.2rem;
+                height: 1.2rem;
             }
 
             nav .nav-pill.nav-expanded {
                 width: var(--pill-expanded-w, auto);
-                padding-left: 1.05rem;
-                padding-right: 1.15rem;
-                gap: 0.45rem;
+                padding-left: 1rem;
+                padding-right: 1.1rem;
+                gap: 0.42rem;
             }
 
             /* Oculta os pontinhos inferiores e as setas laterais no celular */
@@ -523,12 +569,12 @@
 
             /* Espaçamento otimizado para telas de celular */
             .slide-panel {
-                padding-top: 0.9rem !important;
-                padding-bottom: 1.5rem !important;
+                padding-top: 0.85rem !important;
+                padding-bottom: 1.4rem !important;
             }
 
             .mobile-card-compact {
-                padding: 1.2rem !important;
+                padding: 1.15rem !important;
                 border-radius: 22px !important;
             }
         }
@@ -604,6 +650,7 @@
                             <div class="relative rounded-[20px] sm:rounded-[22px] overflow-hidden border-2 border-g-outline bg-g-card aspect-[16/10] flex items-center justify-center">
                                 <img src="icone.png"
                                      alt="Foto do Aplicativo Principal"
+                                     decoding="async"
                                      class="w-full h-full object-cover"
                                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                 <div class="hidden w-full h-full flex-col items-center justify-center gap-3 p-6 text-center bg-g-surface/80">
@@ -711,6 +758,7 @@
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo1.jpg"
                                          alt="Foto do Jogo 1"
                                          loading="lazy"
+                                         decoding="async"
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
@@ -741,6 +789,7 @@
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo2.jpg"
                                          alt="Foto do Jogo 2"
                                          loading="lazy"
+                                         decoding="async"
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
@@ -771,6 +820,7 @@
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-app1.jpg"
                                          alt="Foto do App 3"
                                          loading="lazy"
+                                         decoding="async"
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
@@ -879,15 +929,15 @@
         const isTelaCelular = () => window.innerWidth < 768;
 
         // =========================================================
-        // 1. FÍSICA DE PRESSIONAR / PUXAR BORDA + BOING NO CELULAR E PC
+        // 1. FÍSICA DE PRESSIONAR / PUXAR BORDA (APENAS MOUSE NO DESKTOP)
         // =========================================================
         let elementoArrastado = null;
         let inicioX = 0;
         let inicioY = 0;
         let arrastouSignificativamente = false;
-        let toqueAtivo = false;
 
         document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse' || isTelaCelular()) return;
             const alvo = e.target.closest('.g-press');
             if (!alvo) return;
 
@@ -895,12 +945,9 @@
             inicioX = e.clientX;
             inicioY = e.clientY;
             arrastouSignificativamente = false;
-            toqueAtivo = e.pointerType === 'touch';
 
             alvo.classList.add('is-dragging');
-            alvo.style.transform = toqueAtivo
-                ? 'scale(0.955)'
-                : 'translate3d(0px, 1.5px, 0px) scale(0.985)';
+            alvo.style.transform = 'translate3d(0px, 1.5px, 0px) scale(0.985)';
 
             const rect = alvo.getBoundingClientRect();
             const ripple = document.createElement('span');
@@ -921,17 +968,6 @@
 
             if (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
                 arrastouSignificativamente = true;
-            }
-
-            // No toque do celular, solta a compressão ao rolar a página para manter a rolagem leve
-            if (toqueAtivo) {
-                if (arrastouSignificativamente) {
-                    const el = elementoArrastado;
-                    elementoArrastado = null;
-                    el.classList.remove('is-dragging');
-                    el.style.transform = '';
-                }
-                return;
             }
 
             const pullY = deltaY >= 0
@@ -956,15 +992,13 @@
         function finalizarArrasto() {
             if (!elementoArrastado) return;
             const el = elementoArrastado;
-            const foiToque = toqueAtivo;
             elementoArrastado = null;
-            toqueAtivo = false;
 
             el.classList.remove('is-dragging');
             el.style.transform = '';
             el.style.borderRadius = '';
 
-            if (!foiToque && arrastouSignificativamente) {
+            if (arrastouSignificativamente) {
                 const bloquearClique = (ev) => {
                     ev.stopPropagation();
                     ev.preventDefault();
@@ -1067,9 +1101,8 @@
                 const labelWidth = Math.ceil(labelEl.scrollWidth);
                 labelEl.style.maxWidth = prevMax;
 
-                // Largura exata para desktop (ícone 16px) e celular (ícone 19.5px e padding maior)
                 const basePx = mobile
-                    ? (16.8 + 19.5 + 7.2 + 18.4 + 4)
+                    ? (16 + 19.2 + 6.7 + 17.6 + 4)
                     : (14 + 16 + 7.2 + 15.2 + 3);
                 const totalPx = Math.ceil(basePx + labelWidth);
                 pill.style.setProperty('--pill-expanded-w', `${totalPx}px`);
@@ -1094,6 +1127,9 @@
 
         function animarLetrasDoBotao(pill) {
             expandirBotaoTopo(pill);
+            // No celular, o próprio boing elástico da pílula e do ícone já anima sem timers por letra
+            if (isTelaCelular()) return;
+
             const letras = pill.querySelectorAll('.nav-letter');
             letras.forEach((letra, idx) => {
                 setTimeout(() => {
@@ -1138,14 +1174,8 @@
             pulsarRefracaoVidroTopo();
             atualizarSetasPagina();
 
-            // Mede a altura atual da trilha antes de liberar o painel de destino
-            const alturaAtual = slidesTrack.offsetHeight;
-            slidesTrack.style.height = `${alturaAtual}px`;
-
-            let painelDestino = null;
             paineis.forEach((painel, idx) => {
                 if (idx === indice) {
-                    painelDestino = painel;
                     painel.classList.remove('inactive-panel');
                     painel.classList.remove('g-enter');
                     void painel.offsetWidth;
@@ -1153,16 +1183,7 @@
                 }
             });
 
-            if (painelDestino) {
-                // Garante que a altura mínima preencha o viewport (rodapé nunca sobe para o meio da tela)
-                const alturaMinimaViewport = slidesViewport.clientHeight;
-                const alturaDestino = Math.max(painelDestino.scrollHeight, alturaMinimaViewport);
-                requestAnimationFrame(() => {
-                    slidesTrack.style.height = `${alturaDestino}px`;
-                });
-            }
-
-            slidesTrack.style.transform = `translateX(-${indice * (100 / totalSlides)}%)`;
+            slidesTrack.style.transform = `translate3d(-${indice * (100 / totalSlides)}%, 0, 0)`;
 
             navPills.forEach(pill => {
                 const targetSlide = parseInt(pill.dataset.slide, 10);
@@ -1183,14 +1204,14 @@
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
 
+            const duracao = isTelaCelular() ? 570 : 860;
             slideTransitionTimeout = setTimeout(() => {
                 paineis.forEach((painel, idx) => {
                     if (idx !== slideAtual) {
                         painel.classList.add('inactive-panel');
                     }
                 });
-                slidesTrack.style.height = '';
-            }, 860);
+            }, duracao);
         }
 
         navPills.forEach(pill => {
