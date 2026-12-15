@@ -1,4 +1,4 @@
-# ✨ Marlony.apps — Aplicativos e Jogos
+# ✨ Marlony.Apps — Aplicativos e Jogos
 
 Aplicação web criada para apresentar os aplicativos e jogos Android do Marlony, com destaque para o **Quiz do Marlony**, catálogo de projetos com download direto de APKs, registro de atualizações e atalhos para o GitHub e o YouTube.
 https://marlonyyy.github.io/Marlony.Apps/
