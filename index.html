@@ -19,17 +19,18 @@
                     },
                     colors: {
                         g: {
-                            surface: '#12151A',
-                            card: '#1C2129',
-                            container: '#262C36',
-                            outline: '#383F4C',
-                            text: '#F3F5F7',
-                            subtext: '#A6AEBA',
-                            terracotta: '#E88D67',
-                            terracottaLight: 'rgba(232, 141, 103, 0.16)',
-                            terracottaDark: '#F2A98A',
-                            sage: '#7EC8A3',
-                            sageLight: 'rgba(126, 200, 163, 0.15)',
+                            surface: '#0D131D',
+                            card: '#151E2C',
+                            container: '#1D283A',
+                            outline: '#2E3D54',
+                            text: '#F2F6FC',
+                            subtext: '#9EB0C9',
+                            blue: '#4DA3FF',
+                            blueLight: 'rgba(77, 163, 255, 0.16)',
+                            blueBright: '#7CC0FF',
+                            blueDeep: '#2576E8',
+                            cyan: '#5CE1E6',
+                            cyanLight: 'rgba(92, 225, 230, 0.15)',
                         }
                     }
                 }
@@ -38,13 +39,13 @@
     </script>
     <style>
         :root {
-            /* Curvas iOS calmas, viscosas e sem quique frenético */
-            --ios-fluid: cubic-bezier(0.22, 1, 0.36, 1);
-            --ios-settle: cubic-bezier(0.25, 1.04, 0.38, 1);
-            --ios-calm: cubic-bezier(0.32, 0.72, 0, 1);
+            --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+            /* Mola suave, fluida e sem frenesi */
+            --boing-smooth: cubic-bezier(0.28, 1.28, 0.42, 1);
+            --boing-width: cubic-bezier(0.26, 1.24, 0.44, 1);
         }
 
-        /* Bloqueio total de seleção de texto e arrasto fantasma no site */
+        /* Bloqueio total de seleção de texto e arrasto fantasma */
         *, *::before, *::after {
             -webkit-user-select: none !important;
             -moz-user-select: none !important;
@@ -70,7 +71,7 @@
         }
 
         /* =========================================================
-           LUZES DE FUNDO SUAVES E LENTAS (ATIVAM A ESPESSURA DO VIDRO)
+           LUZES DE FUNDO AZUIS SUAVES (ATIVAM O LIQUID GLASS GROSSO)
            ========================================================= */
         .ambient-stage {
             position: fixed;
@@ -83,8 +84,8 @@
         .ambient-orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(110px);
-            opacity: 0.58;
+            filter: blur(115px);
+            opacity: 0.56;
             will-change: transform;
         }
 
@@ -93,8 +94,8 @@
             height: 36rem;
             top: -9rem;
             left: -6rem;
-            background: radial-gradient(circle, rgba(232, 141, 103, 0.25) 0%, rgba(232, 141, 103, 0) 72%);
-            animation: floatOrbSlowA 28s ease-in-out infinite alternate;
+            background: radial-gradient(circle, rgba(77, 163, 255, 0.27) 0%, rgba(77, 163, 255, 0) 72%);
+            animation: floatOrbA 26s ease-in-out infinite alternate;
         }
 
         .ambient-orb-2 {
@@ -102,69 +103,70 @@
             height: 34rem;
             bottom: -8rem;
             right: -5rem;
-            background: radial-gradient(circle, rgba(126, 200, 163, 0.20) 0%, rgba(126, 200, 163, 0) 72%);
-            animation: floatOrbSlowB 34s ease-in-out infinite alternate;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.21) 0%, rgba(56, 189, 248, 0) 72%);
+            animation: floatOrbB 32s ease-in-out infinite alternate;
         }
 
         .ambient-orb-3 {
             width: 26rem;
             height: 26rem;
-            top: 36%;
-            left: 44%;
-            background: radial-gradient(circle, rgba(160, 185, 235, 0.10) 0%, rgba(160, 185, 235, 0) 70%);
-            animation: floatOrbSlowA 38s ease-in-out infinite alternate-reverse;
+            top: 38%;
+            left: 45%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, rgba(99, 102, 241, 0) 70%);
+            animation: floatOrbA 36s ease-in-out infinite alternate-reverse;
         }
 
-        @keyframes floatOrbSlowA {
-            0% { transform: translate3d(0, 0, 0); }
-            100% { transform: translate3d(36px, 24px, 0); }
+        @keyframes floatOrbA {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(38px, 26px, 0) scale(1.05); }
         }
 
-        @keyframes floatOrbSlowB {
-            0% { transform: translate3d(0, 0, 0); }
-            100% { transform: translate3d(-32px, -22px, 0); }
+        @keyframes floatOrbB {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(-34px, -24px, 0) scale(1.05); }
         }
 
         /* =========================================================
-           LIQUID GLASS ESTILO iOS — ESPESSO ("GROSSO") E ÓPTICO
+           LIQUID GLASS ESTILO iPHONE — ESPESSO ("GROSSO")
+           + BRILHO DO MOUSE MENOR E MAIS DISCRETO
            ========================================================= */
         .liquid-glass {
             position: relative;
             overflow: hidden;
             background: linear-gradient(
                 168deg,
-                rgba(255, 255, 255, 0.145) 0%,
-                rgba(255, 255, 255, 0.055) 46%,
-                rgba(255, 255, 255, 0.095) 100%
+                rgba(215, 235, 255, 0.14) 0%,
+                rgba(160, 205, 255, 0.05) 46%,
+                rgba(195, 225, 255, 0.09) 100%
             );
-            backdrop-filter: blur(42px) saturate(195%) brightness(1.08);
-            -webkit-backdrop-filter: blur(42px) saturate(195%) brightness(1.08);
-            border: 1.5px solid rgba(255, 255, 255, 0.19);
-            border-top-color: rgba(255, 255, 255, 0.44);
-            border-left-color: rgba(255, 255, 255, 0.27);
-            border-bottom-color: rgba(255, 255, 255, 0.23);
+            backdrop-filter: blur(42px) saturate(195%) brightness(1.07);
+            -webkit-backdrop-filter: blur(42px) saturate(195%) brightness(1.07);
+            border: 1.5px solid rgba(200, 228, 255, 0.19);
+            border-top-color: rgba(235, 246, 255, 0.44);
+            border-left-color: rgba(215, 236, 255, 0.27);
+            border-bottom-color: rgba(185, 220, 255, 0.22);
             box-shadow:
-                0 20px 44px -12px rgba(0, 0, 0, 0.72),
-                0 4px 14px -2px rgba(0, 0, 0, 0.36),
-                inset 0 2.5px 4px rgba(255, 255, 255, 0.34),
-                inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-                inset 0 -5px 10px rgba(0, 0, 0, 0.38),
-                inset 0 -1.5px 2.5px rgba(255, 255, 255, 0.18);
+                0 20px 44px -12px rgba(3, 8, 18, 0.76),
+                0 4px 14px -2px rgba(3, 8, 18, 0.38),
+                inset 0 2.5px 4px rgba(255, 255, 255, 0.32),
+                inset 0 0 0 1px rgba(185, 220, 255, 0.08),
+                inset 0 -5px 10px rgba(4, 10, 22, 0.42),
+                inset 0 -1.5px 2.5px rgba(185, 222, 255, 0.18);
         }
 
-        /* Reflexo interno de lente espessa que acompanha suavemente o cursor/puxão */
+        /* Brilho menor e mais suave seguindo o mouse */
         .liquid-glass::before {
             content: "";
             position: absolute;
             inset: 0;
             background: radial-gradient(
-                260px circle at var(--mx, 50%) var(--my, 30%),
-                rgba(255, 255, 255, 0.15) 0%,
-                rgba(255, 255, 255, 0.04) 38%,
-                transparent 70%
+                115px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(210, 235, 255, 0.09) 0%,
+                rgba(150, 205, 255, 0.025) 45%,
+                transparent 72%
             );
             opacity: 0;
-            transition: opacity 0.5s ease;
+            transition: opacity 0.4s ease;
             pointer-events: none;
             z-index: 0;
         }
@@ -174,32 +176,32 @@
             opacity: 1;
         }
 
-        /* Borda cáustica inferior de vidro grosso */
+        /* Fio cáustico inferior de vidro espesso */
         .liquid-glass::after {
             content: "";
             position: absolute;
-            left: 14%;
-            right: 14%;
+            left: 16%;
+            right: 16%;
             bottom: 0;
-            height: 2px;
+            height: 1.5px;
             border-radius: 999px;
             background: linear-gradient(
                 90deg,
                 transparent 0%,
-                rgba(255, 255, 255, 0.48) 50%,
+                rgba(190, 226, 255, 0.42) 50%,
                 transparent 100%
             );
-            opacity: 0.38;
-            transition: opacity 0.45s ease, left 0.55s var(--ios-fluid), right 0.55s var(--ios-fluid);
+            opacity: 0.34;
+            transition: opacity 0.4s ease, left 0.5s var(--ease-fluid), right 0.5s var(--ease-fluid);
             pointer-events: none;
             z-index: 0;
         }
 
         .liquid-glass:hover::after,
         .liquid-glass.is-pressed::after {
-            opacity: 0.82;
-            left: 9%;
-            right: 9%;
+            opacity: 0.72;
+            left: 10%;
+            right: 10%;
         }
 
         .liquid-glass > * {
@@ -207,26 +209,47 @@
             z-index: 1;
         }
 
-        /* Cápsula ativa em vidro espesso iluminado */
+        /* Pílulas e Badges de Destaque em Liquid Glass Espesso */
+        .liquid-glass-badge {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                168deg,
+                rgba(220, 238, 255, 0.16) 0%,
+                rgba(140, 198, 255, 0.06) 52%,
+                rgba(185, 222, 255, 0.11) 100%
+            );
+            backdrop-filter: blur(32px) saturate(190%) brightness(1.08);
+            -webkit-backdrop-filter: blur(32px) saturate(190%) brightness(1.08);
+            border: 1.5px solid rgba(205, 232, 255, 0.24);
+            border-top-color: rgba(245, 250, 255, 0.48);
+            box-shadow:
+                0 8px 20px -6px rgba(2, 8, 20, 0.55),
+                inset 0 2px 3px rgba(255, 255, 255, 0.34),
+                inset 0 -2.5px 5px rgba(3, 10, 24, 0.35),
+                inset 0 -1px 2px rgba(175, 218, 255, 0.18);
+        }
+
+        /* Cápsula ativa da navegação */
         .liquid-glass-active {
             position: relative;
             overflow: hidden;
             background: linear-gradient(
                 168deg,
-                rgba(255, 255, 255, 0.27) 0%,
-                rgba(255, 255, 255, 0.13) 55%,
-                rgba(255, 255, 255, 0.18) 100%
+                rgba(160, 212, 255, 0.28) 0%,
+                rgba(77, 163, 255, 0.14) 55%,
+                rgba(130, 195, 255, 0.20) 100%
             );
             backdrop-filter: blur(42px) saturate(210%) brightness(1.1);
             -webkit-backdrop-filter: blur(42px) saturate(210%) brightness(1.1);
             color: #FFFFFF !important;
-            border: 1.5px solid rgba(255, 255, 255, 0.38);
-            border-top-color: rgba(255, 255, 255, 0.62);
+            border: 1.5px solid rgba(170, 218, 255, 0.44);
+            border-top-color: rgba(240, 248, 255, 0.68);
             box-shadow:
-                0 12px 28px -6px rgba(0, 0, 0, 0.68),
+                0 12px 28px -6px rgba(4, 12, 28, 0.72),
                 inset 0 2.5px 4px rgba(255, 255, 255, 0.48),
-                inset 0 -3px 6px rgba(0, 0, 0, 0.28),
-                inset 0 -1px 2px rgba(255, 255, 255, 0.24);
+                inset 0 -3px 6px rgba(4, 12, 28, 0.3),
+                inset 0 -1px 2px rgba(165, 215, 255, 0.28);
         }
 
         .liquid-glass-active::after {
@@ -237,13 +260,13 @@
             bottom: 0;
             height: 2px;
             border-radius: 999px;
-            background: #E88D67;
-            opacity: 0.9;
+            background: #66B5FF;
+            box-shadow: 0 0 8px rgba(77, 163, 255, 0.8);
             pointer-events: none;
         }
 
         /* =========================================================
-           BARRA DE NAVEGAÇÃO — EXPANSÃO RETA, CALMA E SEM INCLINAÇÃO
+           BARRA DE NAVEGAÇÃO — BOING DE LARGURA FLUIDO E 100% RETO
            ========================================================= */
         nav .nav-pill {
             width: 2.5rem;
@@ -254,26 +277,26 @@
             gap: 0;
             justify-content: center;
             transition:
-                width 0.66s var(--ios-calm),
-                padding-left 0.66s var(--ios-calm),
-                padding-right 0.66s var(--ios-calm),
-                gap 0.66s var(--ios-calm),
-                transform 0.72s var(--ios-fluid),
-                background-color 0.4s ease,
-                border-color 0.4s ease,
-                box-shadow 0.4s ease;
+                width 0.68s var(--boing-width),
+                padding-left 0.68s var(--boing-width),
+                padding-right 0.68s var(--boing-width),
+                gap 0.68s var(--boing-width),
+                transform 0.68s var(--boing-smooth),
+                background-color 0.36s ease,
+                border-color 0.36s ease,
+                box-shadow 0.36s ease;
         }
 
         nav .nav-pill .nav-static-icon {
             width: 1rem;
             height: 1rem;
             flex-shrink: 0;
-            transition: opacity 0.35s ease, transform 0.6s var(--ios-calm);
+            transition: transform 0.64s var(--boing-smooth);
         }
 
-        /* Hover perfeitamente reto (zero rotação ou inclinação) */
+        /* Crescimento reto (sem inclinar) */
         nav .nav-pill:hover:not(.nav-expanded) .nav-static-icon {
-            transform: scale(1.06);
+            transform: scale(1.1);
         }
 
         nav .nav-pill .nav-expand-label {
@@ -282,11 +305,11 @@
             opacity: 0;
             overflow: hidden;
             white-space: nowrap;
-            transform: translateX(-4px);
+            transform: translateX(-5px);
             transition:
-                max-width 0.58s var(--ios-calm),
-                opacity 0.3s ease,
-                transform 0.58s var(--ios-calm);
+                max-width 0.56s var(--ease-fluid),
+                opacity 0.28s ease,
+                transform 0.56s var(--ease-fluid);
         }
 
         nav .nav-pill.nav-expanded {
@@ -294,10 +317,19 @@
             padding-left: 0.92rem;
             padding-right: 1rem;
             gap: 0.46rem;
+            transition:
+                width 0.76s var(--boing-width),
+                padding-left 0.76s var(--boing-width),
+                padding-right 0.76s var(--boing-width),
+                gap 0.76s var(--boing-width),
+                transform 0.7s var(--boing-smooth),
+                background-color 0.36s ease,
+                border-color 0.36s ease,
+                box-shadow 0.36s ease;
         }
 
         nav .nav-pill.nav-expanded .nav-static-icon {
-            transform: scale(1.04);
+            transform: scale(1.08);
         }
 
         nav .nav-pill.nav-expanded .nav-expand-label {
@@ -305,113 +337,232 @@
             opacity: 1;
             transform: translateX(0);
             transition:
-                max-width 0.66s var(--ios-calm),
-                opacity 0.38s ease 0.08s,
-                transform 0.62s var(--ios-calm) 0.04s;
+                max-width 0.74s var(--boing-width),
+                opacity 0.36s ease 0.07s,
+                transform 0.68s var(--boing-smooth) 0.04s;
         }
 
+        .nav-letter {
+            display: inline-block;
+            transition: transform 0.62s var(--boing-smooth);
+        }
+
+        .nav-letter.letter-pop {
+            transform: scaleX(1.12) scaleY(1.05) translateY(-1px);
+        }
+
+        /* =========================================================
+           MARLONY.APPS — EXPLOSÃOZINHA FLUIDA AO CLICAR
+           ========================================================= */
         #brand-pill {
             display: inline-flex;
             align-items: center;
             justify-content: flex-start;
             position: relative;
+            overflow: visible;
+        }
+
+        #brand-pill-title {
+            display: inline-block;
+            pointer-events: none;
+            transform-origin: center center;
+        }
+
+        @keyframes brandExplosionBoing {
+            0%   { transform: scale(0.86); filter: brightness(1); }
+            36%  { transform: scaleX(1.16) scaleY(1.12); filter: brightness(1.35); }
+            64%  { transform: scaleX(0.96) scaleY(0.98); filter: brightness(1.08); }
+            84%  { transform: scaleX(1.03) scaleY(1.01); filter: brightness(1.02); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+
+        @keyframes brandStarPop {
+            0%   { transform: scale(0.82); }
+            42%  { transform: scale(1.26); box-shadow: 0 0 18px rgba(77, 163, 255, 0.85); }
+            75%  { transform: scale(0.95); }
+            100% { transform: scale(1); box-shadow: 0 0 0 rgba(77, 163, 255, 0); }
+        }
+
+        #brand-pill-title.brand-title-pop {
+            animation: brandExplosionBoing 0.74s var(--ease-fluid) forwards;
+        }
+
+        #brand-star-badge.brand-star-pop {
+            animation: brandStarPop 0.74s var(--ease-fluid) forwards;
+        }
+
+        /* Partículas da explosãozinha do logo */
+        .brand-spark {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 999px;
+            pointer-events: none;
+            z-index: 30;
+            background: #7CC0FF;
+            box-shadow: 0 0 8px rgba(124, 192, 255, 0.9);
+            animation: sparkBurst 0.72s var(--ease-fluid) forwards;
+        }
+
+        @keyframes sparkBurst {
+            0% {
+                opacity: 0.95;
+                transform: translate3d(0, 0, 0) scale(0.6);
+            }
+            60% {
+                opacity: 0.85;
+            }
+            100% {
+                opacity: 0;
+                transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
+            }
         }
 
         /* =========================================================
-           FÍSICA DE PUXAR ESTILO iPHONE (ELÁSTICA, VISCOSA E RETA)
+           FÍSICA DE PRESSIONAR + PUXAR VIDRO + BOING DE LARGURA FLUIDO
            ========================================================= */
         .g-press {
             position: relative;
-            overflow: hidden;
             cursor: pointer;
             touch-action: pan-y;
             -webkit-tap-highlight-color: transparent;
             transform: translate3d(0, 0, 0) scale(1, 1);
             transition:
-                transform 0.76s var(--ios-settle),
-                background-color 0.38s ease,
-                border-color 0.38s ease,
-                box-shadow 0.42s ease;
+                transform 0.72s var(--boing-smooth),
+                background-color 0.35s ease,
+                border-color 0.35s ease,
+                box-shadow 0.38s ease,
+                filter 0.3s ease;
         }
 
-        /* Quando está sendo puxado pelo dedo/mouse, o JS controla por interpolação suave (lerp) */
         .g-press.is-dragging {
             transition:
-                background-color 0.25s ease,
-                border-color 0.25s ease,
-                box-shadow 0.25s ease !important;
+                background-color 0.22s ease,
+                border-color 0.22s ease,
+                box-shadow 0.22s ease,
+                filter 0.2s ease !important;
         }
 
-        /* Realce interno sutil de pressão no vidro (como no iOS) */
-        .liquid-glass.is-pressed {
-            border-color: rgba(255, 255, 255, 0.34);
-            border-top-color: rgba(255, 255, 255, 0.56);
+        /* Boing fluido dos botões: alarga um pouquinho na horizontal e volta macio */
+        @keyframes fluidWidthBoing {
+            0%   { transform: translate3d(0, 0, 0) scaleX(0.94) scaleY(0.93); }
+            40%  { transform: translate3d(0, 0, 0) scaleX(1.055) scaleY(0.975); }
+            72%  { transform: translate3d(0, 0, 0) scaleX(0.99) scaleY(1.008); }
+            100% { transform: translate3d(0, 0, 0) scaleX(1) scaleY(1); }
         }
 
-        /* Hover calmo e reto para botões */
-        .g-calm-btn:hover:not(:disabled):not(.is-dragging) {
-            border-color: rgba(255, 255, 255, 0.34);
+        @keyframes fluidCardBoing {
+            0%   { transform: translate3d(0, 0, 0) scaleX(0.985) scaleY(0.985); }
+            45%  { transform: translate3d(0, 0, 0) scaleX(1.012) scaleY(0.995); }
+            100% { transform: translate3d(0, 0, 0) scaleX(1) scaleY(1); }
         }
 
-        /* Setas laterais calmas */
-        .page-arrow-btn {
-            transition:
-                opacity 0.45s var(--ios-fluid),
-                transform 0.72s var(--ios-settle),
-                border-color 0.35s ease,
-                box-shadow 0.35s ease;
+        .boing-width-release {
+            animation: fluidWidthBoing 0.74s var(--ease-fluid);
         }
 
-        .page-arrow-btn:hover:not(.is-disabled):not(.is-dragging) {
-            border-color: rgba(255, 255, 255, 0.42);
-            transform: scale(1.04);
+        .boing-card-release {
+            animation: fluidCardBoing 0.68s var(--ease-fluid);
         }
 
-        .page-arrow-btn.is-disabled {
-            opacity: 0.2;
+        /* Onda luminosa interna suave ao clicar */
+        .g-ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: gRippleAnim 0.85s cubic-bezier(0.2, 0, 0, 1) forwards;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 70%);
             pointer-events: none;
-            transform: scale(0.92);
+            z-index: 3;
+        }
+
+        @keyframes gRippleAnim {
+            to {
+                transform: scale(3.1);
+                opacity: 0;
+            }
+        }
+
+        .liquid-glass.is-pressed {
+            border-color: rgba(190, 226, 255, 0.38);
+            border-top-color: rgba(240, 249, 255, 0.62);
         }
 
         /* =========================================================
-           BOTÕES DE DOWNLOAD APK — CÁPSULA ESPESSA E RETA (SEM INCLINAÇÃO)
+           BOTÕES DE DOWNLOAD APK — EFEITO DE PRESSIONAR REAL + AZUL GLASS
            ========================================================= */
         .apk-btn {
             position: relative;
             overflow: hidden;
-            border: 1.5px solid rgba(255, 255, 255, 0.28);
-            border-top-color: rgba(255, 255, 255, 0.52);
+            background: linear-gradient(168deg, #5EB0FF 0%, #3183F5 55%, #256EE0 100%);
+            color: #08111E;
+            border: 1.5px solid rgba(215, 238, 255, 0.44);
+            border-top-color: rgba(255, 255, 255, 0.72);
             box-shadow:
-                0 12px 28px -8px rgba(232, 141, 103, 0.48),
-                inset 0 2px 3px rgba(255, 255, 255, 0.38),
-                inset 0 -3px 6px rgba(0, 0, 0, 0.22);
+                0 12px 28px -7px rgba(49, 131, 245, 0.55),
+                0 3px 0 0 rgba(18, 58, 122, 0.85),
+                inset 0 2px 3px rgba(255, 255, 255, 0.48),
+                inset 0 -3px 6px rgba(10, 38, 88, 0.32);
         }
 
-        .apk-btn:hover:not(.is-dragging) {
-            background-color: #EE9B78;
+        .apk-btn:hover:not(.is-dragging):not(.is-pressed) {
+            filter: brightness(1.06);
             box-shadow:
-                0 14px 32px -7px rgba(232, 141, 103, 0.58),
-                inset 0 2px 3.5px rgba(255, 255, 255, 0.46),
-                inset 0 -3px 6px rgba(0, 0, 0, 0.2);
+                0 15px 32px -6px rgba(77, 163, 255, 0.66),
+                0 3px 0 0 rgba(18, 58, 122, 0.85),
+                inset 0 2.5px 4px rgba(255, 255, 255, 0.56),
+                inset 0 -3px 6px rgba(10, 38, 88, 0.25);
+        }
+
+        /* Efeito tátil claro de afundar ao pressionar (mouse ou toque) */
+        .apk-btn.is-pressed,
+        .apk-btn:active {
+            filter: brightness(0.95);
+            box-shadow:
+                0 4px 12px -4px rgba(49, 131, 245, 0.45),
+                0 0px 0 0 rgba(18, 58, 122, 0.9),
+                inset 0 3px 7px rgba(8, 28, 68, 0.48),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.28) !important;
+        }
+
+        /* Reflexo suave ao passar o mouse (reto) */
+        .apk-btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.32) 50%,
+                transparent 100%
+            );
+            transition: left 0.8s var(--ease-fluid);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .apk-btn:hover::after {
+            left: 140%;
         }
 
         .apk-btn .apk-progress {
             position: absolute;
             inset: 0;
             width: 0%;
-            background: linear-gradient(90deg, #7EC8A3 0%, #96D9B7 100%);
+            background: linear-gradient(90deg, #38BDF8 0%, #67E8F9 100%);
             transition: none;
             z-index: 1;
             pointer-events: none;
         }
 
         .apk-btn.is-downloading {
-            background-color: rgba(126, 200, 163, 0.24) !important;
-            color: #12151A !important;
-            border-color: rgba(126, 200, 163, 0.5);
+            border-color: rgba(165, 243, 252, 0.65);
             box-shadow:
-                0 12px 28px -8px rgba(126, 200, 163, 0.48),
-                inset 0 2px 3px rgba(255, 255, 255, 0.38);
+                0 12px 28px -7px rgba(56, 189, 248, 0.55),
+                inset 0 2px 3px rgba(255, 255, 255, 0.48);
         }
 
         .apk-btn.is-downloading .apk-progress {
@@ -426,72 +577,149 @@
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
-            transition: opacity 0.32s ease, transform 0.45s var(--ios-fluid);
+            transition: opacity 0.28s ease, transform 0.45s var(--boing-smooth);
         }
 
         .apk-btn .btn-content.fade-out {
             opacity: 0;
-            transform: translateY(-4px);
+            transform: translateY(-5px) scale(0.95);
         }
 
         .apk-btn .dl-arrow {
-            transition: transform 0.5s var(--ios-fluid);
+            transition: transform 0.52s var(--boing-smooth);
         }
 
         .apk-btn:hover .dl-arrow {
-            transform: translateY(1.5px);
+            transform: translateY(2px);
         }
 
-        /* Botão Em Breve em Vidro Grosso Fosco */
+        /* Botão Em Breve com efeito de pressionar em Liquid Glass */
         .apk-btn-soon {
-            background: linear-gradient(168deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
-            border: 1.5px solid rgba(255, 255, 255, 0.14);
-            border-top-color: rgba(255, 255, 255, 0.26);
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(168deg, rgba(195, 225, 255, 0.10) 0%, rgba(140, 190, 255, 0.04) 100%);
+            border: 1.5px solid rgba(190, 222, 255, 0.16);
+            border-top-color: rgba(235, 246, 255, 0.30);
             box-shadow:
-                inset 0 1.5px 2.5px rgba(255, 255, 255, 0.18),
-                inset 0 -2px 5px rgba(0, 0, 0, 0.28);
-            color: #A6AEBA;
+                0 6px 16px -6px rgba(2, 8, 20, 0.5),
+                inset 0 1.5px 2.5px rgba(255, 255, 255, 0.20),
+                inset 0 -2.5px 5px rgba(2, 8, 20, 0.32);
+            color: #9EB0C9;
         }
 
         .apk-btn-soon:hover:not(.is-dragging) {
-            background: linear-gradient(168deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 100%);
-            border-color: rgba(232, 141, 103, 0.34);
-            color: #F3F5F7;
+            background: linear-gradient(168deg, rgba(195, 225, 255, 0.14) 0%, rgba(140, 190, 255, 0.07) 100%);
+            border-color: rgba(77, 163, 255, 0.38);
+            color: #F2F6FC;
         }
 
-        /* Seta dos cartões de atalho — movimento reto e suave */
-        .shortcut-card .shortcut-arrow {
-            transition:
-                transform 0.55s var(--ios-fluid),
-                background-color 0.38s ease,
-                border-color 0.38s ease,
-                color 0.38s ease;
-        }
-
-        .shortcut-card:hover .shortcut-arrow {
-            background-color: rgba(232, 141, 103, 0.2);
-            border-color: rgba(232, 141, 103, 0.48);
-            color: #F2A98A;
-            transform: translateX(3px);
+        .apk-btn-soon.is-pressed,
+        .apk-btn-soon:active {
+            box-shadow:
+                inset 0 3px 6px rgba(2, 8, 20, 0.52),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.14) !important;
         }
 
         /* =========================================================
-           ENTRADA SUAVE DOS ELEMENTOS (SEM FRENESI)
+           EFEITO 3D SUAVE NA CAPA DO APLICATIVO PRINCIPAL
            ========================================================= */
-        @keyframes gCalmAppear {
-            from {
+        .cover-3d-wrap {
+            perspective: 1100px;
+        }
+
+        .cover-3d-card {
+            position: relative;
+            transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+            transform-style: preserve-3d;
+            will-change: transform;
+            box-shadow:
+                0 22px 46px -12px rgba(2, 8, 20, 0.78),
+                0 0 0 1.5px rgba(200, 228, 255, 0.22);
+            transition: box-shadow 0.45s ease;
+        }
+
+        .cover-3d-card:hover {
+            box-shadow:
+                0 28px 54px -12px rgba(12, 42, 92, 0.72),
+                0 0 0 1.5px rgba(124, 192, 255, 0.38);
+        }
+
+        /* Reflexo sutil que acompanha a inclinação 3D da capa */
+        .cover-3d-glare {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                180px circle at var(--gx, 50%) var(--gy, 35%),
+                rgba(215, 238, 255, 0.14) 0%,
+                transparent 70%
+            );
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .cover-3d-card.is-tilting .cover-3d-glare {
+            opacity: 1;
+        }
+
+        /* Seta dos cartões de atalho */
+        .shortcut-card .shortcut-arrow {
+            transition:
+                transform 0.58s var(--boing-smooth),
+                background-color 0.35s ease,
+                border-color 0.35s ease,
+                color 0.35s ease;
+        }
+
+        .shortcut-card:hover .shortcut-arrow {
+            background-color: rgba(77, 163, 255, 0.22);
+            border-color: rgba(124, 192, 255, 0.52);
+            color: #7CC0FF;
+            transform: translateX(3.5px) scale(1.06);
+        }
+
+        /* Setas laterais */
+        .page-arrow-btn {
+            transition:
+                opacity 0.42s var(--ease-fluid),
+                transform 0.68s var(--boing-smooth),
+                border-color 0.32s ease,
+                box-shadow 0.32s ease;
+        }
+
+        .page-arrow-btn:hover:not(.is-disabled):not(.is-dragging) {
+            border-color: rgba(185, 222, 255, 0.46);
+            transform: scale(1.07);
+        }
+
+        .page-arrow-btn.is-disabled {
+            opacity: 0.2;
+            pointer-events: none;
+            transform: scale(0.9);
+        }
+
+        /* =========================================================
+           CASCATA FLUIDA (STAGGER) AO ENTRAR E TROCAR DE ABA
+           ========================================================= */
+        @keyframes gFluidEnter {
+            0% {
                 opacity: 0;
-                transform: translate3d(0, 10px, 0);
+                transform: translate3d(0, 14px, 0) scale(0.985);
             }
-            to {
+            68% {
                 opacity: 1;
-                transform: translate3d(0, 0, 0);
+                transform: translate3d(0, -1.5px, 0) scale(1.003);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
             }
         }
 
         .stagger-item {
             opacity: 0;
-            animation: gCalmAppear 0.78s var(--ios-fluid) forwards;
+            animation: gFluidEnter 0.76s var(--ease-fluid) forwards;
             animation-delay: var(--stagger-delay, 0ms);
         }
 
@@ -500,25 +728,27 @@
             width: 8px;
             height: 8px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.28);
+            background: rgba(200, 226, 255, 0.28);
             transition:
-                width 0.62s var(--ios-calm),
-                background-color 0.38s ease,
-                transform 0.5s var(--ios-fluid);
+                width 0.64s var(--boing-width),
+                background-color 0.35s ease,
+                transform 0.55s var(--boing-smooth);
             cursor: pointer;
         }
 
         .page-dot:hover {
-            background: rgba(255, 255, 255, 0.55);
+            background: rgba(200, 226, 255, 0.58);
+            transform: scale(1.16);
         }
 
         .page-dot.is-active {
-            width: 26px;
-            background: #E88D67;
+            width: 28px;
+            background: #4DA3FF;
+            box-shadow: 0 0 10px rgba(77, 163, 255, 0.65);
         }
 
         /* =========================================================
-           LINHA DO TEMPO (TIMELINE) — ABA DE ATUALIZAÇÕES
+           LINHA DO TEMPO AZUL — ABA DE ATUALIZAÇÕES
            ========================================================= */
         .timeline-rail {
             position: relative;
@@ -533,11 +763,20 @@
             width: 2px;
             background: linear-gradient(
                 180deg,
-                #E88D67 0%,
-                rgba(126, 200, 163, 0.45) 55%,
-                rgba(255, 255, 255, 0.08) 100%
+                #4DA3FF 0%,
+                rgba(92, 225, 230, 0.45) 55%,
+                rgba(200, 226, 255, 0.08) 100%
             );
             border-radius: 999px;
+        }
+
+        @keyframes pulseBlueDot {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(77, 163, 255, 0.55); }
+            50% { box-shadow: 0 0 0 6px rgba(77, 163, 255, 0); }
+        }
+
+        .timeline-dot-active {
+            animation: pulseBlueDot 2.8s ease-in-out infinite;
         }
 
         /* =========================================================
@@ -546,7 +785,7 @@
         .preview-modal-backdrop {
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.4s ease;
+            transition: opacity 0.38s ease;
         }
 
         .preview-modal-backdrop.is-open {
@@ -555,11 +794,11 @@
         }
 
         .preview-modal-box {
-            transform: translate3d(0, 14px, 0) scale(0.97);
+            transform: translate3d(0, 16px, 0) scale(0.955);
             opacity: 0;
             transition:
-                transform 0.62s var(--ios-calm),
-                opacity 0.38s ease;
+                transform 0.66s var(--boing-smooth),
+                opacity 0.34s ease;
         }
 
         .preview-modal-backdrop.is-open .preview-modal-box {
@@ -586,7 +825,7 @@
             width: 300%;
             flex: 1 0 auto;
             overflow: visible;
-            transition: transform 0.86s var(--ios-calm);
+            transition: transform 0.86s var(--ease-fluid);
             will-change: transform;
         }
 
@@ -594,7 +833,7 @@
             width: 33.333333%;
             flex-shrink: 0;
             overflow: visible;
-            transition: opacity 0.48s ease;
+            transition: opacity 0.45s ease;
         }
 
         .slide-panel.inactive-panel {
@@ -613,7 +852,7 @@
         }
 
         /* =========================================================
-           MODO OTIMIZADO PARA CELULARES (< 768px) COM VIDRO GROSSO LEVE
+           MODO OTIMIZADO PARA CELULARES (< 768px)
            ========================================================= */
         @media (max-width: 767px) {
             .ambient-orb {
@@ -622,59 +861,71 @@
 
             .ambient-stage {
                 background:
-                    radial-gradient(360px circle at 12% 10%, rgba(232, 141, 103, 0.15), transparent 72%),
-                    radial-gradient(340px circle at 88% 82%, rgba(126, 200, 163, 0.12), transparent 72%);
+                    radial-gradient(360px circle at 12% 10%, rgba(77, 163, 255, 0.17), transparent 72%),
+                    radial-gradient(340px circle at 88% 82%, rgba(56, 189, 248, 0.13), transparent 72%);
             }
 
             #brand-pill.liquid-glass,
             .social-pill-btn.liquid-glass,
             #header-nav-group.liquid-glass {
-                background: linear-gradient(168deg, rgba(38, 45, 56, 0.9) 0%, rgba(24, 29, 36, 0.9) 100%);
-                backdrop-filter: blur(12px) saturate(160%);
-                -webkit-backdrop-filter: blur(12px) saturate(160%);
+                background: linear-gradient(168deg, rgba(25, 36, 52, 0.9) 0%, rgba(16, 23, 35, 0.92) 100%);
+                backdrop-filter: blur(12px) saturate(165%);
+                -webkit-backdrop-filter: blur(12px) saturate(165%);
                 box-shadow:
-                    0 10px 24px rgba(0, 0, 0, 0.5),
-                    inset 0 2px 3px rgba(255, 255, 255, 0.28),
-                    inset 0 -3px 6px rgba(0, 0, 0, 0.36);
+                    0 10px 24px rgba(2, 6, 15, 0.55),
+                    inset 0 2px 3px rgba(255, 255, 255, 0.26),
+                    inset 0 -3px 6px rgba(2, 6, 15, 0.38);
             }
 
             .mobile-card-compact.liquid-glass,
             nav .nav-pill.liquid-glass,
+            .liquid-glass-badge,
             .preview-modal-box.liquid-glass {
                 background: linear-gradient(
                     168deg,
-                    rgba(46, 54, 66, 0.95) 0%,
-                    rgba(28, 33, 41, 0.95) 100%
+                    rgba(31, 44, 64, 0.95) 0%,
+                    rgba(19, 27, 40, 0.95) 100%
                 );
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
                 box-shadow:
-                    0 10px 22px rgba(0, 0, 0, 0.36),
-                    inset 0 2px 3px rgba(255, 255, 255, 0.24),
-                    inset 0 -3px 6px rgba(0, 0, 0, 0.34);
-                contain: layout style paint;
+                    0 10px 22px rgba(2, 6, 15, 0.38),
+                    inset 0 2px 3px rgba(255, 255, 255, 0.22),
+                    inset 0 -3px 6px rgba(2, 6, 15, 0.34);
+            }
+
+            .liquid-glass-badge {
+                background: linear-gradient(
+                    168deg,
+                    rgba(42, 60, 88, 0.92) 0%,
+                    rgba(25, 36, 54, 0.92) 100%
+                );
+                box-shadow:
+                    0 4px 12px rgba(2, 6, 15, 0.32),
+                    inset 0 1.5px 2px rgba(255, 255, 255, 0.26);
             }
 
             nav .nav-pill.liquid-glass {
-                background: rgba(255, 255, 255, 0.06);
+                background: rgba(200, 226, 255, 0.06);
                 box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.16);
             }
 
             nav .nav-pill.liquid-glass-active {
                 background: linear-gradient(
                     168deg,
-                    rgba(255, 255, 255, 0.26) 0%,
-                    rgba(255, 255, 255, 0.14) 100%
+                    rgba(120, 185, 255, 0.28) 0%,
+                    rgba(77, 163, 255, 0.15) 100%
                 );
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
                 box-shadow:
-                    0 4px 12px rgba(0, 0, 0, 0.38),
+                    0 4px 12px rgba(2, 6, 15, 0.4),
                     inset 0 2px 2.5px rgba(255, 255, 255, 0.42);
             }
 
             .liquid-glass::before,
-            .liquid-glass::after {
+            .liquid-glass::after,
+            .apk-btn::after {
                 display: none !important;
             }
 
@@ -687,7 +938,7 @@
             }
 
             .slides-track {
-                transition: transform 0.64s var(--ios-calm);
+                transition: transform 0.62s var(--ease-fluid);
             }
 
             #glass-header {
@@ -767,7 +1018,7 @@
 </head>
 <body class="bg-g-surface text-g-text antialiased select-none">
 
-    <!-- Luzes de Fundo Suaves para Dar Profundidade ao Vidro Grosso -->
+    <!-- Luzes de Fundo Azuis Suaves -->
     <div class="ambient-stage" aria-hidden="true">
         <div class="ambient-orb ambient-orb-1"></div>
         <div class="ambient-orb ambient-orb-2"></div>
@@ -777,14 +1028,14 @@
     <!-- Barra Superior em Cápsulas de Liquid Glass Espesso -->
     <header id="glass-header" class="sticky top-0 z-40 pt-3.5 pb-2.5 px-3 sm:px-6 pointer-events-none">
         <div class="max-w-6xl mx-auto flex flex-nowrap items-center justify-between gap-2.5">
-            <!-- Pílula Logo -->
-            <button id="brand-pill" type="button" data-slide="0" data-pull-pill class="nav-pill g-press g-calm-btn pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0">
-                <span class="w-7 h-7 shrink-0 rounded-full bg-g-terracotta text-[#12151A] flex items-center justify-center shadow-sm">
+            <!-- Pílula Logo com Explosãozinha ao Clicar -->
+            <button id="brand-pill" type="button" data-slide="0" data-pull-pill class="nav-pill g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0">
+                <span id="brand-star-badge" class="w-7 h-7 shrink-0 rounded-full bg-g-blue text-[#08111E] flex items-center justify-center shadow-sm">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
                     </svg>
                 </span>
-                <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Marlony<span class="text-g-terracotta">.apps</span></span>
+                <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Marlony<span class="text-g-blueBright">.apps</span></span>
             </button>
 
             <!-- Grupo Direita: Navegação + Redes -->
@@ -809,7 +1060,7 @@
                    data-pull-pill
                    aria-label="Abrir página no GitHub"
                    title="GitHub"
-                   class="social-pill-btn g-press g-calm-btn pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-text hover:text-white">
+                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-text hover:text-white">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
                     </svg>
@@ -823,7 +1074,7 @@
                    data-pull-pill
                    aria-label="Abrir canal no YouTube"
                    title="YouTube"
-                   class="social-pill-btn g-press g-calm-btn pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-[#ff6b6b] hover:text-[#ff8585]">
+                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-[#7CC0FF] hover:text-white">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                     </svg>
@@ -840,18 +1091,20 @@
             <section data-panel="0" class="slide-panel pt-6 pb-16 sm:pt-10 sm:pb-20">
                 <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-4 sm:space-y-6">
 
-                    <!-- Cartão Principal em Vidro Grosso -->
+                    <!-- Cartão Principal em Liquid Glass Grosso -->
                     <div class="stagger-item mobile-card-compact g-press liquid-glass rounded-[30px] p-6 sm:p-10 grid lg:grid-cols-12 gap-6 sm:gap-9 items-center">
-                        <div class="lg:col-span-6">
-                            <div class="group relative rounded-[22px] sm:rounded-[24px] overflow-hidden border border-white/20 bg-g-card/85 aspect-[16/10] flex items-center justify-center shadow-2xl">
+                        <!-- Capa com Efeito 3D Suave -->
+                        <div class="lg:col-span-6 cover-3d-wrap">
+                            <div id="hero-cover-tilt" class="cover-3d-card group rounded-[22px] sm:rounded-[24px] overflow-hidden bg-g-card/85 aspect-[16/10] flex items-center justify-center">
+                                <div class="cover-3d-glare" aria-hidden="true"></div>
                                 <img src="icone.png"
                                      alt="Foto do Aplicativo Principal"
                                      draggable="false"
                                      decoding="async"
-                                     class="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.02]"
+                                     class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
                                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                <div class="hidden w-full h-full flex-col items-center justify-center gap-3 p-6 text-center bg-gradient-to-br from-g-card via-g-surface to-[#1b2029]">
-                                    <span class="w-16 h-16 rounded-2xl bg-g-terracottaLight border border-g-terracotta/40 text-g-terracotta flex items-center justify-center shadow-lg">
+                                <div class="hidden w-full h-full flex-col items-center justify-center gap-3 p-6 text-center bg-gradient-to-br from-g-card via-g-surface to-[#142236]">
+                                    <span class="w-16 h-16 rounded-2xl liquid-glass-badge text-g-blueBright flex items-center justify-center">
                                         <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -865,8 +1118,8 @@
                                 <button type="button"
                                         data-open-preview
                                         data-pull-pill
-                                        class="g-press liquid-glass absolute bottom-3 right-3 px-4 py-2 rounded-full text-xs font-medium text-g-text hover:text-white flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 text-g-terracotta" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        class="g-press liquid-glass absolute bottom-3 right-3 z-10 px-4 py-2 rounded-full text-xs font-medium text-g-text hover:text-white flex items-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5 text-g-blueBright" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                     </svg>
@@ -876,13 +1129,15 @@
                         </div>
 
                         <div class="lg:col-span-6 space-y-3.5 sm:space-y-5">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-3.5 py-1.5 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark text-xs font-semibold inline-flex items-center gap-1.5">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-g-terracotta"></span>
-                                    Aplicativo Principal
+                            <!-- Destaques "Aplicativo Principal" e "Versão 2.0.1" em Liquid Glass Grosso -->
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span data-pull-pill class="g-press liquid-glass-badge px-4 py-1.5 rounded-full text-g-text text-xs font-semibold inline-flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-g-blue shadow-[0_0_8px_rgba(77,163,255,0.9)]"></span>
+                                    <span>Aplicativo Principal</span>
                                 </span>
-                                <span id="mainAppVersion" class="px-3.5 py-1.5 rounded-full bg-g-sageLight border border-g-sage/30 text-g-sage text-xs font-semibold">
-                                    Versão 2.0.1
+                                <span id="mainAppVersion" data-pull-pill class="g-press liquid-glass-badge px-4 py-1.5 rounded-full text-g-blueBright text-xs font-semibold inline-flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-g-cyan shadow-[0_0_8px_rgba(92,225,230,0.85)]"></span>
+                                    <span>Versão 2.0.1</span>
                                 </span>
                             </div>
 
@@ -899,7 +1154,7 @@
                                    download
                                    draggable="false"
                                    data-pull-pill
-                                   class="apk-btn g-press px-6 sm:px-7 py-3.5 rounded-full bg-g-terracotta text-[#12151A] font-semibold text-xs sm:text-sm inline-flex items-center justify-center"
+                                   class="apk-btn g-press px-6 sm:px-7 py-3.5 rounded-full font-semibold text-xs sm:text-sm inline-flex items-center justify-center"
                                    data-auto-reset="true"
                                    data-label-default="Baixar APK"
                                    data-label-loading="Baixando APK...">
@@ -912,9 +1167,9 @@
                                     </span>
                                 </a>
 
-                                <button type="button" data-slide="2" data-pull-pill class="nav-pill g-press g-calm-btn liquid-glass px-5 sm:px-6 py-3.5 rounded-full text-g-text font-medium text-xs sm:text-sm inline-flex items-center gap-2">
+                                <button type="button" data-slide="2" data-pull-pill class="nav-pill g-press liquid-glass px-5 sm:px-6 py-3.5 rounded-full text-g-text font-medium text-xs sm:text-sm inline-flex items-center gap-2">
                                     <span>Novidades da v2.0.1</span>
-                                    <svg class="w-3.5 h-3.5 text-g-terracotta" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <svg class="w-3.5 h-3.5 text-g-blueBright" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                                     </svg>
                                 </button>
@@ -923,13 +1178,13 @@
                             <!-- Selo de Confiança para Instalação Direta -->
                             <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-g-subtext/90">
                                 <span class="inline-flex items-center gap-1.5">
-                                    <svg class="w-4 h-4 text-g-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4 text-g-cyan shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                                     </svg>
                                     <span>APK oficial verificado</span>
                                 </span>
                                 <span class="hidden sm:inline text-white/20">•</span>
-                                <button type="button" data-open-preview class="text-g-terracottaDark hover:underline underline-offset-4 font-medium">
+                                <button type="button" data-open-preview class="text-g-blueBright hover:underline underline-offset-4 font-medium">
                                     Instalação direta para Android
                                 </button>
                             </div>
@@ -940,33 +1195,33 @@
                     <div class="grid sm:grid-cols-3 gap-3 sm:gap-4">
                         <button type="button" data-slide="1" class="stagger-item shortcut-card mobile-card-compact nav-pill g-press liquid-glass rounded-[26px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
-                                <span class="text-xs font-semibold text-g-terracotta">Catálogo</span>
+                                <span class="text-xs font-semibold text-g-blueBright">Catálogo</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Meus Apps e Jogos</h3>
                                 <p class="text-xs text-g-subtext mt-1 leading-relaxed">Explore todos os projetos disponíveis e o que vem por aí.</p>
                             </div>
-                            <span class="shortcut-arrow w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shrink-0 aspect-square text-g-text">
+                            <span class="shortcut-arrow w-9 h-9 rounded-full liquid-glass-badge flex items-center justify-center shrink-0 aspect-square text-g-text">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                             </span>
                         </button>
 
                         <button type="button" data-slide="2" class="stagger-item shortcut-card mobile-card-compact nav-pill g-press liquid-glass rounded-[26px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
-                                <span class="text-xs font-semibold text-g-sage">Changelog</span>
+                                <span class="text-xs font-semibold text-g-cyan">Changelog</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Linha do Tempo</h3>
                                 <p class="text-xs text-g-subtext mt-1 leading-relaxed">Veja o que mudou na versão 2.0.1 e o histórico completo.</p>
                             </div>
-                            <span class="shortcut-arrow w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shrink-0 aspect-square text-g-text">
+                            <span class="shortcut-arrow w-9 h-9 rounded-full liquid-glass-badge flex items-center justify-center shrink-0 aspect-square text-g-text">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                             </span>
                         </button>
 
                         <a href="https://github.com/Marlonyyy/APPS-DO-MARLONY" target="_blank" rel="noopener noreferrer" draggable="false" class="stagger-item shortcut-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
-                                <span class="text-xs font-semibold text-amber-300">Repositório</span>
+                                <span class="text-xs font-semibold text-sky-300">Repositório</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Código no GitHub</h3>
                                 <p class="text-xs text-g-subtext mt-1 leading-relaxed">Acompanhe os lançamentos e arquivos oficiais.</p>
                             </div>
-                            <span class="shortcut-arrow w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shrink-0 aspect-square text-g-text">
+                            <span class="shortcut-arrow w-9 h-9 rounded-full liquid-glass-badge flex items-center justify-center shrink-0 aspect-square text-g-text">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                             </span>
                         </a>
@@ -983,8 +1238,9 @@
                             <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Meus Aplicativos e Jogos</h2>
                             <p class="text-sm text-g-subtext mt-1">Projetos desenvolvidos para Android — baixe os lançamentos ou acompanhe os próximos.</p>
                         </div>
-                        <span class="px-4 py-1.5 rounded-full liquid-glass text-xs font-semibold text-g-subtext self-start sm:self-auto">
-                            4 projetos • 1 disponível
+                        <span data-pull-pill class="g-press liquid-glass-badge px-4 py-1.5 rounded-full text-xs font-semibold text-g-text self-start sm:self-auto inline-flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-g-blue"></span>
+                            <span>4 projetos • 1 disponível</span>
                         </span>
                     </div>
 
@@ -1002,16 +1258,17 @@
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
-                                        <svg class="w-8 h-8 text-g-terracotta" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <svg class="w-8 h-8 text-g-blueBright" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                         <span class="text-xs font-medium text-g-text">Quiz do Marlony</span>
                                     </div>
-                                    <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#12151A]/85 backdrop-blur-md border border-g-sage/40 text-g-sage">
+                                    <span class="liquid-glass-badge absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold text-g-cyan inline-flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-g-cyan"></span>
                                         Disponível
                                     </span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
                                     <h3 class="font-display text-base font-bold text-g-text">Quiz do Marlony</h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage shrink-0">v2.0.1</span>
+                                    <span class="liquid-glass-badge px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-g-blueBright shrink-0">v2.0.1</span>
                                 </div>
                                 <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-5">Quiz interativo com perguntas ilustradas, novo visual e trilha sonora.</p>
                             </div>
@@ -1019,7 +1276,7 @@
                                download
                                draggable="false"
                                data-pull-pill
-                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta text-[#12151A] font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               class="apk-btn g-press w-full py-3 px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center"
                                data-auto-reset="true"
                                data-label-default="Baixar APK"
                                data-label-loading="Baixando...">
@@ -1045,13 +1302,13 @@
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
-                                        <svg class="w-8 h-8 text-g-terracotta/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <svg class="w-8 h-8 text-g-blue/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                         <span class="text-xs font-medium">Jogo 1 • Em produção</span>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
                                     <h3 class="font-display text-base font-bold text-g-text">Novo Jogo #1</h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">v1.0.0</span>
+                                    <span class="liquid-glass-badge px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-g-subtext shrink-0">v1.0.0</span>
                                 </div>
                                 <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-5">Projeto em desenvolvimento. Novos detalhes e capa oficial serão revelados em breve.</p>
                             </div>
@@ -1059,7 +1316,7 @@
                                     data-soon-btn
                                     data-pull-pill
                                     class="apk-btn-soon g-press w-full py-3 px-4 rounded-full font-medium text-xs sm:text-sm flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4 text-g-terracotta/85 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 text-g-blueBright shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
                                 <span>Em breve</span>
@@ -1078,13 +1335,13 @@
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
-                                        <svg class="w-8 h-8 text-g-sage/85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
+                                        <svg class="w-8 h-8 text-g-cyan/85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
                                         <span class="text-xs font-medium">Jogo 2 • Em produção</span>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
                                     <h3 class="font-display text-base font-bold text-g-text">Novo Jogo #2</h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">v1.0.0</span>
+                                    <span class="liquid-glass-badge px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-g-subtext shrink-0">v1.0.0</span>
                                 </div>
                                 <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-5">Segundo jogo autoral para Android atualmente em fase de criação e testes.</p>
                             </div>
@@ -1092,7 +1349,7 @@
                                     data-soon-btn
                                     data-pull-pill
                                     class="apk-btn-soon g-press w-full py-3 px-4 rounded-full font-medium text-xs sm:text-sm flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4 text-g-terracotta/85 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 text-g-blueBright shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
                                 <span>Em breve</span>
@@ -1111,13 +1368,13 @@
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
-                                        <svg class="w-8 h-8 text-amber-300/85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                        <svg class="w-8 h-8 text-sky-300/85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                                         <span class="text-xs font-medium">App Utilitário • Em breve</span>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
                                     <h3 class="font-display text-base font-bold text-g-text">App Utilitário</h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 border border-white/15 text-g-subtext shrink-0">v1.1.0</span>
+                                    <span class="liquid-glass-badge px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-g-subtext shrink-0">v1.1.0</span>
                                 </div>
                                 <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-5">Ferramenta prática em formato APK sendo preparada para lançamento futuro.</p>
                             </div>
@@ -1125,7 +1382,7 @@
                                     data-soon-btn
                                     data-pull-pill
                                     class="apk-btn-soon g-press w-full py-3 px-4 rounded-full font-medium text-xs sm:text-sm flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4 text-g-terracotta/85 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 text-g-blueBright shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
                                 <span>Em breve</span>
@@ -1147,21 +1404,21 @@
                     <div class="timeline-rail space-y-5">
                         <!-- ATUALIZAÇÃO 1 -->
                         <div class="stagger-item relative pl-10 sm:pl-12">
-                            <span class="absolute left-[0.52rem] top-6 w-4 h-4 rounded-full bg-g-terracotta border-[3px] border-g-surface shadow-[0_0_10px_rgba(232,141,103,0.5)]"></span>
+                            <span class="timeline-dot-active absolute left-[0.52rem] top-6 w-4 h-4 rounded-full bg-g-blue border-[3px] border-g-surface"></span>
 
                             <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[26px] space-y-3.5">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex items-center gap-2.5">
                                         <h3 class="font-display font-bold text-lg text-g-text">Quiz do Marlony</h3>
-                                        <span class="px-3 py-0.5 rounded-full text-xs font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage">v2.0.1</span>
+                                        <span class="liquid-glass-badge px-3 py-0.5 rounded-full text-xs font-semibold text-g-blueBright">v2.0.1</span>
                                     </div>
-                                    <span class="text-xs font-medium text-g-terracotta">22/11/2026</span>
+                                    <span class="text-xs font-medium text-g-blueBright">22/11/2026</span>
                                 </div>
 
-                                <div class="flex flex-wrap gap-1.5">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-g-terracottaLight text-g-terracottaDark border border-g-terracotta/25">Novo Visual</span>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-400/10 text-amber-300 border border-amber-400/25">Ilustrações</span>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-g-sageLight text-g-sage border border-g-sage/25">Correção de Áudio</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="liquid-glass-badge px-3 py-0.5 rounded-full text-[11px] font-medium text-g-blueBright">Novo Visual</span>
+                                    <span class="liquid-glass-badge px-3 py-0.5 rounded-full text-[11px] font-medium text-sky-200">Ilustrações</span>
+                                    <span class="liquid-glass-badge px-3 py-0.5 rounded-full text-[11px] font-medium text-g-cyan">Correção de Áudio</span>
                                 </div>
 
                                 <p class="text-sm text-g-subtext leading-relaxed">
@@ -1172,19 +1429,19 @@
 
                         <!-- ATUALIZAÇÃO 2 -->
                         <div class="stagger-item relative pl-10 sm:pl-12">
-                            <span class="absolute left-[0.58rem] top-6 w-3.5 h-3.5 rounded-full bg-g-container border-2 border-white/30"></span>
+                            <span class="absolute left-[0.58rem] top-6 w-3.5 h-3.5 rounded-full bg-g-container border-2 border-g-blue/40"></span>
 
                             <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[26px] space-y-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex items-center gap-2.5">
                                         <h3 class="font-display font-bold text-lg text-g-text">Projetos em Desenvolvimento</h3>
-                                        <span class="px-3 py-0.5 rounded-full text-xs font-semibold bg-white/10 border border-white/15 text-g-subtext">v1.0.0</span>
+                                        <span class="liquid-glass-badge px-3 py-0.5 rounded-full text-xs font-semibold text-g-subtext">v1.0.0</span>
                                     </div>
                                     <span class="text-xs font-medium text-g-subtext">20/11/2026</span>
                                 </div>
 
-                                <div class="flex flex-wrap gap-1.5">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/5 text-g-subtext border border-white/10">Desempenho</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="liquid-glass-badge px-3 py-0.5 rounded-full text-[11px] font-medium text-g-subtext">Desempenho</span>
                                 </div>
 
                                 <p class="text-sm text-g-subtext leading-relaxed">
@@ -1204,10 +1461,10 @@
         <div class="preview-modal-box liquid-glass w-full max-w-lg rounded-[30px] p-6 sm:p-7 space-y-5">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <span class="text-xs font-semibold text-g-terracotta">Quiz do Marlony • v2.0.1</span>
+                    <span class="text-xs font-semibold text-g-blueBright">Quiz do Marlony • v2.0.1</span>
                     <h3 id="modal-title" class="font-display text-xl font-bold text-g-text mt-0.5">Destaques desta Versão</h3>
                 </div>
-                <button type="button" id="close-preview-modal" data-pull-pill aria-label="Fechar janela" class="g-press g-calm-btn w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-g-subtext hover:text-white">
+                <button type="button" id="close-preview-modal" data-pull-pill aria-label="Fechar janela" class="g-press liquid-glass-badge w-9 h-9 rounded-full flex items-center justify-center text-g-subtext hover:text-white">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -1215,24 +1472,24 @@
             </div>
 
             <div class="grid sm:grid-cols-3 gap-3">
-                <div class="rounded-2xl bg-white/[0.05] border border-white/12 p-3.5 space-y-1.5">
-                    <span class="w-8 h-8 rounded-xl bg-g-terracottaLight text-g-terracotta flex items-center justify-center">
+                <div class="rounded-2xl liquid-glass-badge p-3.5 space-y-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-g-blueLight text-g-blueBright flex items-center justify-center">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     </span>
                     <h4 class="font-display font-semibold text-xs text-g-text">Perguntas Ilustradas</h4>
                     <p class="text-[11px] text-g-subtext leading-relaxed">As duas perguntas agora contam com artes próprias na tela.</p>
                 </div>
 
-                <div class="rounded-2xl bg-white/[0.05] border border-white/12 p-3.5 space-y-1.5">
-                    <span class="w-8 h-8 rounded-xl bg-g-sageLight text-g-sage flex items-center justify-center">
+                <div class="rounded-2xl liquid-glass-badge p-3.5 space-y-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-g-cyanLight text-g-cyan flex items-center justify-center">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
                     </span>
                     <h4 class="font-display font-semibold text-xs text-g-text">Nova Música</h4>
                     <p class="text-[11px] text-g-subtext leading-relaxed">Trilha atualizada que encerra corretamente ao fechar o app.</p>
                 </div>
 
-                <div class="rounded-2xl bg-white/[0.05] border border-white/12 p-3.5 space-y-1.5">
-                    <span class="w-8 h-8 rounded-xl bg-amber-400/15 text-amber-300 flex items-center justify-center">
+                <div class="rounded-2xl liquid-glass-badge p-3.5 space-y-1.5">
+                    <span class="w-8 h-8 rounded-xl bg-sky-400/15 text-sky-300 flex items-center justify-center">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                     </span>
                     <h4 class="font-display font-semibold text-xs text-g-text">Como Instalar</h4>
@@ -1241,14 +1498,14 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
-                <button type="button" data-close-modal data-pull-pill class="g-press g-calm-btn px-4 py-2.5 rounded-full bg-white/[0.07] border border-white/18 text-xs font-medium text-g-subtext hover:text-white">
+                <button type="button" data-close-modal data-pull-pill class="g-press liquid-glass-badge px-4 py-2.5 rounded-full text-xs font-medium text-g-subtext hover:text-white">
                     Fechar
                 </button>
                 <a href="Quiz_Do_Marlony_Versao_2.0.1.apk"
                    download
                    draggable="false"
                    data-pull-pill
-                   class="apk-btn g-press px-5 py-2.5 rounded-full bg-g-terracotta text-[#12151A] font-semibold text-xs inline-flex items-center justify-center"
+                   class="apk-btn g-press px-5 py-2.5 rounded-full font-semibold text-xs inline-flex items-center justify-center"
                    data-auto-reset="true"
                    data-label-default="Baixar APK Agora"
                    data-label-loading="Baixando...">
@@ -1298,7 +1555,7 @@
     <!-- Rodapé Minimalista -->
     <footer class="relative z-10 mt-auto pt-8 pb-24 sm:pb-20 px-4 sm:px-6 border-t border-white/10">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-g-subtext">
-            <span class="font-display font-semibold text-g-text">Marlony<span class="text-g-terracotta">.apps</span></span>
+            <span class="font-display font-semibold text-g-text">Marlony<span class="text-g-blueBright">.apps</span></span>
             <span>© 2026 Gemini e Marlony • Aplicativos e Jogos</span>
         </div>
     </footer>
@@ -1306,17 +1563,17 @@
     <script>
         const isTelaCelular = () => window.innerWidth < 768;
 
-        // Bloqueia qualquer seleção acidental de texto ou arrasto nativo de links/imagens
+        // Bloqueia qualquer seleção de texto ou arrasto nativo
         document.addEventListener('selectstart', (e) => e.preventDefault());
         document.addEventListener('dragstart', (e) => e.preventDefault());
 
         // =========================================================
-        // 1. FÍSICA LIQUID GLASS ESTILO iOS (PUXAR ELÁSTICO, VISCOSO E RETO)
-        //    - Interpolação contínua (lerp) em 60/120fps para fluidez real
-        //    - Sem inclinação, sem rotação e sem distorcer cantos
+        // 1. PRESSIONAR + PUXAR LIQUID GLASS (iPHONE) + BOING DE LARGURA
+        //    + EFEITO 3D SUAVE NA CAPA PRINCIPAL
         // =========================================================
         let elPuxado = null;
         let ehPilulaPuxada = false;
+        let ehBotaoDownload = false;
         let origemX = 0;
         let origemY = 0;
         let arrastouMuito = false;
@@ -1324,6 +1581,12 @@
         let alvoX = 0, alvoY = 0, alvoSX = 1, alvoSY = 1;
         let atualX = 0, atualY = 0, atualSX = 1, atualSY = 1;
         let rafPullId = null;
+
+        // Estado do 3D suave na capa
+        const heroCoverTilt = document.getElementById('hero-cover-tilt');
+        let tiltAlvoRX = 0, tiltAlvoRY = 0;
+        let tiltAtualRX = 0, tiltAtualRY = 0;
+        let rafTiltId = null;
 
         let cursorX = 0;
         let cursorY = 0;
@@ -1342,8 +1605,7 @@
                 return;
             }
 
-            // Fator viscoso: dá sensação de vidro espesso e pesado sendo puxado
-            const suavidade = 0.22;
+            const suavidade = 0.24;
             atualX += (alvoX - atualX) * suavidade;
             atualY += (alvoY - atualY) * suavidade;
             atualSX += (alvoSX - atualSX) * suavidade;
@@ -1355,32 +1617,86 @@
             rafPullId = requestAnimationFrame(loopFisicaVidro);
         }
 
+        function loopTilt3D() {
+            if (!heroCoverTilt) {
+                rafTiltId = null;
+                return;
+            }
+            tiltAtualRX += (tiltAlvoRX - tiltAtualRX) * 0.14;
+            tiltAtualRY += (tiltAlvoRY - tiltAtualRY) * 0.14;
+
+            heroCoverTilt.style.setProperty('--rx', `${tiltAtualRX.toFixed(2)}deg`);
+            heroCoverTilt.style.setProperty('--ry', `${tiltAtualRY.toFixed(2)}deg`);
+
+            const aindaMovendo =
+                Math.abs(tiltAlvoRX - tiltAtualRX) > 0.03 ||
+                Math.abs(tiltAlvoRY - tiltAtualRY) > 0.03;
+
+            if (aindaMovendo) {
+                rafTiltId = requestAnimationFrame(loopTilt3D);
+            } else {
+                rafTiltId = null;
+            }
+        }
+
+        function dispararBoingFluido(el, ehPilula) {
+            const classe = ehPilula ? 'boing-width-release' : 'boing-card-release';
+            el.classList.remove('boing-width-release', 'boing-card-release');
+            void el.offsetWidth;
+            el.classList.add(classe);
+            el.addEventListener('animationend', () => {
+                el.classList.remove(classe);
+            }, { once: true });
+        }
+
         document.addEventListener('pointerdown', (e) => {
             const alvo = e.target.closest('.g-press');
             if (!alvo) return;
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
 
-            // No celular, permite puxar cápsulas/botões; nos cartões grandes prioriza a rolagem limpa
             const ehPilula = alvo.hasAttribute('data-pull-pill') || alvo.matches('button, a');
             if (isTelaCelular() && !ehPilula) return;
-            if (e.pointerType === 'mouse' && e.button !== 0) return;
 
             elPuxado = alvo;
             ehPilulaPuxada = ehPilula;
+            ehBotaoDownload = alvo.classList.contains('apk-btn') || alvo.classList.contains('apk-btn-soon');
             origemX = e.clientX;
             origemY = e.clientY;
             arrastouMuito = false;
 
-            const escalaInicial = ehPilula ? 0.978 : 0.992;
-            alvoX = 0;
-            alvoY = 0;
-            alvoSX = escalaInicial;
-            alvoSY = escalaInicial;
-            atualX = 0;
-            atualY = 0;
-            atualSX = 1;
-            atualSY = 1;
-
+            alvo.classList.remove('boing-width-release', 'boing-card-release');
             alvo.classList.add('is-dragging', 'is-pressed');
+
+            // Afundamento imediato e visível ao pressionar (especialmente nos botões de download)
+            const pressSX = ehBotaoDownload ? 0.945 : (ehPilula ? 0.955 : 0.988);
+            const pressSY = ehBotaoDownload ? 0.925 : (ehPilula ? 0.945 : 0.988);
+            const pressY = ehBotaoDownload ? 2.2 : (ehPilula ? 1.2 : 0.8);
+
+            alvoX = 0;
+            alvoY = pressY;
+            alvoSX = pressSX;
+            alvoSY = pressSY;
+
+            // Começa já levemente pressionado para resposta imediata em cliques rápidos
+            atualX = 0;
+            atualY = pressY * 0.75;
+            atualSX = 1 - (1 - pressSX) * 0.75;
+            atualSY = 1 - (1 - pressSY) * 0.75;
+            alvo.style.transform =
+                `translate3d(0px, ${atualY.toFixed(2)}px, 0) scale(${atualSX.toFixed(4)}, ${atualSY.toFixed(4)})`;
+
+            // Onda luminosa suave nos botões
+            if (ehPilula && alvo.id !== 'brand-pill') {
+                const rect = alvo.getBoundingClientRect();
+                const ripple = document.createElement('span');
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = `${size}px`;
+                ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+                ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+                ripple.className = 'g-ripple';
+                alvo.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 800);
+            }
 
             const rect = alvo.getBoundingClientRect();
             alvo.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
@@ -1391,20 +1707,46 @@
             }
         }, { passive: true });
 
-        function atualizarRefracaoMouse() {
+        function atualizarMouseDesktop() {
             rafRefracaoPendente = false;
+
+            // Refração discreta e pequena no vidro
             for (let i = 0; i < vidrosCache.length; i++) {
                 const vidro = vidrosCache[i];
                 if (vidro.offsetParent === null) continue;
                 const rect = vidro.getBoundingClientRect();
-                const pertoX = cursorX >= rect.left - 40 && cursorX <= rect.right + 40;
-                const pertoY = cursorY >= rect.top - 30 && cursorY <= rect.bottom + 40;
+                const pertoX = cursorX >= rect.left - 24 && cursorX <= rect.right + 24;
+                const pertoY = cursorY >= rect.top - 20 && cursorY <= rect.bottom + 24;
                 if (pertoX && pertoY) {
                     vidro.style.setProperty('--mx', `${(cursorX - rect.left).toFixed(0)}px`);
                     vidro.style.setProperty('--my', `${(cursorY - rect.top).toFixed(0)}px`);
                     vidro.classList.add('glass-refracting');
                 } else {
                     vidro.classList.remove('glass-refracting');
+                }
+            }
+
+            // Efeito 3D suave na capa principal (Slide 0)
+            if (heroCoverTilt && slideAtual === 0) {
+                const rect = heroCoverTilt.getBoundingClientRect();
+                const dentro =
+                    cursorX >= rect.left && cursorX <= rect.right &&
+                    cursorY >= rect.top && cursorY <= rect.bottom;
+
+                if (dentro) {
+                    const nx = ((cursorX - rect.left) / rect.width) - 0.5;
+                    const ny = ((cursorY - rect.top) / rect.height) - 0.5;
+                    heroCoverTilt.classList.add('is-tilting');
+                    heroCoverTilt.style.setProperty('--gx', `${(cursorX - rect.left).toFixed(0)}px`);
+                    heroCoverTilt.style.setProperty('--gy', `${(cursorY - rect.top).toFixed(0)}px`);
+                    tiltAlvoRY = nx * 9;
+                    tiltAlvoRX = -ny * 7.5;
+                    if (!rafTiltId) rafTiltId = requestAnimationFrame(loopTilt3D);
+                } else if (heroCoverTilt.classList.contains('is-tilting')) {
+                    heroCoverTilt.classList.remove('is-tilting');
+                    tiltAlvoRY = 0;
+                    tiltAlvoRX = 0;
+                    if (!rafTiltId) rafTiltId = requestAnimationFrame(loopTilt3D);
                 }
             }
         }
@@ -1418,24 +1760,25 @@
                     arrastouMuito = true;
                 }
 
-                // Cápsulas/botões puxam um pouco mais que cartões grandes, mantendo tudo 100% alinhado e reto
+                // Puxão elástico estilo iPhone (100% reto, sem inclinar)
                 const maxPullX = ehPilulaPuxada ? 13 : 6.5;
                 const maxPullY = ehPilulaPuxada ? 10 : 5.5;
-                const rigidez = ehPilulaPuxada ? 72 : 95;
+                const rigidez = ehPilulaPuxada ? 70 : 95;
 
                 const pullX = amortecerElastico(dx, maxPullX, rigidez);
                 const pullY = amortecerElastico(dy, maxPullY, rigidez);
 
-                // Esticamento elástico sutil estilo gota de vidro iOS (conservando volume, zero inclinação)
-                const maxStretch = ehPilulaPuxada ? 0.048 : 0.015;
+                const maxStretch = ehPilulaPuxada ? 0.055 : 0.016;
                 const stretchX = (Math.abs(pullX) / maxPullX) * maxStretch;
                 const stretchY = (Math.abs(pullY) / maxPullY) * maxStretch;
-                const base = ehPilulaPuxada ? 0.978 : 0.992;
+                const baseSX = ehBotaoDownload ? 0.95 : (ehPilulaPuxada ? 0.96 : 0.99);
+                const baseSY = ehBotaoDownload ? 0.935 : (ehPilulaPuxada ? 0.95 : 0.99);
+                const pressOffset = ehBotaoDownload ? 2.0 : 1.0;
 
                 alvoX = pullX;
-                alvoY = pullY;
-                alvoSX = base + stretchX - (stretchY * 0.32);
-                alvoSY = base + stretchY - (stretchX * 0.32);
+                alvoY = pullY + pressOffset;
+                alvoSX = baseSX + stretchX - (stretchY * 0.28);
+                alvoSY = baseSY + stretchY - (stretchX * 0.28);
 
                 const rect = elPuxado.getBoundingClientRect();
                 elPuxado.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
@@ -1447,7 +1790,7 @@
                 cursorY = e.clientY;
                 if (!rafRefracaoPendente) {
                     rafRefracaoPendente = true;
-                    requestAnimationFrame(atualizarRefracaoMouse);
+                    requestAnimationFrame(atualizarMouseDesktop);
                 }
             }
         }, { passive: true });
@@ -1455,6 +1798,7 @@
         function soltarVidroPuxado() {
             if (!elPuxado) return;
             const el = elPuxado;
+            const eraPilula = ehPilulaPuxada;
             elPuxado = null;
 
             if (rafPullId) {
@@ -1462,9 +1806,11 @@
                 rafPullId = null;
             }
 
-            // Retorna suavemente para o repouso usando a curva fluida do CSS (--ios-settle)
             el.classList.remove('is-dragging', 'is-pressed');
             el.style.transform = '';
+
+            // Boing fluido: aumenta um pouquinho a largura e volta macio para o lugar
+            dispararBoingFluido(el, eraPilula);
 
             if (arrastouMuito) {
                 const cancelarClique = (ev) => {
@@ -1482,7 +1828,54 @@
         document.addEventListener('pointercancel', soltarVidroPuxado);
 
         // =========================================================
-        // 2. NAVEGAÇÃO DESLIZANTE CALMA E FLUIDA
+        // 2. EXPLOSÃOZINHA NO LOGO "MARLONY.APPS" + BOING DAS ABAS
+        // =========================================================
+        function animarExplosaoLogo() {
+            const brandPill = document.getElementById('brand-pill');
+            const brandTitle = document.getElementById('brand-pill-title');
+            const brandStar = document.getElementById('brand-star-badge');
+            if (!brandPill || !brandTitle) return;
+
+            brandTitle.classList.remove('brand-title-pop');
+            brandStar?.classList.remove('brand-star-pop');
+            void brandTitle.offsetWidth;
+            brandTitle.classList.add('brand-title-pop');
+            brandStar?.classList.add('brand-star-pop');
+
+            // Partículas luminosas azuis suaves saindo do nome
+            const qtdParticulas = isTelaCelular() ? 6 : 10;
+            const rect = brandPill.getBoundingClientRect();
+            const centroX = rect.width * 0.56;
+            const centroY = rect.height * 0.5;
+
+            for (let i = 0; i < qtdParticulas; i++) {
+                const spark = document.createElement('span');
+                spark.className = 'brand-spark';
+                const angulo = (Math.PI * 2 * i) / qtdParticulas + (Math.random() * 0.35 - 0.17);
+                const dist = 22 + Math.random() * 18;
+                const tx = Math.cos(angulo) * dist;
+                const ty = Math.sin(angulo) * (dist * 0.72);
+
+                spark.style.left = `${centroX}px`;
+                spark.style.top = `${centroY}px`;
+                spark.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+                spark.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+                if (i % 2 === 1) {
+                    spark.style.background = '#5CE1E6';
+                }
+
+                brandPill.appendChild(spark);
+                setTimeout(() => spark.remove(), 750);
+            }
+
+            setTimeout(() => {
+                brandTitle.classList.remove('brand-title-pop');
+                brandStar?.classList.remove('brand-star-pop');
+            }, 760);
+        }
+
+        // =========================================================
+        // 3. NAVEGAÇÃO DESLIZANTE + BOING FLUIDO DE LARGURA NOS BOTÕES
         // =========================================================
         let slideAtual = 0;
         const slidesViewport = document.getElementById('slides-viewport');
@@ -1512,7 +1905,13 @@
 
             const labelWrap = document.createElement('span');
             labelWrap.className = 'nav-expand-label';
-            labelWrap.textContent = textoOriginal;
+
+            [...textoOriginal].forEach(char => {
+                const span = document.createElement('span');
+                span.className = 'nav-letter';
+                span.textContent = char === ' ' ? ' ' : char;
+                labelWrap.appendChild(span);
+            });
 
             pill.textContent = '';
             pill.appendChild(iconWrap);
@@ -1544,6 +1943,21 @@
             document.fonts.ready.then(calcularLargurasNavPills);
         }
         window.addEventListener('resize', calcularLargurasNavPills);
+
+        function animarLetrasSuave(pill) {
+            document.querySelectorAll('#glass-header nav .nav-pill').forEach(p => {
+                p.classList.toggle('nav-expanded', p === pill);
+            });
+            if (isTelaCelular()) return;
+
+            const letras = pill.querySelectorAll('.nav-letter');
+            letras.forEach((letra, idx) => {
+                setTimeout(() => {
+                    letra.classList.add('letter-pop');
+                    setTimeout(() => letra.classList.remove('letter-pop'), 320);
+                }, idx * 28);
+            });
+        }
 
         function animarCascataPainel(painel) {
             const itens = painel.querySelectorAll('.stagger-item');
@@ -1601,7 +2015,7 @@
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
 
-            const duracao = isTelaCelular() ? 650 : 880;
+            const duracao = isTelaCelular() ? 630 : 880;
             slideTransitionTimeout = setTimeout(() => {
                 paineis.forEach((painel, idx) => {
                     if (idx !== slideAtual) {
@@ -1613,8 +2027,13 @@
 
         navPills.forEach(pill => {
             pill.addEventListener('click', () => {
+                if (pill.id === 'brand-pill') {
+                    animarExplosaoLogo();
+                }
                 const destino = parseInt(pill.dataset.slide, 10);
                 if (!isNaN(destino)) {
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasSuave(botaoNav);
                     irParaSlide(destino);
                 }
             });
@@ -1624,6 +2043,8 @@
             dot.addEventListener('click', () => {
                 const destino = parseInt(dot.dataset.slide, 10);
                 if (!isNaN(destino)) {
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasSuave(botaoNav);
                     irParaSlide(destino);
                 }
             });
@@ -1631,13 +2052,23 @@
 
         if (btnPrevSlide) {
             btnPrevSlide.addEventListener('click', () => {
-                if (slideAtual > 0) irParaSlide(slideAtual - 1);
+                if (slideAtual > 0) {
+                    const destino = slideAtual - 1;
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasSuave(botaoNav);
+                    irParaSlide(destino);
+                }
             });
         }
 
         if (btnNextSlide) {
             btnNextSlide.addEventListener('click', () => {
-                if (slideAtual < totalSlides - 1) irParaSlide(slideAtual + 1);
+                if (slideAtual < totalSlides - 1) {
+                    const destino = slideAtual + 1;
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasSuave(botaoNav);
+                    irParaSlide(destino);
+                }
             });
         }
 
@@ -1657,15 +2088,18 @@
             const deltaY = e.changedTouches[0].clientY - toqueInicioY;
 
             if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
-                if (deltaX < 0 && slideAtual < totalSlides - 1) {
-                    irParaSlide(slideAtual + 1);
-                } else if (deltaX > 0 && slideAtual > 0) {
-                    irParaSlide(slideAtual - 1);
+                let destino = null;
+                if (deltaX < 0 && slideAtual < totalSlides - 1) destino = slideAtual + 1;
+                else if (deltaX > 0 && slideAtual > 0) destino = slideAtual - 1;
+
+                if (destino !== null) {
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasSuave(botaoNav);
+                    irParaSlide(destino);
                 }
             }
         }, { passive: true });
 
-        // Navegação pelas setas do teclado e tecla ESC no modal
         const previewModal = document.getElementById('preview-modal');
 
         document.addEventListener('keydown', (e) => {
@@ -1681,17 +2115,23 @@
             }
             if (e.key === 'ArrowLeft' && slideAtual > 0) {
                 e.preventDefault();
-                irParaSlide(slideAtual - 1);
+                const destino = slideAtual - 1;
+                const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                if (botaoNav) animarLetrasSuave(botaoNav);
+                irParaSlide(destino);
             } else if (e.key === 'ArrowRight' && slideAtual < totalSlides - 1) {
                 e.preventDefault();
-                irParaSlide(slideAtual + 1);
+                const destino = slideAtual + 1;
+                const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                if (botaoNav) animarLetrasSuave(botaoNav);
+                irParaSlide(destino);
             }
         });
 
         atualizarSetasPagina();
 
         // =========================================================
-        // 3. MODAL DE PRÉVIA EM LIQUID GLASS
+        // 4. MODAL DE PRÉVIA EM LIQUID GLASS
         // =========================================================
         function abrirModalPrevia() {
             if (previewModal) previewModal.classList.add('is-open');
@@ -1715,9 +2155,9 @@
         });
 
         // =========================================================
-        // 4. TOASTS SUAVES, PROGRESSO DE DOWNLOAD E BOTÕES "EM BREVE"
+        // 5. TOASTS, PROGRESSO DE DOWNLOAD E BOTÕES "EM BREVE"
         // =========================================================
-        function mostrarToast(mensagem, corPonto = 'bg-g-sage') {
+        function mostrarToast(mensagem, corPonto = 'bg-g-cyan') {
             const container = document.getElementById('toast-container');
             if (!container) return;
             const toast = document.createElement('div');
@@ -1727,7 +2167,7 @@
             requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
                 toast.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => toast.remove(), 450);
+                setTimeout(() => toast.remove(), 420);
             }, 3200);
         }
 
@@ -1745,7 +2185,7 @@
 
             btn.addEventListener('click', () => {
                 if (isBusy) return;
-                mostrarToast('Download do APK iniciado!', 'bg-g-sage');
+                mostrarToast('Download do APK iniciado!', 'bg-g-cyan');
 
                 btn.classList.add('is-downloading');
                 btnContent.classList.add('fade-out');
@@ -1753,7 +2193,7 @@
                 setTimeout(() => {
                     btnContent.innerHTML = `${iconeCheckSvg}<span class="btn-label">${loadingLabel}</span>`;
                     btnContent.classList.remove('fade-out');
-                }, 280);
+                }, 260);
 
                 if (autoReset) {
                     isBusy = true;
@@ -1766,7 +2206,7 @@
                             btnContent.innerHTML = `${iconeDownloadSvg}<span class="btn-label">${defaultLabel}</span>`;
                             btnContent.classList.remove('fade-out');
                             isBusy = false;
-                        }, 300);
+                        }, 280);
                     }, 3400);
                 }
             });
@@ -1774,9 +2214,49 @@
 
         document.querySelectorAll('[data-soon-btn]').forEach(btn => {
             btn.addEventListener('click', () => {
-                mostrarToast('Este projeto ainda está em desenvolvimento.', 'bg-g-terracotta');
+                mostrarToast('Este projeto ainda está em desenvolvimento.', 'bg-g-blue');
             });
         });
+
+        // =========================================================
+        // 6. COREOGRAFIA SUAVE DE ENTRADA (LOGO + BARRA DE NAVEGAÇÃO)
+        // =========================================================
+        const headerNavGroup = document.getElementById('header-nav-group');
+        const brandTitleInit = document.getElementById('brand-pill-title');
+        if (brandTitleInit) {
+            brandTitleInit.classList.add('brand-title-pop');
+            setTimeout(() => brandTitleInit.classList.remove('brand-title-pop'), 760);
+        }
+
+        if (headerNavGroup) {
+            const pillsTopo = [...headerNavGroup.querySelectorAll('.nav-pill')];
+            const ordemOutros = [...pillsTopo]
+                .filter(pill => parseInt(pill.dataset.slide, 10) !== 0)
+                .sort((a, b) => parseInt(b.dataset.slide, 10) - parseInt(a.dataset.slide, 10));
+
+            setTimeout(() => {
+                const passoExpansaoMs = 175;
+                const pausaAbertaMs = 540;
+                const passoRecolhimentoMs = 130;
+
+                const pillAtivo = pillsTopo.find(p => parseInt(p.dataset.slide, 10) === slideAtual);
+                if (pillAtivo) pillAtivo.classList.add('nav-expanded');
+
+                ordemOutros.forEach((pill, idx) => {
+                    setTimeout(() => pill.classList.add('nav-expanded'), idx * passoExpansaoMs);
+                });
+
+                const inicioRecolhimentoMs = (ordemOutros.length - 1) * passoExpansaoMs + pausaAbertaMs;
+
+                ordemOutros.forEach((pill, idx) => {
+                    setTimeout(() => {
+                        if (parseInt(pill.dataset.slide, 10) !== slideAtual) {
+                            pill.classList.remove('nav-expanded');
+                        }
+                    }, inicioRecolhimentoMs + idx * passoRecolhimentoMs);
+                });
+            }, 540);
+        }
     </script>
 </body>
 </html>
