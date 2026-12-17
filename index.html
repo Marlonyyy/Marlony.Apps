@@ -19,18 +19,17 @@
                     },
                     colors: {
                         g: {
-                            surface: '#0D131D',
-                            card: '#151E2C',
-                            container: '#1D283A',
-                            outline: '#2E3D54',
-                            text: '#F2F6FC',
-                            subtext: '#9EB0C9',
-                            blue: '#4DA3FF',
-                            blueLight: 'rgba(77, 163, 255, 0.16)',
-                            blueBright: '#7CC0FF',
-                            blueDeep: '#2576E8',
-                            cyan: '#5CE1E6',
-                            cyanLight: 'rgba(92, 225, 230, 0.15)',
+                            surface: '#16191E',
+                            card: '#1F242C',
+                            container: '#282E38',
+                            outline: '#3A414E',
+                            text: '#F1F3F4',
+                            subtext: '#A8B0BC',
+                            terracotta: '#E88D67',
+                            terracottaLight: 'rgba(232, 141, 103, 0.16)',
+                            terracottaDark: '#F2A98A',
+                            sage: '#7EC8A3',
+                            sageLight: 'rgba(126, 200, 163, 0.15)',
                         }
                     }
                 }
@@ -38,241 +37,92 @@
         }
     </script>
     <style>
-        /* Bloqueio total de seleção de texto e arrasto fantasma */
-        *, *::before, *::after {
-            -webkit-user-select: none !important;
-            -moz-user-select: none !important;
-            -ms-user-select: none !important;
-            user-select: none !important;
-            -webkit-touch-callout: none !important;
-            -webkit-user-drag: none;
-        }
-
+        /* Mantém a barra de rolagem estável em todas as abas (evita sumiço abrupto e salto lateral) */
         html {
             overflow-y: scroll;
             scrollbar-gutter: stable;
         }
 
+        /* Estrutura em altura total para manter o rodapé sempre na base da tela */
         body {
             min-height: 100vh;
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
-            position: relative;
-            cursor: default;
         }
 
-        /* =========================================================
-           LUZES DE FUNDO AZUIS SUAVES (ATIVAM O LIQUID GLASS GROSSO)
-           ========================================================= */
-        .ambient-stage {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            overflow: hidden;
-        }
-
-        .ambient-orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(115px);
-            opacity: 0.56;
-            will-change: transform;
-        }
-
-        .ambient-orb-1 {
-            width: 36rem;
-            height: 36rem;
-            top: -9rem;
-            left: -6rem;
-            background: radial-gradient(circle, rgba(77, 163, 255, 0.27) 0%, rgba(77, 163, 255, 0) 72%);
-            animation: floatOrbA 28s ease-in-out infinite alternate;
-        }
-
-        .ambient-orb-2 {
-            width: 34rem;
-            height: 34rem;
-            bottom: -8rem;
-            right: -5rem;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.21) 0%, rgba(56, 189, 248, 0) 72%);
-            animation: floatOrbB 34s ease-in-out infinite alternate;
-        }
-
-        .ambient-orb-3 {
-            width: 26rem;
-            height: 26rem;
-            top: 38%;
-            left: 45%;
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, rgba(99, 102, 241, 0) 70%);
-            animation: floatOrbA 38s ease-in-out infinite alternate-reverse;
-        }
-
-        @keyframes floatOrbA {
-            0% { transform: translate3d(0, 0, 0) scale(1); }
-            100% { transform: translate3d(36px, 24px, 0) scale(1.04); }
-        }
-
-        @keyframes floatOrbB {
-            0% { transform: translate3d(0, 0, 0) scale(1); }
-            100% { transform: translate3d(-32px, -22px, 0) scale(1.04); }
-        }
-
-        /* =========================================================
-           LIQUID GLASS ESTILO iPHONE — ESPESSO ("GROSSO")
-           (Cores, bordas e reflexo interpolados quadro a quadro)
-           ========================================================= */
-        .liquid-glass {
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(
-                168deg,
-                rgba(215, 235, 255, var(--lg-a1, 0.14)) 0%,
-                rgba(160, 205, 255, var(--lg-a2, 0.05)) 46%,
-                rgba(195, 225, 255, var(--lg-a3, 0.09)) 100%
-            );
-            backdrop-filter: blur(42px) saturate(195%) brightness(1.07);
-            -webkit-backdrop-filter: blur(42px) saturate(195%) brightness(1.07);
-            border: 1.5px solid rgba(200, 228, 255, var(--lg-b, 0.19));
-            border-top-color: rgba(235, 246, 255, var(--lg-bt, 0.44));
-            border-left-color: rgba(215, 236, 255, var(--lg-bl, 0.27));
-            border-bottom-color: rgba(185, 220, 255, var(--lg-bb, 0.22));
-            box-shadow:
-                0 20px 44px -12px rgba(3, 8, 18, 0.76),
-                0 4px 14px -2px rgba(3, 8, 18, 0.38),
-                inset 0 2.5px 4px rgba(255, 255, 255, var(--lg-in, 0.32)),
-                inset 0 0 0 1px rgba(185, 220, 255, 0.08),
-                inset 0 -5px 10px rgba(4, 10, 22, 0.42),
-                inset 0 -1.5px 2.5px rgba(185, 222, 255, 0.18);
-        }
-
-        /* Brilho pequeno e discreto seguindo o mouse (opacidade controlada frame a frame) */
-        .liquid-glass::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(
-                105px circle at var(--mx, 50%) var(--my, 50%),
-                rgba(210, 235, 255, 0.085) 0%,
-                rgba(150, 205, 255, 0.022) 45%,
-                transparent 72%
-            );
-            opacity: var(--glare-op, 0);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Fio cáustico inferior de vidro espesso */
-        .liquid-glass::after {
-            content: "";
-            position: absolute;
-            left: var(--caustic-inset, 16%);
-            right: var(--caustic-inset, 16%);
-            bottom: 0;
-            height: 1.5px;
-            border-radius: 999px;
-            background: linear-gradient(
-                90deg,
-                transparent 0%,
-                rgba(190, 226, 255, 0.44) 50%,
-                transparent 100%
-            );
-            opacity: var(--caustic-op, 0.34);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .liquid-glass > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Pílulas e Badges de Destaque em Liquid Glass Espesso */
-        .liquid-glass-badge {
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(
-                168deg,
-                rgba(220, 238, 255, var(--lg-a1, 0.16)) 0%,
-                rgba(140, 198, 255, var(--lg-a2, 0.06)) 52%,
-                rgba(185, 222, 255, var(--lg-a3, 0.11)) 100%
-            );
-            backdrop-filter: blur(32px) saturate(190%) brightness(1.08);
-            -webkit-backdrop-filter: blur(32px) saturate(190%) brightness(1.08);
-            border: 1.5px solid rgba(205, 232, 255, var(--lg-b, 0.24));
-            border-top-color: rgba(245, 250, 255, var(--lg-bt, 0.48));
-            box-shadow:
-                0 8px 20px -6px rgba(2, 8, 20, 0.55),
-                inset 0 2px 3px rgba(255, 255, 255, var(--lg-in, 0.34)),
-                inset 0 -2.5px 5px rgba(3, 10, 24, 0.35),
-                inset 0 -1px 2px rgba(175, 218, 255, 0.18);
-        }
-
-        /* =========================================================
-           BARRA DE NAVEGAÇÃO — 100% ANIMADA QUADRO A QUADRO POR JS
-           (Início, Apps, Atualizações: únicos com efeito Boing!)
-           ========================================================= */
-        #header-nav-group .nav-tab-btn {
-            position: relative;
-            overflow: hidden;
+        /* Botões da barra de navegação: boing fluido com largura exata e ícones centralizados */
+        nav .nav-pill {
+            width: 2.5rem;
+            min-width: 2.5rem;
             height: 2.5rem;
-            border-radius: 9999px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: flex-start;
-            box-sizing: border-box;
-            border: 1.5px solid rgba(200, 228, 255, 0.16);
-            backdrop-filter: blur(36px) saturate(195%);
-            -webkit-backdrop-filter: blur(36px) saturate(195%);
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-            touch-action: pan-y;
-            will-change: width, transform, background, border-color;
+            padding-left: 0;
+            padding-right: 0;
+            gap: 0;
+            justify-content: center;
+            transition:
+                width 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+                padding-left 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+                padding-right 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+                gap 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+                transform 0.48s cubic-bezier(0.34, 1.38, 0.64, 1),
+                background-color 0.32s ease,
+                border-color 0.32s ease,
+                box-shadow 0.32s ease;
         }
 
-        #header-nav-group .nav-static-icon {
+        nav .nav-pill .nav-static-icon {
             width: 1rem;
             height: 1rem;
             flex-shrink: 0;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-            will-change: transform;
+            transition: transform 0.52s cubic-bezier(0.34, 1.45, 0.64, 1);
         }
 
-        #header-nav-group .nav-label-clip {
-            display: inline-flex;
-            align-items: center;
-            overflow: hidden;
-            flex-shrink: 0;
-            pointer-events: none;
-            will-change: width, margin-left;
-        }
-
-        #header-nav-group .nav-label-inner {
+        nav .nav-pill .nav-expand-label {
             display: inline-block;
-            white-space: nowrap;
-            pointer-events: none;
-            will-change: opacity, transform;
-        }
-
-        #header-nav-group .nav-active-bar {
-            position: absolute;
-            left: 24%;
-            right: 24%;
-            bottom: 0;
-            height: 2px;
-            border-radius: 999px;
-            background: #66B5FF;
-            box-shadow: 0 0 8px rgba(77, 163, 255, 0.85);
+            max-width: 0;
             opacity: 0;
-            transform: scaleX(0.4);
-            pointer-events: none;
+            overflow: hidden;
+            white-space: nowrap;
+            transform: translateX(-6px);
+            transition:
+                max-width 0.42s cubic-bezier(0.25, 1, 0.5, 1),
+                opacity 0.22s ease,
+                transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
-        /* Pílula de Marca (apenas o texto Marlony.apps explode suavemente ao clicar) */
+        nav .nav-pill.nav-expanded {
+            width: var(--pill-expanded-w, auto);
+            padding-left: 0.875rem;
+            padding-right: 0.95rem;
+            gap: 0.45rem;
+            transition:
+                width 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                padding-left 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                padding-right 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                gap 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                transform 0.52s cubic-bezier(0.34, 1.38, 0.64, 1),
+                background-color 0.32s ease,
+                border-color 0.32s ease,
+                box-shadow 0.32s ease;
+        }
+
+        nav .nav-pill.nav-expanded .nav-static-icon {
+            transform: scale(1.1);
+        }
+
+        nav .nav-pill.nav-expanded .nav-expand-label {
+            max-width: 14rem;
+            opacity: 1;
+            transform: translateX(0);
+            transition:
+                max-width 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                opacity 0.34s ease 0.08s,
+                transform 0.54s cubic-bezier(0.34, 1.35, 0.64, 1) 0.04s;
+        }
+
+        /* Pílula de Marca: boing leve no título */
         #brand-pill {
             display: inline-flex;
             align-items: center;
@@ -280,189 +130,265 @@
             position: relative;
         }
 
+        @keyframes brandTitlePopBoing {
+            0% { transform: scale(0.88); }
+            48% { transform: scale(1.1); }
+            76% { transform: scale(0.97); }
+            100% { transform: scale(1); }
+        }
+
         #brand-pill-title {
             display: inline-block;
             pointer-events: none;
-            transform-origin: center center;
-            will-change: transform, filter;
         }
 
-        /* =========================================================
-           ELEMENTOS INTERATIVOS — APENAS EFEITO DE PRESSIONAR (SEM BOING)
-           Controlados quadro a quadro sem cortes secos
-           ========================================================= */
-        .g-press {
-            position: relative;
-            cursor: pointer;
-            touch-action: pan-y;
-            -webkit-tap-highlight-color: transparent;
-            transform: translate3d(0, 0, 0) scale(1, 1);
-            will-change: transform;
+        #brand-pill-title.brand-title-pop {
+            animation: brandTitlePopBoing 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* =========================================================
-           BOTÕES DE DOWNLOAD APK — ILUMINAÇÃO SUAVE + PRESSIONAR
-           (Sem faixa de brilho passando, cores quadro a quadro)
-           ========================================================= */
-        .apk-btn {
-            position: relative;
-            overflow: hidden;
-            color: #07111F;
-            border: 1.5px solid rgba(215, 238, 255, 0.42);
-            border-top-color: rgba(255, 255, 255, 0.70);
-            background: linear-gradient(168deg, #52A8FF 0%, #2B7DF0 54%, #1F66D1 100%);
-            box-shadow:
-                0 11px 26px -6px rgba(43, 125, 240, 0.48),
-                0 3px 0 0 rgba(16, 52, 114, 0.88),
-                inset 0 2px 3px rgba(255, 255, 255, 0.44),
-                inset 0 -3px 6px rgba(10, 36, 84, 0.30);
-            will-change: transform, background, box-shadow, border-color;
+        .header-nav-group {
+            opacity: 1;
+            transition:
+                opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .apk-btn .apk-progress {
-            position: absolute;
-            inset: 0;
-            width: 0%;
-            opacity: 0;
-            background: linear-gradient(90deg, #38BDF8 0%, #67E8F9 100%);
-            z-index: 1;
-            pointer-events: none;
-            will-change: width, opacity;
+        /* Setas laterais em Liquid Glass para navegação entre páginas */
+        .page-arrow-btn {
+            transition:
+                opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.45s cubic-bezier(0.34, 1.38, 0.64, 1),
+                border-color 0.25s ease,
+                box-shadow 0.3s ease;
         }
 
-        .apk-btn .btn-content {
-            position: relative;
-            z-index: 2;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            will-change: opacity, transform;
-        }
-
-        .apk-btn .dl-arrow {
-            will-change: transform;
-        }
-
-        /* Botão Em Breve com efeito de pressionar quadro a quadro */
-        .apk-btn-soon {
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(
-                168deg,
-                rgba(195, 225, 255, var(--soon-a1, 0.10)) 0%,
-                rgba(140, 190, 255, var(--soon-a2, 0.04)) 100%
-            );
-            border: 1.5px solid rgba(190, 222, 255, var(--soon-b, 0.16));
-            border-top-color: rgba(235, 246, 255, var(--soon-bt, 0.30));
-            box-shadow:
-                0 6px 16px -6px rgba(2, 8, 20, 0.5),
-                inset 0 1.5px 2.5px rgba(255, 255, 255, 0.20),
-                inset 0 -2.5px 5px rgba(2, 8, 20, 0.32);
-            color: rgb(158, 176, 201);
-        }
-
-        /* =========================================================
-           EFEITO 3D SUAVE NA CAPA DO APLICATIVO PRINCIPAL
-           ========================================================= */
-        .cover-3d-wrap {
-            perspective: 1100px;
-        }
-
-        .cover-3d-card {
-            position: relative;
-            transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
-            transform-style: preserve-3d;
-            will-change: transform;
-            box-shadow:
-                0 22px 46px -12px rgba(2, 8, 20, 0.78),
-                0 0 0 1.5px rgba(200, 228, 255, var(--cover-b, 0.22));
-        }
-
-        .cover-3d-glare {
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(
-                160px circle at var(--gx, 50%) var(--gy, 35%),
-                rgba(215, 238, 255, 0.12) 0%,
-                transparent 70%
-            );
-            opacity: var(--cover-glare, 0);
-            pointer-events: none;
-            z-index: 2;
-        }
-
-        .shortcut-card .shortcut-arrow {
-            will-change: transform, background-color, border-color;
+        .page-arrow-btn:hover:not(.is-disabled) {
+            border-color: rgba(255, 255, 255, 0.42);
+            transform: scale(1.08);
         }
 
         .page-arrow-btn.is-disabled {
+            opacity: 0.22;
+            pointer-events: none;
+            transform: scale(0.88);
+        }
+
+        /* =========================================================
+           VIDRO REALISTA (DARK OPTICAL GLASS — DESKTOP)
+           ========================================================= */
+        .liquid-glass {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                165deg,
+                rgba(255, 255, 255, 0.11) 0%,
+                rgba(255, 255, 255, 0.04) 48%,
+                rgba(255, 255, 255, 0.07) 100%
+            );
+            backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+            -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            border-top-color: rgba(255, 255, 255, 0.34);
+            border-bottom-color: rgba(255, 255, 255, 0.22);
+            box-shadow:
+                0 10px 28px -6px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+                inset 0 -1px 0.5px rgba(255, 255, 255, 0.12);
+        }
+
+        /* Reflexo óptico sutil que segue o cursor no vidro */
+        .liquid-glass::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                220px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(255, 255, 255, 0.12) 0%,
+                transparent 65%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
             pointer-events: none;
         }
 
-        /* Indicadores inferiores (animados quadro a quadro sem boing) */
+        .liquid-glass.glass-refracting::before {
+            opacity: 1;
+        }
+
+        /* Fio fino de refração na borda inferior do vidro */
+        .liquid-glass::after {
+            content: "";
+            position: absolute;
+            left: 16%;
+            right: 16%;
+            bottom: 0;
+            height: 1.5px;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.45) 50%,
+                transparent 100%
+            );
+            opacity: 0.35;
+            transition: opacity 0.3s ease, left 0.3s ease, right 0.3s ease;
+            pointer-events: none;
+        }
+
+        .liquid-glass:hover::after,
+        .liquid-glass.glass-refracting::after {
+            opacity: 0.85;
+            left: 8%;
+            right: 8%;
+        }
+
+        .liquid-glass-active {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                165deg,
+                rgba(255, 255, 255, 0.22) 0%,
+                rgba(255, 255, 255, 0.12) 100%
+            );
+            backdrop-filter: blur(28px) saturate(200%);
+            -webkit-backdrop-filter: blur(28px) saturate(200%);
+            color: #FFFFFF !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.42);
+            box-shadow:
+                0 10px 26px -6px rgba(0, 0, 0, 0.72),
+                inset 0 1px 1px rgba(255, 255, 255, 0.45);
+        }
+
+        .liquid-glass-active::after {
+            content: "";
+            position: absolute;
+            left: 20%;
+            right: 20%;
+            bottom: 0;
+            height: 2px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.75);
+            pointer-events: none;
+        }
+
+        /* =========================================================
+           FÍSICA DE PRESSIONAR + PUXAR BORDA SEM TIRAR DO LUGAR
+           ========================================================= */
+        .g-press {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            user-select: none;
+            touch-action: pan-y;
+            -webkit-tap-highlight-color: transparent;
+            transition:
+                transform 0.68s cubic-bezier(0.22, 1.12, 0.36, 1),
+                border-radius 0.68s cubic-bezier(0.22, 1.12, 0.36, 1),
+                background-color 0.32s ease,
+                border-color 0.32s ease;
+        }
+
+        @media (min-width: 768px) {
+            .g-press {
+                will-change: transform, border-radius;
+            }
+            nav .nav-pill {
+                will-change: width;
+            }
+            nav .nav-pill .nav-expand-label {
+                will-change: opacity, transform;
+            }
+            #brand-pill-title {
+                will-change: transform;
+            }
+            .nav-letter {
+                will-change: transform;
+            }
+        }
+
+        .g-press.is-dragging {
+            cursor: pointer;
+            transition: none !important;
+        }
+
+        .g-ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: gRippleAnim 0.85s cubic-bezier(0.2, 0, 0, 1) forwards;
+            background: rgba(255, 255, 255, 0.14);
+            pointer-events: none;
+        }
+
+        @keyframes gRippleAnim {
+            to {
+                transform: scale(3.2);
+                opacity: 0;
+            }
+        }
+
+        /* Transição suave dos cartões */
+        @keyframes gFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .g-enter {
+            animation: gFadeUp 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        .nav-letter {
+            display: inline-block;
+            transition: transform 0.62s cubic-bezier(0.22, 1.15, 0.36, 1), letter-spacing 0.62s cubic-bezier(0.22, 1.15, 0.36, 1);
+        }
+
+        .nav-letter.letter-pop {
+            transform: scaleX(1.12) scaleY(1.05) translateY(-1px);
+        }
+
+        /* Indicadores de página inferiores com boing (Desktop) */
         .page-dot {
             width: 8px;
             height: 8px;
             border-radius: 999px;
-            background: rgba(200, 226, 255, 0.28);
+            background: rgba(255, 255, 255, 0.28);
+            transition:
+                width 0.48s cubic-bezier(0.34, 1.38, 0.64, 1),
+                background-color 0.32s ease,
+                transform 0.35s cubic-bezier(0.34, 1.38, 0.64, 1);
             cursor: pointer;
-            will-change: width, background-color, box-shadow;
         }
 
-        /* =========================================================
-           LINHA DO TEMPO AZUL — ABA DE ATUALIZAÇÕES
-           ========================================================= */
-        .timeline-rail {
-            position: relative;
+        .page-dot:hover {
+            background: rgba(255, 255, 255, 0.55);
+            transform: scale(1.15);
         }
 
-        .timeline-rail::before {
-            content: "";
-            position: absolute;
-            top: 0.75rem;
-            bottom: 0.75rem;
-            left: 0.95rem;
-            width: 2px;
-            background: linear-gradient(
-                180deg,
-                #4DA3FF 0%,
-                rgba(92, 225, 230, 0.45) 55%,
-                rgba(200, 226, 255, 0.08) 100%
-            );
-            border-radius: 999px;
+        .page-dot.is-active {
+            width: 26px;
+            background: #E88D67;
         }
 
-        @keyframes pulseBlueDot {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(77, 163, 255, 0.55); }
-            50% { box-shadow: 0 0 0 6px rgba(77, 163, 255, 0); }
+        /* Botão de download com transição de texto */
+        .apk-btn .btn-text {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.34, 1.38, 0.64, 1);
         }
 
-        .timeline-dot-active {
-            animation: pulseBlueDot 2.8s ease-in-out infinite;
-        }
-
-        /* =========================================================
-           MODAL EM LIQUID GLASS ESPESSO (ANIMADO QUADRO A QUADRO)
-           ========================================================= */
-        .preview-modal-backdrop {
+        .apk-btn .btn-text.fade-out {
             opacity: 0;
-            pointer-events: none;
-            will-change: opacity;
-        }
-
-        .preview-modal-backdrop.is-interactive {
-            pointer-events: auto;
-        }
-
-        .preview-modal-box {
-            transform: translate3d(0, 16px, 0) scale(0.96);
-            opacity: 0;
-            will-change: transform, opacity;
+            transform: translateY(-6px) scale(0.94);
         }
 
         /* =========================================================
-           NAVEGAÇÃO LATERAL DESLIZANTE (100% QUADRO A QUADRO)
+           NAVEGAÇÃO LATERAL DESLIZANTE (3 PÁGINAS)
            ========================================================= */
         .slides-viewport {
             overflow: hidden;
@@ -480,6 +406,7 @@
             width: 300%;
             flex: 1 0 auto;
             overflow: visible;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
 
@@ -487,7 +414,7 @@
             width: 33.333333%;
             flex-shrink: 0;
             overflow: visible;
-            will-change: opacity;
+            transition: opacity 0.45s ease;
         }
 
         .slide-panel.inactive-panel {
@@ -501,80 +428,80 @@
         }
 
         /* =========================================================
-           MODO OTIMIZADO PARA CELULARES (< 768px)
+           MODO ULTRA OTIMIZADO PARA CELULARES DE 4GB DE RAM (< 768px)
+           - Desktop (>= 768px) permanece 100% intocado
            ========================================================= */
         @media (max-width: 767px) {
-            .ambient-orb {
-                display: none !important;
-            }
-
-            .ambient-stage {
-                background:
-                    radial-gradient(360px circle at 12% 10%, rgba(77, 163, 255, 0.17), transparent 72%),
-                    radial-gradient(340px circle at 88% 82%, rgba(56, 189, 248, 0.13), transparent 72%);
-            }
-
+            /* Apenas as barras flutuantes (topo e dock inferior) usam blur leve (8px) */
             #brand-pill.liquid-glass,
             .social-pill-btn.liquid-glass,
             #header-nav-group.liquid-glass {
-                background: linear-gradient(168deg, rgba(25, 36, 52, 0.9) 0%, rgba(16, 23, 35, 0.92) 100%);
-                backdrop-filter: blur(12px) saturate(165%);
-                -webkit-backdrop-filter: blur(12px) saturate(165%);
-                box-shadow:
-                    0 10px 24px rgba(2, 6, 15, 0.55),
-                    inset 0 2px 3px rgba(255, 255, 255, 0.26),
-                    inset 0 -3px 6px rgba(2, 6, 15, 0.38);
+                background: rgba(31, 36, 44, 0.86);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
             }
 
+            /* Cartões e botões internos: zero backdrop-filter (evita 8+ passes de GPU blur e blur aninhado) */
             .mobile-card-compact.liquid-glass,
-            .liquid-glass-badge,
-            .preview-modal-box.liquid-glass {
+            nav .nav-pill.liquid-glass {
                 background: linear-gradient(
-                    168deg,
-                    rgba(31, 44, 64, 0.95) 0%,
-                    rgba(19, 27, 40, 0.95) 100%
+                    165deg,
+                    rgba(43, 50, 61, 0.94) 0%,
+                    rgba(31, 36, 44, 0.92) 100%
                 );
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
-                box-shadow:
-                    0 10px 22px rgba(2, 6, 15, 0.38),
-                    inset 0 2px 3px rgba(255, 255, 255, 0.22),
-                    inset 0 -3px 6px rgba(2, 6, 15, 0.34);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+                contain: layout style paint;
             }
 
-            .liquid-glass-badge {
+            nav .nav-pill.liquid-glass {
+                background: rgba(255, 255, 255, 0.06);
+                box-shadow: none;
+            }
+
+            nav .nav-pill.liquid-glass-active {
                 background: linear-gradient(
-                    168deg,
-                    rgba(42, 60, 88, 0.92) 0%,
-                    rgba(25, 36, 54, 0.92) 100%
+                    165deg,
+                    rgba(255, 255, 255, 0.24) 0%,
+                    rgba(255, 255, 255, 0.14) 100%
                 );
-                box-shadow:
-                    0 4px 12px rgba(2, 6, 15, 0.32),
-                    inset 0 1.5px 2px rgba(255, 255, 255, 0.26);
-            }
-
-            #header-nav-group .nav-tab-btn {
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
-                height: 2.85rem;
-                font-size: 0.83rem;
-                font-weight: 600;
+                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
             }
 
-            #header-nav-group .nav-static-icon {
-                width: 1.2rem;
-                height: 1.2rem;
-            }
-
+            /* Remove pseudo-elementos de refração pesada no celular */
             .liquid-glass::before,
             .liquid-glass::after {
                 display: none !important;
             }
 
+            /* Abas inativas não consomem RAM nem ciclo de renderização */
             .slide-panel.inactive-panel {
                 content-visibility: hidden;
             }
 
+            /* Resposta elástica (boing) nativa por GPU sem custo de layout */
+            .g-press {
+                transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+
+            .g-press:active {
+                transform: scale(0.95);
+                transition: transform 0.08s ease-out;
+            }
+
+            .g-enter {
+                animation-duration: 0.38s;
+            }
+
+            .slides-track {
+                transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            /* Topo no celular: Marlony.apps à esquerda e GitHub + YouTube na mesma altura à direita */
             #glass-header {
                 padding-top: 0.7rem;
                 padding-bottom: 0.45rem;
@@ -601,23 +528,46 @@
                 height: 2.65rem !important;
             }
 
+            /* Barra de navegação embaixo centralizada e com botões maiores estilo app */
             #header-nav-group {
                 position: fixed;
                 bottom: 0.95rem;
                 left: 50%;
                 transform: translate3d(-50%, 0, 0);
                 z-index: 40;
-                height: 3.6rem;
+                height: 3.55rem;
                 padding: 0.35rem;
                 gap: 0.35rem;
                 border-radius: 9999px;
             }
 
+            nav .nav-pill {
+                width: 2.85rem;
+                min-width: 2.85rem;
+                height: 2.85rem;
+                font-size: 0.83rem;
+                font-weight: 600;
+            }
+
+            nav .nav-pill .nav-static-icon {
+                width: 1.2rem;
+                height: 1.2rem;
+            }
+
+            nav .nav-pill.nav-expanded {
+                width: var(--pill-expanded-w, auto);
+                padding-left: 1rem;
+                padding-right: 1.1rem;
+                gap: 0.42rem;
+            }
+
+            /* Oculta os pontinhos inferiores e as setas laterais no celular */
             #page-dots-floating,
             .mobile-side-arrows {
                 display: none !important;
             }
 
+            /* Espaçamento otimizado para telas de celular */
             .slide-panel {
                 padding-top: 0.85rem !important;
                 padding-bottom: 1.4rem !important;
@@ -625,70 +575,59 @@
 
             .mobile-card-compact {
                 padding: 1.15rem !important;
-                border-radius: 24px !important;
+                border-radius: 22px !important;
             }
         }
     </style>
 </head>
-<body class="bg-g-surface text-g-text antialiased select-none">
+<body class="bg-g-surface text-g-text antialiased selection:bg-g-terracottaLight selection:text-g-terracottaDark">
 
-    <!-- Luzes de Fundo Azuis Suaves -->
-    <div class="ambient-stage" aria-hidden="true">
-        <div class="ambient-orb ambient-orb-1"></div>
-        <div class="ambient-orb ambient-orb-2"></div>
-        <div class="ambient-orb ambient-orb-3"></div>
-    </div>
-
-    <!-- Barra Superior em Cápsulas de Liquid Glass Espesso -->
+    <!-- Barra Superior em Pílulas Separadas de Vidro Realista -->
     <header id="glass-header" class="sticky top-0 z-40 pt-3.5 pb-2.5 px-3 sm:px-6 pointer-events-none">
         <div class="max-w-6xl mx-auto flex flex-nowrap items-center justify-between gap-2.5">
-            <!-- Pílula Logo: Estrela estática, sem partículas, só o título dá explosãozinha ao clicar -->
-            <button id="brand-pill" type="button" data-goto="0" data-pull-pill class="g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0">
-                <span id="brand-star-badge" class="w-7 h-7 shrink-0 rounded-full bg-g-blue text-[#08111E] flex items-center justify-center shadow-sm">
+            <!-- Pílula Logo -->
+            <button id="brand-pill" type="button" data-slide="0" class="nav-pill g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0">
+                <span class="w-7 h-7 shrink-0 rounded-full bg-g-terracotta text-[#16191E] flex items-center justify-center">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
                     </svg>
                 </span>
-                <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Marlony<span class="text-g-blueBright">.apps</span></span>
+                <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Marlony<span class="text-g-terracotta">.apps</span></span>
             </button>
 
-            <!-- Grupo Direita: Navegação (ÚNICOS botões com efeito Boing) + Redes -->
+            <!-- Grupo Direita: Pílula de Navegação (no topo no PC / embaixo centralizada no celular) + GitHub e YouTube no topo -->
             <div class="flex items-center gap-2 pointer-events-none shrink-0">
-                <nav id="header-nav-group" class="pointer-events-auto liquid-glass h-12 px-1.5 rounded-full flex items-center gap-1" aria-label="Navegação principal">
-                    <button type="button" data-nav-slide="0" data-icon="home" aria-label="Início" class="nav-tab-btn text-[11px] sm:text-xs font-medium">
+                <nav id="header-nav-group" class="header-nav-group pointer-events-auto liquid-glass h-12 px-1.5 rounded-full flex items-center gap-1" aria-label="Navegação principal">
+                    <button type="button" data-slide="0" data-icon="home" aria-label="Início" class="nav-pill g-press liquid-glass-active nav-expanded h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
                         Início
                     </button>
-                    <button type="button" data-nav-slide="1" data-icon="apps" aria-label="Apps" class="nav-tab-btn text-[11px] sm:text-xs font-medium">
+                    <button type="button" data-slide="1" data-icon="apps" aria-label="Apps" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
                         Apps
                     </button>
-                    <button type="button" data-nav-slide="2" data-icon="updates" aria-label="Atualizações" class="nav-tab-btn text-[11px] sm:text-xs font-medium">
+                    <button type="button" data-slide="2" data-icon="updates" aria-label="Atualizações" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
                         Atualizações
                     </button>
                 </nav>
 
-                <!-- Botão GitHub (apenas efeito de pressionar) -->
+                <!-- Botão GitHub em Liquid Glass -->
                 <a href="https://github.com/Marlonyyy/APPS-DO-MARLONY"
                    target="_blank"
                    rel="noopener noreferrer"
-                   draggable="false"
-                   data-pull-pill
                    aria-label="Abrir página no GitHub"
                    title="GitHub"
-                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-text">
+                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-text hover:text-white">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
                     </svg>
                 </a>
 
-                <!-- Botão YouTube (apenas efeito de pressionar) -->
+                <!-- Botão YouTube em Liquid Glass -->
                 <a href="https://www.youtube.com/@MARLONYOFICIAL/featured"
                    target="_blank"
                    rel="noopener noreferrer"
-                   draggable="false"
-                   data-pull-pill
                    aria-label="Abrir canal no YouTube"
                    title="YouTube"
-                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-[#7CC0FF]">
+                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-[#ff6b6b] hover:text-[#ff8585]">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                     </svg>
@@ -705,54 +644,32 @@
             <section data-panel="0" class="slide-panel pt-6 pb-16 sm:pt-10 sm:pb-20">
                 <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-4 sm:space-y-6">
 
-                    <!-- Cartão Principal em Liquid Glass Grosso -->
-                    <div class="panel-card mobile-card-compact g-press liquid-glass rounded-[30px] p-6 sm:p-10 grid lg:grid-cols-12 gap-6 sm:gap-9 items-center">
-                        <!-- Capa com Efeito 3D Suave Quadro a Quadro -->
-                        <div class="lg:col-span-6 cover-3d-wrap">
-                            <div id="hero-cover-tilt" class="cover-3d-card rounded-[22px] sm:rounded-[24px] overflow-hidden bg-g-card/85 aspect-[16/10] flex items-center justify-center">
-                                <div class="cover-3d-glare" aria-hidden="true"></div>
-                                <img id="hero-cover-img"
-                                     src="icone.png"
+                    <!-- Cartão Principal Dark Liquid Glass -->
+                    <div class="mobile-card-compact liquid-glass rounded-[28px] border-2 border-g-outline p-6 sm:p-10 shadow-xl grid lg:grid-cols-12 gap-5 sm:gap-8 items-center g-enter">
+                        <div class="lg:col-span-6">
+                            <div class="relative rounded-[20px] sm:rounded-[22px] overflow-hidden border-2 border-g-outline bg-g-card aspect-[16/10] flex items-center justify-center">
+                                <img src="icone.png"
                                      alt="Foto do Aplicativo Principal"
-                                     draggable="false"
                                      decoding="async"
-                                     class="w-full h-full object-cover will-change-transform"
+                                     class="w-full h-full object-cover"
                                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                <div class="hidden w-full h-full flex-col items-center justify-center gap-3 p-6 text-center bg-gradient-to-br from-g-card via-g-surface to-[#142236]">
-                                    <span class="w-16 h-16 rounded-2xl liquid-glass-badge text-g-blueBright flex items-center justify-center">
-                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
+                                <div class="hidden w-full h-full flex-col items-center justify-center gap-3 p-6 text-center bg-g-surface/80">
+                                    <span class="w-14 h-14 rounded-2xl bg-g-terracottaLight border border-g-terracotta/40 text-g-terracotta flex items-center justify-center">
+                                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     </span>
-                                    <span class="font-display font-bold text-base text-g-text">Quiz do Marlony</span>
-                                    <span class="text-xs text-g-subtext">Capa Oficial • v2.0.1</span>
+                                    <span class="font-display font-bold text-sm text-g-text">Quiz do Marlony</span>
+                                    <span class="text-xs text-g-subtext">Capa do Aplicativo Principal</span>
                                 </div>
-
-                                <!-- Botão Flutuante de Prévia em Liquid Glass -->
-                                <button type="button"
-                                        data-open-preview
-                                        data-pull-pill
-                                        class="g-press liquid-glass absolute bottom-3 right-3 z-10 px-4 py-2 rounded-full text-xs font-medium text-g-text flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 text-g-blueBright" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                    </svg>
-                                    <span>Ver prévia</span>
-                                </button>
                             </div>
                         </div>
 
                         <div class="lg:col-span-6 space-y-3.5 sm:space-y-5">
-                            <!-- Destaques "Aplicativo Principal" e "Versão 2.0.1" em Liquid Glass Grosso -->
-                            <div class="flex flex-wrap items-center gap-2.5">
-                                <span data-pull-pill class="g-press liquid-glass-badge px-4 py-1.5 rounded-full text-g-text text-xs font-semibold inline-flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-g-blue shadow-[0_0_8px_rgba(77,163,255,0.9)]"></span>
-                                    <span>Aplicativo Principal</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-3.5 py-1.5 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark text-xs font-semibold">
+                                    Aplicativo Principal
                                 </span>
-                                <span id="mainAppVersion" data-pull-pill class="g-press liquid-glass-badge px-4 py-1.5 rounded-full text-g-blueBright text-xs font-semibold inline-flex items-center gap-1.5">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-g-cyan shadow-[0_0_8px_rgba(92,225,230,0.85)]"></span>
-                                    <span>Versão 2.0.1</span>
+                                <span id="mainAppVersion" class="px-3.5 py-1.5 rounded-full bg-g-sageLight border border-g-sage/30 text-g-sage text-xs font-semibold">
+                                    Versão 2.0.1
                                 </span>
                             </div>
 
@@ -761,82 +678,57 @@
                             </h1>
 
                             <p id="mainAppDesc" class="text-sm sm:text-base text-g-subtext max-w-xl leading-relaxed">
-                                Quiz com 2 perguntas legais, ilustrações exclusivas e nova trilha sonora. Em breve mais perguntas!
+                                Quiz com 2 perguntas legais. Em breve mais perguntas.
                             </p>
 
-                            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+                            <div class="flex flex-wrap gap-2.5 sm:gap-3 pt-1">
                                 <a href="Quiz_Do_Marlony_Versao_2.0.1.apk"
                                    download
-                                   draggable="false"
-                                   data-pull-pill
-                                   class="apk-btn g-press px-6 sm:px-7 py-3.5 rounded-full font-semibold text-xs sm:text-sm inline-flex items-center justify-center"
+                                   class="apk-btn g-press px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm inline-flex items-center gap-2"
                                    data-auto-reset="true"
-                                   data-label-default="Baixar APK"
-                                   data-label-loading="Baixando APK...">
-                                    <span class="apk-progress" aria-hidden="true"></span>
-                                    <span class="btn-content">
-                                        <svg class="dl-arrow w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                                        </svg>
-                                        <span class="btn-label">Baixar APK</span>
-                                    </span>
+                                   data-text-default="Baixar APK ⚡"
+                                   data-text-success="Baixando... 📥">
+                                    <span class="btn-text">Baixar APK ⚡</span>
                                 </a>
 
-                                <button type="button" data-goto="2" data-pull-pill class="g-press liquid-glass px-5 sm:px-6 py-3.5 rounded-full text-g-text font-medium text-xs sm:text-sm inline-flex items-center gap-2">
-                                    <span>Novidades da v2.0.1</span>
-                                    <svg class="w-3.5 h-3.5 text-g-blueBright" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                                    </svg>
-                                </button>
-                            </div>
-
-                            <!-- Selo de Confiança para Instalação Direta -->
-                            <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-g-subtext/90">
-                                <span class="inline-flex items-center gap-1.5">
-                                    <svg class="w-4 h-4 text-g-cyan shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                                    </svg>
-                                    <span>APK oficial verificado</span>
-                                </span>
-                                <span class="hidden sm:inline text-white/20">•</span>
-                                <button type="button" data-open-preview class="text-g-blueBright hover:underline underline-offset-4 font-medium">
-                                    Instalação direta para Android
+                                <button type="button" data-slide="2" class="nav-pill g-press px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-g-container border-2 border-g-outline hover:border-white/30 text-g-text font-medium text-xs sm:text-sm">
+                                    Ver Novidades da v2.0.1
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Atalhos em Cards de Vidro Grosso (apenas efeito de pressionar) -->
+                    <!-- Atalhos em Cards de Vidro Realista -->
                     <div class="grid sm:grid-cols-3 gap-3 sm:gap-4">
-                        <button type="button" data-goto="1" class="panel-card shortcut-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 text-left flex items-start justify-between gap-4">
+                        <button type="button" data-slide="1" class="mobile-card-compact nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
-                                <span class="text-xs font-semibold text-g-blueBright">Catálogo</span>
+                                <span class="text-xs font-semibold text-g-terracotta">Catálogo</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Meus Apps e Jogos</h3>
-                                <p class="text-xs text-g-subtext mt-1 leading-relaxed">Explore todos os projetos disponíveis e o que vem por aí.</p>
+                                <p class="text-xs text-g-subtext mt-1">Explore todos os projetos e baixe os APKs direto.</p>
                             </div>
-                            <span class="shortcut-arrow w-9 h-9 rounded-full liquid-glass-badge flex items-center justify-center shrink-0 aspect-square text-g-text">
+                            <span class="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0 aspect-square text-g-text">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                             </span>
                         </button>
 
-                        <button type="button" data-goto="2" class="panel-card shortcut-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 text-left flex items-start justify-between gap-4">
+                        <button type="button" data-slide="2" class="mobile-card-compact nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
-                                <span class="text-xs font-semibold text-g-cyan">Changelog</span>
-                                <h3 class="font-display font-bold text-base text-g-text mt-0.5">Linha do Tempo</h3>
-                                <p class="text-xs text-g-subtext mt-1 leading-relaxed">Veja o que mudou na versão 2.0.1 e o histórico completo.</p>
+                                <span class="text-xs font-semibold text-g-sage">Changelog</span>
+                                <h3 class="font-display font-bold text-base text-g-text mt-0.5">Atualizações</h3>
+                                <p class="text-xs text-g-subtext mt-1">Veja o que mudou na versão 2.0.1 e nos outros apps.</p>
                             </div>
-                            <span class="shortcut-arrow w-9 h-9 rounded-full liquid-glass-badge flex items-center justify-center shrink-0 aspect-square text-g-text">
+                            <span class="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0 aspect-square text-g-text">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                             </span>
                         </button>
 
-                        <a href="https://github.com/Marlonyyy/APPS-DO-MARLONY" target="_blank" rel="noopener noreferrer" draggable="false" class="panel-card shortcut-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 text-left flex items-start justify-between gap-4">
+                        <a href="https://github.com/Marlonyyy/APPS-DO-MARLONY" target="_blank" rel="noopener noreferrer" class="mobile-card-compact g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
-                                <span class="text-xs font-semibold text-sky-300">Repositório</span>
+                                <span class="text-xs font-semibold text-amber-300">Repositório</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Código no GitHub</h3>
-                                <p class="text-xs text-g-subtext mt-1 leading-relaxed">Acompanhe os lançamentos e arquivos oficiais.</p>
+                                <p class="text-xs text-g-subtext mt-1">Acompanhe os lançamentos e arquivos oficiais.</p>
                             </div>
-                            <span class="shortcut-arrow w-9 h-9 rounded-full liquid-glass-badge flex items-center justify-center shrink-0 aspect-square text-g-text">
+                            <span class="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0 aspect-square text-g-text">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                             </span>
                         </a>
@@ -848,222 +740,145 @@
             <!-- SLIDE 1: Meus Aplicativos e Jogos -->
             <section data-panel="1" class="slide-panel inactive-panel py-8 sm:py-12">
                 <div class="max-w-6xl mx-auto px-4 sm:px-6">
-                    <div class="panel-card flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                         <div>
                             <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Meus Aplicativos e Jogos</h2>
-                            <p class="text-sm text-g-subtext mt-1">Projetos desenvolvidos para Android — baixe os lançamentos ou acompanhe os próximos.</p>
+                            <p class="text-sm text-g-subtext mt-1">Projetos desenvolvidos para Android — baixe e teste no seu aparelho.</p>
                         </div>
-                        <span data-pull-pill class="g-press liquid-glass-badge px-4 py-1.5 rounded-full text-xs font-semibold text-g-text self-start sm:self-auto inline-flex items-center gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-g-blue"></span>
-                            <span>4 projetos • 1 disponível</span>
+                        <span class="px-3.5 py-1.5 rounded-full bg-g-card border-2 border-g-outline text-xs font-semibold text-g-subtext self-start sm:self-auto">
+                            3 projetos listados
                         </span>
                     </div>
 
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-
-                        <!-- CARD PRINCIPAL NO CATÁLOGO (DISPONÍVEL) -->
-                        <article class="panel-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 flex flex-col justify-between">
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                        <!-- CARD 1 -->
+                        <article class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
                             <div>
-                                <div class="relative rounded-[18px] overflow-hidden border border-white/15 bg-g-surface h-40 mb-4 flex items-center justify-center">
-                                    <img src="icone.png"
-                                         alt="Quiz do Marlony"
-                                         draggable="false"
+                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-4 flex items-center justify-center">
+                                    <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo1.jpg"
+                                         alt="Foto do Jogo 1"
                                          loading="lazy"
                                          decoding="async"
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
-                                        <svg class="w-8 h-8 text-g-blueBright" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        <span class="text-xs font-medium text-g-text">Quiz do Marlony</span>
+                                        <svg class="w-8 h-8 text-g-terracotta" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <span class="text-xs font-medium">Jogo 1 • Em breve</span>
                                     </div>
-                                    <span class="liquid-glass-badge absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold text-g-cyan inline-flex items-center gap-1">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-g-cyan"></span>
-                                        Disponível
-                                    </span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-base font-bold text-g-text">Quiz do Marlony</h3>
-                                    <span class="liquid-glass-badge px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-g-blueBright shrink-0">v2.0.1</span>
+                                    <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">Versão 1.0.0</span>
                                 </div>
-                                <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-5">Quiz interativo com perguntas ilustradas, novo visual e trilha sonora.</p>
+                                <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição do seu primeiro jogo ou aplicativo criado.</p>
                             </div>
-                            <a href="Quiz_Do_Marlony_Versao_2.0.1.apk"
+                            <a href="seu-jogo1.apk"
                                download
-                               draggable="false"
-                               data-pull-pill
-                               class="apk-btn g-press w-full py-3 px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
                                data-auto-reset="true"
-                               data-label-default="Baixar APK"
-                               data-label-loading="Baixando...">
-                                <span class="apk-progress" aria-hidden="true"></span>
-                                <span class="btn-content">
-                                    <svg class="dl-arrow w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                                    </svg>
-                                    <span class="btn-label">Baixar APK</span>
-                                </span>
+                               data-text-default="Baixar APK 🎮"
+                               data-text-success="Baixando... 📥">
+                                <span class="btn-text">Baixar APK 🎮</span>
                             </a>
                         </article>
 
-                        <!-- CARD 1 (EM DESENVOLVIMENTO) -->
-                        <article class="panel-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 flex flex-col justify-between">
+                        <!-- CARD 2 -->
+                        <article style="animation-delay: 60ms" class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
                             <div>
-                                <div class="rounded-[18px] overflow-hidden border border-white/10 bg-g-surface/90 h-40 mb-4 flex items-center justify-center">
-                                    <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo1.jpg"
-                                         alt="Foto do Jogo 1"
-                                         draggable="false"
-                                         loading="lazy"
-                                         decoding="async"
-                                         class="w-full h-full object-cover"
-                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                    <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
-                                        <svg class="w-8 h-8 text-g-blue/80" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        <span class="text-xs font-medium">Jogo 1 • Em produção</span>
-                                    </div>
-                                </div>
-                                <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-base font-bold text-g-text">Novo Jogo #1</h3>
-                                    <span class="liquid-glass-badge px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-g-subtext shrink-0">v1.0.0</span>
-                                </div>
-                                <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-5">Projeto em desenvolvimento. Novos detalhes e capa oficial serão revelados em breve.</p>
-                            </div>
-                            <button type="button"
-                                    data-soon-btn
-                                    data-pull-pill
-                                    class="apk-btn-soon g-press w-full py-3 px-4 rounded-full font-medium text-xs sm:text-sm flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4 text-g-blueBright shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                <span>Em breve</span>
-                            </button>
-                        </article>
-
-                        <!-- CARD 2 (EM DESENVOLVIMENTO) -->
-                        <article class="panel-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 flex flex-col justify-between">
-                            <div>
-                                <div class="rounded-[18px] overflow-hidden border border-white/10 bg-g-surface/90 h-40 mb-4 flex items-center justify-center">
+                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo2.jpg"
                                          alt="Foto do Jogo 2"
-                                         draggable="false"
                                          loading="lazy"
                                          decoding="async"
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
-                                        <svg class="w-8 h-8 text-g-cyan/85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
-                                        <span class="text-xs font-medium">Jogo 2 • Em produção</span>
+                                        <svg class="w-8 h-8 text-g-sage" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
+                                        <span class="text-xs font-medium">Jogo 2 • Em breve</span>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-base font-bold text-g-text">Novo Jogo #2</h3>
-                                    <span class="liquid-glass-badge px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-g-subtext shrink-0">v1.0.0</span>
+                                    <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">Versão 1.0.0</span>
                                 </div>
-                                <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-5">Segundo jogo autoral para Android atualmente em fase de criação e testes.</p>
+                                <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição do seu segundo jogo ou aplicativo criado.</p>
                             </div>
-                            <button type="button"
-                                    data-soon-btn
-                                    data-pull-pill
-                                    class="apk-btn-soon g-press w-full py-3 px-4 rounded-full font-medium text-xs sm:text-sm flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4 text-g-blueBright shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                <span>Em breve</span>
-                            </button>
+                            <a href="seu-jogo2.apk"
+                               download
+                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               data-auto-reset="true"
+                               data-text-default="Baixar APK 🎮"
+                               data-text-success="Baixando... 📥">
+                                <span class="btn-text">Baixar APK 🎮</span>
+                            </a>
                         </article>
 
-                        <!-- CARD 3 (EM DESENVOLVIMENTO) -->
-                        <article class="panel-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 flex flex-col justify-between">
+                        <!-- CARD 3 -->
+                        <article style="animation-delay: 120ms" class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
                             <div>
-                                <div class="rounded-[18px] overflow-hidden border border-white/10 bg-g-surface/90 h-40 mb-4 flex items-center justify-center">
+                                <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-app1.jpg"
                                          alt="Foto do App 3"
-                                         draggable="false"
                                          loading="lazy"
                                          decoding="async"
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
-                                        <svg class="w-8 h-8 text-sky-300/85" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                        <svg class="w-8 h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                                         <span class="text-xs font-medium">App Utilitário • Em breve</span>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                    <h3 class="font-display text-base font-bold text-g-text">App Utilitário</h3>
-                                    <span class="liquid-glass-badge px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-g-subtext shrink-0">v1.1.0</span>
+                                    <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage shrink-0">Versão 1.1.0</span>
                                 </div>
-                                <p class="text-xs sm:text-sm text-g-subtext leading-relaxed mb-5">Ferramenta prática em formato APK sendo preparada para lançamento futuro.</p>
+                                <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição de uma ferramenta ou aplicativo utilitário em APK.</p>
                             </div>
-                            <button type="button"
-                                    data-soon-btn
-                                    data-pull-pill
-                                    class="apk-btn-soon g-press w-full py-3 px-4 rounded-full font-medium text-xs sm:text-sm flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4 text-g-blueBright shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                <span>Em breve</span>
-                            </button>
+                            <a href="seu-app.apk"
+                               download
+                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               data-auto-reset="true"
+                               data-text-default="Baixar APK 📱"
+                               data-text-success="Baixando... 📥">
+                                <span class="btn-text">Baixar APK 📱</span>
+                            </a>
                         </article>
-
                     </div>
                 </div>
             </section>
 
-            <!-- SLIDE 2: Atualizações em Linha do Tempo (Timeline) -->
+            <!-- SLIDE 2: Atualizações dos Aplicativos -->
             <section data-panel="2" class="slide-panel inactive-panel py-8 sm:py-12">
-                <div class="max-w-4xl mx-auto px-4 sm:px-6">
-                    <div class="panel-card mb-7">
-                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Atualizações dos Aplicativos</h2>
-                        <p class="text-sm text-g-subtext mt-1">Linha do tempo oficial de novidades, melhorias visuais e correções de bugs.</p>
+                <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                    <div class="mb-6">
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Atualizações dos Aplicativos ⚡</h2>
+                        <p class="text-sm text-g-subtext mt-1">Registro oficial de novidades, melhorias e correções de bugs.</p>
                     </div>
 
-                    <div class="timeline-rail space-y-5">
+                    <div class="grid md:grid-cols-2 gap-4 sm:gap-5">
                         <!-- ATUALIZAÇÃO 1 -->
-                        <div class="panel-card relative pl-10 sm:pl-12">
-                            <span class="timeline-dot-active absolute left-[0.52rem] top-6 w-4 h-4 rounded-full bg-g-blue border-[3px] border-g-surface"></span>
-
-                            <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[26px] space-y-3.5">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2.5">
-                                        <h3 class="font-display font-bold text-lg text-g-text">Quiz do Marlony</h3>
-                                        <span class="liquid-glass-badge px-3 py-0.5 rounded-full text-xs font-semibold text-g-blueBright">v2.0.1</span>
-                                    </div>
-                                    <span class="text-xs font-medium text-g-blueBright">22/11/2026</span>
-                                </div>
-
-                                <div class="flex flex-wrap gap-2">
-                                    <span class="liquid-glass-badge px-3 py-0.5 rounded-full text-[11px] font-medium text-g-blueBright">Novo Visual</span>
-                                    <span class="liquid-glass-badge px-3 py-0.5 rounded-full text-[11px] font-medium text-sky-200">Ilustrações</span>
-                                    <span class="liquid-glass-badge px-3 py-0.5 rounded-full text-[11px] font-medium text-g-cyan">Correção de Áudio</span>
-                                </div>
-
-                                <p class="text-sm text-g-subtext leading-relaxed">
-                                    Mudança da música de fundo, novo design para o fundo das telas, ilustrações adicionadas em ambas as perguntas e correção do bug em que a música continuava tocando após fechar o aplicativo.
-                                </p>
-                            </article>
-                        </div>
+                        <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="font-display font-bold text-lg text-g-text">Quiz do Marlony</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage">v2.0.1</span>
+                            </div>
+                            <span class="block text-xs font-medium text-g-terracotta">22/11/2026</span>
+                            <p class="text-sm text-g-subtext leading-relaxed">
+                                Atualização 2.0.1. Mudança de música de fundo, agora o fundo das telas tem um novo design, corrigido o bug da música continuar mesmo fechando o app e agora ambas as perguntas têm ilustrações.
+                            </p>
+                        </article>
 
                         <!-- ATUALIZAÇÃO 2 -->
-                        <div class="panel-card relative pl-10 sm:pl-12">
-                            <span class="absolute left-[0.58rem] top-6 w-3.5 h-3.5 rounded-full bg-g-container border-2 border-g-blue/40"></span>
-
-                            <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[26px] space-y-3">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2.5">
-                                        <h3 class="font-display font-bold text-lg text-g-text">Projetos em Desenvolvimento</h3>
-                                        <span class="liquid-glass-badge px-3 py-0.5 rounded-full text-xs font-semibold text-g-subtext">v1.0.0</span>
-                                    </div>
-                                    <span class="text-xs font-medium text-g-subtext">20/11/2026</span>
-                                </div>
-
-                                <div class="flex flex-wrap gap-2">
-                                    <span class="liquid-glass-badge px-3 py-0.5 rounded-full text-[11px] font-medium text-g-subtext">Desempenho</span>
-                                </div>
-
-                                <p class="text-sm text-g-subtext leading-relaxed">
-                                    Melhorias internas de desempenho para celulares Android e ajustes estruturais nos próximos lançamentos.
-                                </p>
-                            </article>
-                        </div>
+                        <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="font-display font-bold text-lg text-g-text">em desenvolvimento</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark">v1.0.0</span>
+                            </div>
+                            <span class="block text-xs font-medium text-g-subtext">20/11/2026</span>
+                            <p class="text-sm text-g-subtext leading-relaxed">
+                                Melhorias de desempenho no celular e correções gerais.
+                            </p>
+                        </article>
                     </div>
                 </div>
             </section>
@@ -1071,74 +886,9 @@
         </div>
     </main>
 
-    <!-- Modal Liquid Glass Espesso: Prévia do Aplicativo & Guia Rápido -->
-    <div id="preview-modal" class="preview-modal-backdrop fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div id="preview-modal-box" class="preview-modal-box liquid-glass w-full max-w-lg rounded-[30px] p-6 sm:p-7 space-y-5">
-            <div class="flex items-start justify-between gap-4">
-                <div>
-                    <span class="text-xs font-semibold text-g-blueBright">Quiz do Marlony • v2.0.1</span>
-                    <h3 id="modal-title" class="font-display text-xl font-bold text-g-text mt-0.5">Destaques desta Versão</h3>
-                </div>
-                <button type="button" id="close-preview-modal" data-pull-pill aria-label="Fechar janela" class="g-press liquid-glass-badge w-9 h-9 rounded-full flex items-center justify-center text-g-subtext">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="grid sm:grid-cols-3 gap-3">
-                <div class="rounded-2xl liquid-glass-badge p-3.5 space-y-1.5">
-                    <span class="w-8 h-8 rounded-xl bg-g-blueLight text-g-blueBright flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    </span>
-                    <h4 class="font-display font-semibold text-xs text-g-text">Perguntas Ilustradas</h4>
-                    <p class="text-[11px] text-g-subtext leading-relaxed">As duas perguntas agora contam com artes próprias na tela.</p>
-                </div>
-
-                <div class="rounded-2xl liquid-glass-badge p-3.5 space-y-1.5">
-                    <span class="w-8 h-8 rounded-xl bg-g-cyanLight text-g-cyan flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
-                    </span>
-                    <h4 class="font-display font-semibold text-xs text-g-text">Nova Música</h4>
-                    <p class="text-[11px] text-g-subtext leading-relaxed">Trilha atualizada que encerra corretamente ao fechar o app.</p>
-                </div>
-
-                <div class="rounded-2xl liquid-glass-badge p-3.5 space-y-1.5">
-                    <span class="w-8 h-8 rounded-xl bg-sky-400/15 text-sky-300 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                    </span>
-                    <h4 class="font-display font-semibold text-xs text-g-text">Como Instalar</h4>
-                    <p class="text-[11px] text-g-subtext leading-relaxed">Baixe o arquivo APK no Android e toque nele para instalar.</p>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
-                <button type="button" data-close-modal data-pull-pill class="g-press liquid-glass-badge px-4 py-2.5 rounded-full text-xs font-medium text-g-subtext">
-                    Fechar
-                </button>
-                <a href="Quiz_Do_Marlony_Versao_2.0.1.apk"
-                   download
-                   draggable="false"
-                   data-pull-pill
-                   class="apk-btn g-press px-5 py-2.5 rounded-full font-semibold text-xs inline-flex items-center justify-center"
-                   data-auto-reset="true"
-                   data-label-default="Baixar APK Agora"
-                   data-label-loading="Baixando...">
-                    <span class="apk-progress" aria-hidden="true"></span>
-                    <span class="btn-content">
-                        <svg class="dl-arrow w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                        </svg>
-                        <span class="btn-label">Baixar APK Agora</span>
-                    </span>
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Setas Laterais em Liquid Glass Espesso (Desktop — apenas pressionar) -->
+    <!-- Setas Laterais em Liquid Glass (Desktop) -->
     <div class="mobile-side-arrows fixed left-2.5 sm:left-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
-        <button id="btn-prev-slide" type="button" data-pull-pill aria-label="Página anterior" title="Página anterior (←)"
+        <button id="btn-prev-slide" type="button" aria-label="Página anterior" title="Página anterior (←)"
             class="page-arrow-btn pointer-events-auto g-press liquid-glass is-disabled w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-g-text">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
@@ -1147,7 +897,7 @@
     </div>
 
     <div class="mobile-side-arrows fixed right-2.5 sm:right-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
-        <button id="btn-next-slide" type="button" data-pull-pill aria-label="Próxima página" title="Próxima página (→)"
+        <button id="btn-next-slide" type="button" aria-label="Próxima página" title="Próxima página (→)"
             class="page-arrow-btn pointer-events-auto g-press liquid-glass w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-g-text">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
@@ -1157,20 +907,20 @@
 
     <!-- Indicador Flutuante de Páginas em Liquid Glass (Desktop) -->
     <div id="page-dots-floating" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-        <div id="page-dots-bar" data-pull-pill class="pointer-events-auto g-press liquid-glass px-3.5 py-2 rounded-full flex items-center gap-2">
-            <button type="button" data-dot-slide="0" aria-label="Ir para Início" class="page-dot"></button>
-            <button type="button" data-dot-slide="1" aria-label="Ir para Apps" class="page-dot"></button>
-            <button type="button" data-dot-slide="2" aria-label="Ir para Atualizações" class="page-dot"></button>
+        <div id="page-dots-bar" class="pointer-events-auto liquid-glass px-3.5 py-2 rounded-full flex items-center gap-2">
+            <button type="button" data-slide="0" aria-label="Ir para Início" class="page-dot is-active"></button>
+            <button type="button" data-slide="1" aria-label="Ir para Apps" class="page-dot"></button>
+            <button type="button" data-slide="2" aria-label="Ir para Atualizações" class="page-dot"></button>
         </div>
     </div>
 
     <!-- Container de Notificações Toast -->
     <div id="toast-container" class="fixed bottom-24 sm:bottom-5 right-4 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Rodapé Minimalista -->
-    <footer class="relative z-10 mt-auto pt-8 pb-24 sm:pb-20 px-4 sm:px-6 border-t border-white/10">
+    <!-- Rodapé Minimalista (ancorado na base da tela) -->
+    <footer class="relative z-10 mt-auto pt-8 pb-24 sm:pb-20 px-4 sm:px-6 border-t-2 border-g-outline">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-g-subtext">
-            <span class="font-display font-semibold text-g-text">Marlony<span class="text-g-blueBright">.apps</span></span>
+            <span class="font-display font-semibold text-g-text">Marlony.apps</span>
             <span>© 2026 Gemini e Marlony • Aplicativos e Jogos</span>
         </div>
     </footer>
@@ -1178,1181 +928,344 @@
     <script>
         const isTelaCelular = () => window.innerWidth < 768;
 
-        // Bloqueia qualquer seleção de texto ou arrasto nativo
-        document.addEventListener('selectstart', (e) => e.preventDefault());
-        document.addEventListener('dragstart', (e) => e.preventDefault());
-
         // =========================================================
-        // UTILITÁRIOS MATEMÁTICOS QUADRO A QUADRO (INDEPENDENTES DE Hz)
+        // 1. FÍSICA DE PRESSIONAR / PUXAR BORDA (APENAS MOUSE NO DESKTOP)
         // =========================================================
-        const lerp = (a, b, t) => a + (b - a) * t;
-        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+        let elementoArrastado = null;
+        let inicioX = 0;
+        let inicioY = 0;
+        let arrastouSignificativamente = false;
 
-        // Interpolação exponencial suave sem overshoot (zero boing, zero corte seco)
-        function damp(current, target, speed, dt) {
-            return current + (target - current) * (1 - Math.exp(-speed * dt));
-        }
+        document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse' || isTelaCelular()) return;
+            const alvo = e.target.closest('.g-press');
+            if (!alvo) return;
 
-        // Mola criticamente amortecida analítica (velocidade contínua, NUNCA dá boing)
-        function stepCriticallyDamped(x, v, target, omega, dt) {
-            const d = x - target;
-            const exp = Math.exp(-omega * dt);
-            const nextX = target + (d + (v + omega * d) * dt) * exp;
-            const nextV = (v - (v + omega * d) * omega * dt) * exp;
-            return [nextX, nextV];
-        }
+            elementoArrastado = alvo;
+            inicioX = e.clientX;
+            inicioY = e.clientY;
+            arrastouSignificativamente = false;
 
-        // Mola sub-amortecida com sub-passos fixos (boing macio e fluido, sem corte seco)
-        function stepBoingSpring(x, v, target, stiffness, damping, dt) {
-            const steps = Math.max(1, Math.ceil(dt / 0.004));
-            const h = dt / steps;
-            for (let i = 0; i < steps; i++) {
-                const force = -stiffness * (x - target) - damping * v;
-                v += force * h;
-                x += v * h;
+            alvo.classList.add('is-dragging');
+            alvo.style.transform = 'translate3d(0px, 1.5px, 0px) scale(0.985)';
+
+            const rect = alvo.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+            ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+            ripple.className = 'g-ripple';
+            alvo.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 550);
+        });
+
+        document.addEventListener('pointermove', (e) => {
+            if (!elementoArrastado) return;
+
+            const deltaX = e.clientX - inicioX;
+            const deltaY = e.clientY - inicioY;
+
+            if (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
+                arrastouSignificativamente = true;
             }
-            return [x, v];
-        }
 
-        function amortecerElastico(delta, limite, rigidez) {
-            if (delta === 0) return 0;
-            return Math.sign(delta) * limite * (1 - Math.exp(-Math.abs(delta) / rigidez));
-        }
+            const pullY = deltaY >= 0
+                ? 4.5 * (1 - Math.exp(-deltaY / 70))
+                : -3 * (1 - Math.exp(deltaY / 50));
 
-        // =========================================================
-        // MOTOR CENTRAL DE ANIMAÇÃO QUADRO A QUADRO (60/120/144 FPS)
-        // Pausa automaticamente quando tudo atinge repouso (0% CPU ociosa)
-        // =========================================================
-        let rafAtivo = false;
-        let ultimoTempo = 0;
+            const pullX = Math.sign(deltaX) * 3.5 * (1 - Math.exp(-Math.abs(deltaX) / 70));
 
-        function acordarMotor() {
-            if (!rafAtivo) {
-                rafAtivo = true;
-                ultimoTempo = performance.now();
-                requestAnimationFrame(tickMotor);
+            const puxarBaixo = Math.max(0, deltaY);
+            const bordaInferior = Math.min(28, 16 + puxarBaixo * 0.22).toFixed(1);
+            const bordaSuperior = Math.max(8, 16 - puxarBaixo * 0.08).toFixed(1);
+
+            const scaleX = (0.985 + Math.abs(pullX) * 0.0015).toFixed(4);
+            const scaleY = (0.985 + Math.max(0, pullY) * 0.002).toFixed(4);
+
+            elementoArrastado.style.transform =
+                `translate3d(${pullX.toFixed(1)}px, ${(pullY + 1.5).toFixed(1)}px, 0px) scale(${scaleX}, ${scaleY})`;
+            elementoArrastado.style.borderRadius =
+                `${bordaSuperior}px ${bordaSuperior}px ${bordaInferior}px ${bordaInferior}px`;
+        });
+
+        function finalizarArrasto() {
+            if (!elementoArrastado) return;
+            const el = elementoArrastado;
+            elementoArrastado = null;
+
+            el.classList.remove('is-dragging');
+            el.style.transform = '';
+            el.style.borderRadius = '';
+
+            if (arrastouSignificativamente) {
+                const bloquearClique = (ev) => {
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                };
+                el.addEventListener('click', bloquearClique, { capture: true, once: true });
+                setTimeout(() => {
+                    el.removeEventListener('click', bloquearClique, { capture: true });
+                }, 60);
             }
         }
 
+        document.addEventListener('pointerup', finalizarArrasto);
+        document.addEventListener('pointercancel', finalizarArrasto);
+
         // =========================================================
-        // 1. TÍTULO "MARLONY.APPS" — EXPLOSÃOZINHA SÓ NO TEXTO AO CLICAR
-        //    (Sem animar a estrela, sem partículas, sem corte no frame 0)
+        // 2. REFRAÇÃO SUTIL DO VIDRO AO PASSAR O MOUSE (COMPUTADOR)
         // =========================================================
-        const brandPill = document.getElementById('brand-pill');
-        const brandTitle = document.getElementById('brand-pill-title');
-        const estadoTitulo = {
-            scale: 1,
-            vel: 0,
-            glow: 0,
-            ativo: false
-        };
+        const vidrosCache = document.querySelectorAll('.liquid-glass');
 
-        function dispararExplosaoTitulo() {
-            // Impulso contínuo a partir da escala atual (zero salto no frame inicial!)
-            estadoTitulo.vel = 3.35;
-            estadoTitulo.glow = 1;
-            estadoTitulo.ativo = true;
-            acordarMotor();
-        }
+        document.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse' || isTelaCelular()) return;
+            vidrosCache.forEach(vidro => {
+                const rect = vidro.getBoundingClientRect();
+                const pertoHorizontal = e.clientX >= rect.left - 30 && e.clientX <= rect.right + 30;
+                const pertoVertical = e.clientY >= rect.top - 20 && e.clientY <= rect.bottom + 35;
+                if (pertoHorizontal && pertoVertical) {
+                    vidro.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
+                    vidro.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
+                    vidro.classList.add('glass-refracting');
+                } else {
+                    vidro.classList.remove('glass-refracting');
+                }
+            });
+        }, { passive: true });
 
-        function atualizarTituloFrame(dt) {
-            if (!estadoTitulo.ativo || !brandTitle) return false;
-
-            [estadoTitulo.scale, estadoTitulo.vel] = stepBoingSpring(
-                estadoTitulo.scale,
-                estadoTitulo.vel,
-                1,
-                255,
-                18.5,
-                dt
-            );
-            estadoTitulo.glow = damp(estadoTitulo.glow, 0, 6.2, dt);
-
-            const delta = estadoTitulo.scale - 1;
-            const sx = 1 + delta * 1.12;
-            const sy = 1 + delta * 0.92;
-            const brilho = 1 + estadoTitulo.glow * 0.32;
-
-            brandTitle.style.transform = `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-            brandTitle.style.filter = estadoTitulo.glow > 0.01
-                ? `brightness(${brilho.toFixed(3)})`
-                : '';
-
-            if (Math.abs(delta) < 0.0006 && Math.abs(estadoTitulo.vel) < 0.003 && estadoTitulo.glow < 0.008) {
-                estadoTitulo.scale = 1;
-                estadoTitulo.vel = 0;
-                estadoTitulo.glow = 0;
-                estadoTitulo.ativo = false;
-                brandTitle.style.transform = '';
-                brandTitle.style.filter = '';
-                return false;
-            }
-            return true;
+        function pulsarRefracaoVidroTopo() {
+            if (isTelaCelular()) return;
+            const pilulasTopo = document.querySelectorAll('#glass-header .liquid-glass');
+            pilulasTopo.forEach((pill, i) => {
+                setTimeout(() => {
+                    pill.classList.add('glass-refracting');
+                    setTimeout(() => pill.classList.remove('glass-refracting'), 450);
+                }, i * 40);
+            });
         }
 
         // =========================================================
-        // 2. BOTÕES DE NAVEGAÇÃO (INÍCIO, APPS, ATUALIZAÇÕES)
-        //    ÚNICOS COM EFEITO BOING! Largura, texto e CORES frame a frame
+        // 3. NAVEGAÇÃO DESLIZANTE LATERAL + BOING NOS BOTÕES
         // =========================================================
+        let slideAtual = 0;
+        const slidesViewport = document.getElementById('slides-viewport');
+        const slidesTrack = document.getElementById('slides-track');
+        const paineis = document.querySelectorAll('.slide-panel');
+        const navPills = document.querySelectorAll('.nav-pill');
+        const totalSlides = paineis.length;
+        const btnPrevSlide = document.getElementById('btn-prev-slide');
+        const btnNextSlide = document.getElementById('btn-next-slide');
+        const pageDots = document.querySelectorAll('#page-dots-bar .page-dot');
+        let slideTransitionTimeout = null;
+
         const iconesPagina = {
             home: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>',
             apps: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>',
             updates: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>'
         };
 
-        const navTabs = [];
+        document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
+            const textoOriginal = pill.textContent.trim();
+            if (!textoOriginal) return;
 
-        document.querySelectorAll('#header-nav-group .nav-tab-btn').forEach((btn, idx) => {
-            const labelText = btn.textContent.trim();
-            const iconKey = btn.dataset.icon || 'home';
-
+            const iconKey = pill.dataset.icon || 'home';
             const iconWrap = document.createElement('span');
-            iconWrap.className = 'nav-static-icon';
+            iconWrap.className = 'nav-static-icon inline-flex items-center justify-center';
             iconWrap.innerHTML = iconesPagina[iconKey] || iconesPagina.home;
 
-            const labelClip = document.createElement('span');
-            labelClip.className = 'nav-label-clip';
+            const labelWrap = document.createElement('span');
+            labelWrap.className = 'nav-expand-label';
 
-            const labelInner = document.createElement('span');
-            labelInner.className = 'nav-label-inner';
-            labelInner.textContent = labelText;
-            labelClip.appendChild(labelInner);
-
-            const activeBar = document.createElement('span');
-            activeBar.className = 'nav-active-bar';
-
-            btn.textContent = '';
-            btn.appendChild(iconWrap);
-            btn.appendChild(labelClip);
-            btn.appendChild(activeBar);
-
-            const inicialAtivo = idx === 0;
-            const tabState = {
-                el: btn,
-                slideIdx: parseInt(btn.dataset.navSlide, 10),
-                iconWrap,
-                labelClip,
-                labelInner,
-                activeBar,
-                // Geometria medida
-                collapsedW: 40,
-                expandedW: 100,
-                iconW: 16,
-                borderTotal: 3,
-                collapsedPad: 10.5,
-                expPadL: 15,
-                expPadR: 16,
-                expGap: 7.5,
-                // Expansão com boing (0 = fechado, 1 = aberto)
-                expPos: inicialAtivo ? 1 : 0,
-                expVel: 0,
-                expTarget: inicialAtivo ? 1 : 0,
-                // Cores interpoladas quadro a quadro
-                activeMix: inicialAtivo ? 1 : 0,
-                activeTarget: inicialAtivo ? 1 : 0,
-                hoverMix: 0,
-                hoverTarget: 0,
-                // Escala e puxão com boing exclusivo dessas 3 abas
-                scaleX: 1,
-                scaleY: 1,
-                velSX: 0,
-                velSY: 0,
-                targetSX: 1,
-                targetSY: 1,
-                pullX: 0,
-                pullY: 0,
-                targetPullX: 0,
-                targetPullY: 0,
-                velPX: 0,
-                velPY: 0,
-                pressionado: false,
-                sujo: true
-            };
-
-            btn.addEventListener('pointerenter', (e) => {
-                if (e.pointerType === 'mouse' && !isTelaCelular()) {
-                    tabState.hoverTarget = 1;
-                    tabState.sujo = true;
-                    acordarMotor();
-                }
+            [...textoOriginal].forEach(char => {
+                const span = document.createElement('span');
+                span.className = 'nav-letter';
+                span.textContent = char === ' ' ? '\u00A0' : char;
+                labelWrap.appendChild(span);
             });
 
-            btn.addEventListener('pointerleave', () => {
-                tabState.hoverTarget = 0;
-                tabState.sujo = true;
-                acordarMotor();
-            });
-
-            navTabs.push(tabState);
+            pill.textContent = '';
+            pill.appendChild(iconWrap);
+            pill.appendChild(labelWrap);
         });
 
-        function medirNavTabs() {
+        function calcularLargurasNavPills() {
             const mobile = isTelaCelular();
-            navTabs.forEach(t => {
-                t.collapsedW = mobile ? 45.6 : 40;
-                t.iconW = mobile ? 19.2 : 16;
-                t.borderTotal = 3;
-                t.collapsedPad = (t.collapsedW - t.borderTotal - t.iconW) / 2;
-                t.expPadL = mobile ? 15.5 : 14.5;
-                t.expPadR = mobile ? 16.5 : 15.5;
-                t.expGap = mobile ? 6.8 : 7.2;
+            document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
+                const iconEl = pill.querySelector('.nav-static-icon');
+                const labelEl = pill.querySelector('.nav-expand-label');
+                if (!iconEl || !labelEl) return;
 
-                const labelW = Math.ceil(t.labelInner.getBoundingClientRect().width || t.labelInner.offsetWidth || 48);
-                t.expandedW = Math.ceil(t.borderTotal + t.expPadL + t.iconW + t.expGap + labelW + t.expPadR);
-                t.sujo = true;
+                const prevMax = labelEl.style.maxWidth;
+                labelEl.style.maxWidth = 'none';
+                const labelWidth = Math.ceil(labelEl.scrollWidth);
+                labelEl.style.maxWidth = prevMax;
+
+                const basePx = mobile
+                    ? (16 + 19.2 + 6.7 + 17.6 + 4)
+                    : (14 + 16 + 7.2 + 15.2 + 3);
+                const totalPx = Math.ceil(basePx + labelWidth);
+                pill.style.setProperty('--pill-expanded-w', `${totalPx}px`);
             });
-            acordarMotor();
         }
 
-        medirNavTabs();
+        calcularLargurasNavPills();
         if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(medirNavTabs);
+            document.fonts.ready.then(calcularLargurasNavPills);
         }
-        window.addEventListener('resize', medirNavTabs);
+        window.addEventListener('resize', calcularLargurasNavPills);
 
-        function renderizarNavTab(t) {
-            // 1. Largura e espaçamento quadro a quadro (permite leve boing acima de expandedW)
-            const w = Math.max(t.collapsedW - 2, t.collapsedW + (t.expandedW - t.collapsedW) * t.expPos);
-            const tc = clamp(t.expPos, 0, 1);
-            const padL = lerp(t.collapsedPad, t.expPadL, tc);
-            const padR = lerp(t.collapsedPad, t.expPadR, tc);
-            const gap = t.expGap * tc;
-            const availLabel = Math.max(0, w - t.borderTotal - padL - padR - t.iconW - gap);
-
-            t.el.style.width = `${w.toFixed(2)}px`;
-            t.el.style.paddingLeft = `${padL.toFixed(2)}px`;
-            t.el.style.paddingRight = `${padR.toFixed(2)}px`;
-
-            t.labelClip.style.marginLeft = `${gap.toFixed(2)}px`;
-            t.labelClip.style.width = `${availLabel.toFixed(2)}px`;
-
-            const labelOp = clamp((t.expPos - 0.08) / 0.78, 0, 1);
-            t.labelInner.style.opacity = labelOp.toFixed(3);
-            t.labelInner.style.transform = `translate3d(${((1 - tc) * -5.5).toFixed(2)}px, 0, 0)`;
-
-            const iconHoverBoost = (1 - tc) * t.hoverMix * 0.08;
-            const iconScale = 1 + 0.07 * t.expPos + iconHoverBoost;
-            t.iconWrap.style.transform = `scale(${iconScale.toFixed(4)})`;
-
-            // 2. Transformação física (puxão + boing de escala)
-            t.el.style.transform =
-                `translate3d(${t.pullX.toFixed(2)}px, ${t.pullY.toFixed(2)}px, 0) scale(${t.scaleX.toFixed(4)}, ${t.scaleY.toFixed(4)})`;
-
-            // 3. Interpolação de cores quadro a quadro (inativo <-> hover <-> ativo azul)
-            const a = clamp(t.activeMix, 0, 1);
-            const h = clamp(t.hoverMix * (1 - a), 0, 1);
-
-            const r1 = Math.round(lerp(lerp(205, 220, h), 158, a));
-            const g1 = Math.round(lerp(lerp(228, 238, h), 212, a));
-            const b1 = 255;
-            const al1 = lerp(lerp(0.07, 0.14, h), 0.29, a);
-
-            const r2 = Math.round(lerp(lerp(155, 170, h), 77, a));
-            const g2 = Math.round(lerp(lerp(200, 212, h), 163, a));
-            const b2 = 255;
-            const al2 = lerp(lerp(0.025, 0.065, h), 0.15, a);
-
-            const r3 = Math.round(lerp(lerp(190, 205, h), 128, a));
-            const g3 = Math.round(lerp(lerp(222, 232, h), 195, a));
-            const b3 = 255;
-            const al3 = lerp(lerp(0.05, 0.10, h), 0.21, a);
-
-            t.el.style.background =
-                `linear-gradient(168deg, rgba(${r1},${g1},${b1},${al1.toFixed(3)}) 0%, rgba(${r2},${g2},${b2},${al2.toFixed(3)}) 52%, rgba(${r3},${g3},${b3},${al3.toFixed(3)}) 100%)`;
-
-            const bAlpha = lerp(lerp(0.14, 0.28, h), 0.45, a);
-            const btAlpha = lerp(lerp(0.26, 0.44, h), 0.68, a);
-            t.el.style.borderColor = `rgba(180, 220, 255, ${bAlpha.toFixed(3)})`;
-            t.el.style.borderTopColor = `rgba(240, 249, 255, ${btAlpha.toFixed(3)})`;
-
-            const tr = Math.round(lerp(lerp(182, 232, h), 255, a));
-            const tg = Math.round(lerp(lerp(199, 241, h), 255, a));
-            const tb = Math.round(lerp(lerp(222, 252, h), 255, a));
-            t.el.style.color = `rgb(${tr}, ${tg}, ${tb})`;
-
-            const shAlpha = lerp(0, 0.62, a);
-            const inAlpha = lerp(lerp(0.16, 0.26, h), 0.46, a);
-            t.el.style.boxShadow =
-                `0 10px 24px -6px rgba(4, 12, 28, ${shAlpha.toFixed(3)}), inset 0 2px 3.5px rgba(255, 255, 255, ${inAlpha.toFixed(3)})`;
-
-            t.activeBar.style.opacity = a.toFixed(3);
-            t.activeBar.style.transform = `scaleX(${(0.35 + 0.65 * a).toFixed(3)})`;
-        }
-
-        function atualizarNavTabsFrame(dt) {
-            let algumMovendo = false;
-
-            for (let i = 0; i < navTabs.length; i++) {
-                const t = navTabs[i];
-
-                // Mola com boing suave para expandir, amortecimento mais firme para fechar
-                const abrindo = t.expTarget > 0.5;
-                const stiffW = abrindo ? 195 : 220;
-                const dampW = abrindo ? 16.2 : 24.5;
-                [t.expPos, t.expVel] = stepBoingSpring(t.expPos, t.expVel, t.expTarget, stiffW, dampW, dt);
-
-                // Mola com boing de largura/escala dessas 3 abas
-                [t.scaleX, t.velSX] = stepBoingSpring(t.scaleX, t.velSX, t.targetSX, 245, 17.5, dt);
-                [t.scaleY, t.velSY] = stepBoingSpring(t.scaleY, t.velSY, t.targetSY, 245, 17.5, dt);
-
-                if (t.pressionado) {
-                    t.pullX = damp(t.pullX, t.targetPullX, 18, dt);
-                    t.pullY = damp(t.pullY, t.targetPullY, 18, dt);
-                    t.velPX = 0;
-                    t.velPY = 0;
+        function expandirBotaoTopo(pillAtivo) {
+            document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
+                if (pill === pillAtivo) {
+                    pill.classList.add('nav-expanded');
                 } else {
-                    [t.pullX, t.velPX] = stepBoingSpring(t.pullX, t.velPX, 0, 230, 18, dt);
-                    [t.pullY, t.velPY] = stepBoingSpring(t.pullY, t.velPY, 0, 230, 18, dt);
-                }
-
-                // Cores quadro a quadro
-                t.activeMix = damp(t.activeMix, t.activeTarget, 9.5, dt);
-                t.hoverMix = damp(t.hoverMix, t.hoverTarget, 11, dt);
-
-                const parado =
-                    !t.pressionado &&
-                    Math.abs(t.expPos - t.expTarget) < 0.0007 &&
-                    Math.abs(t.expVel) < 0.002 &&
-                    Math.abs(t.scaleX - t.targetSX) < 0.0006 &&
-                    Math.abs(t.scaleY - t.targetSY) < 0.0006 &&
-                    Math.abs(t.velSX) < 0.002 &&
-                    Math.abs(t.velSY) < 0.002 &&
-                    Math.abs(t.pullX) < 0.02 &&
-                    Math.abs(t.pullY) < 0.02 &&
-                    Math.abs(t.activeMix - t.activeTarget) < 0.001 &&
-                    Math.abs(t.hoverMix - t.hoverTarget) < 0.001;
-
-                if (!parado || t.sujo) {
-                    if (parado) {
-                        t.expPos = t.expTarget;
-                        t.expVel = 0;
-                        t.scaleX = t.targetSX;
-                        t.scaleY = t.targetSY;
-                        t.pullX = 0;
-                        t.pullY = 0;
-                        t.activeMix = t.activeTarget;
-                        t.hoverMix = t.hoverTarget;
-                        t.sujo = false;
-                    } else {
-                        algumMovendo = true;
-                    }
-                    renderizarNavTab(t);
-                }
-            }
-
-            return algumMovendo;
-        }
-
-        // =========================================================
-        // 3. DEMAIS BOTÕES E CARTÕES (.g-press) — SÓ EFEITO DE PRESSIONAR!
-        //    (Zero boing! Pressionar, puxar e cores 100% quadro a quadro)
-        // =========================================================
-        const pressItems = new Map();
-
-        document.querySelectorAll('.g-press').forEach((el) => {
-            const ehPilula = el.hasAttribute('data-pull-pill') || el.matches('button, a');
-            const ehDownload = el.classList.contains('apk-btn');
-            const ehSoon = el.classList.contains('apk-btn-soon');
-            const ehLiquid = el.classList.contains('liquid-glass') || el.classList.contains('liquid-glass-badge');
-            const ehShortcut = el.classList.contains('shortcut-card');
-            const setaAtalho = ehShortcut ? el.querySelector('.shortcut-arrow') : null;
-
-            const st = {
-                el,
-                ehPilula,
-                ehDownload,
-                ehSoon,
-                ehLiquid,
-                ehShortcut,
-                setaAtalho,
-                // Estado contínuo sem boing
-                pressMix: 0,
-                pressTarget: 0,
-                hoverMix: 0,
-                hoverTarget: 0,
-                // Download específico (iluminação e estado baixando frame a frame)
-                dlMix: 0,
-                dlTarget: 0,
-                progWidth: 0,
-                progAlpha: 0,
-                progAtivo: false,
-                progEncerrando: false,
-                progEl: ehDownload ? el.querySelector('.apk-progress') : null,
-                arrowEl: ehDownload ? el.querySelector('.dl-arrow') : null,
-                contentEl: ehDownload ? el.querySelector('.btn-content') : null,
-                contentAlpha: 1,
-                contentAlphaTarget: 1,
-                contentOffsetY: 0,
-                contentOffsetTarget: 0,
-                // Puxão estilo iPhone (criticamente amortecido na volta — zero boing!)
-                pullX: 0,
-                pullY: 0,
-                velX: 0,
-                velY: 0,
-                targetX: 0,
-                targetY: 0,
-                stretchX: 0,
-                stretchY: 0,
-                targetStretchX: 0,
-                targetStretchY: 0,
-                pressionado: false,
-                sujo: ehDownload
-            };
-
-            el.addEventListener('pointerenter', (e) => {
-                if (e.pointerType === 'mouse' && !isTelaCelular()) {
-                    st.hoverTarget = 1;
-                    st.sujo = true;
-                    acordarMotor();
+                    pill.classList.remove('nav-expanded');
                 }
             });
-
-            el.addEventListener('pointerleave', () => {
-                st.hoverTarget = 0;
-                st.sujo = true;
-                acordarMotor();
-            });
-
-            pressItems.set(el, st);
-        });
-
-        function renderizarBotaoDownload(st) {
-            const h = clamp(st.hoverMix, 0, 1);
-            const p = clamp(st.pressMix, 0, 1);
-            const d = clamp(st.dlMix, 0, 1);
-
-            // Iluminação uniforme e macia no hover (sem faixa passando!) + escurecimento sutil ao pressionar
-            let r1 = lerp(82, 126, h);
-            let g1 = lerp(168, 198, h);
-            let b1 = 255;
-
-            let r2 = lerp(43, 74, h);
-            let g2 = lerp(125, 156, h);
-            let b2 = lerp(240, 255, h);
-
-            let r3 = lerp(31, 52, h);
-            let g3 = lerp(102, 128, h);
-            let b3 = lerp(209, 242, h);
-
-            // Mistura suave com tom ciano quando está baixando
-            r1 = lerp(r1, 88, d);  g1 = lerp(g1, 214, d); b1 = lerp(b1, 248, d);
-            r2 = lerp(r2, 56, d);  g2 = lerp(g2, 189, d); b2 = lerp(b2, 248, d);
-            r3 = lerp(r3, 38, d);  g3 = lerp(g3, 162, d); b3 = lerp(b3, 226, d);
-
-            // Leve compressão de tom ao apertar
-            const pressDim = 1 - p * 0.09;
-            r1 = Math.round(r1 * pressDim); g1 = Math.round(g1 * pressDim); b1 = Math.round(b1 * pressDim);
-            r2 = Math.round(r2 * pressDim); g2 = Math.round(g2 * pressDim); b2 = Math.round(b2 * pressDim);
-            r3 = Math.round(r3 * pressDim); g3 = Math.round(g3 * pressDim); b3 = Math.round(b3 * pressDim);
-
-            st.el.style.background =
-                `linear-gradient(168deg, rgb(${r1},${g1},${b1}) 0%, rgb(${r2},${g2},${b2}) 54%, rgb(${r3},${g3},${b3}) 100%)`;
-
-            const bAlpha = lerp(0.42, 0.72, h) * (1 - p * 0.15);
-            const btAlpha = lerp(0.70, 0.94, h) * (1 - p * 0.25);
-            st.el.style.borderColor = `rgba(215, 238, 255, ${bAlpha.toFixed(3)})`;
-            st.el.style.borderTopColor = `rgba(255, 255, 255, ${btAlpha.toFixed(3)})`;
-
-            // Halo de iluminação externa + borda 3D que afunda ao pressionar
-            const lipY = lerp(3, 0.4, p);
-            const glowSpread = lerp(0, 18, h) * (1 - p * 0.4);
-            const glowAlpha = lerp(0, 0.38, h) * (1 - p * 0.35);
-            const dropAlpha = lerp(0.48, 0.68, h) * (1 - p * 0.3);
-            const dropY = lerp(11, 4, p);
-            const dropBlur = lerp(26, 14, p);
-            const inTopAlpha = lerp(0.44, 0.64, h) * (1 - p * 0.55);
-            const pressInsetAlpha = p * 0.38;
-
-            st.el.style.boxShadow =
-                `0 ${dropY.toFixed(1)}px ${dropBlur.toFixed(1)}px -6px rgba(49, 136, 248, ${dropAlpha.toFixed(3)}), ` +
-                `0 0 ${glowSpread.toFixed(1)}px 0px rgba(105, 184, 255, ${glowAlpha.toFixed(3)}), ` +
-                `0 ${lipY.toFixed(2)}px 0 0 rgba(16, 52, 114, 0.88), ` +
-                `inset 0 2px 3.5px rgba(255, 255, 255, ${inTopAlpha.toFixed(3)}), ` +
-                `inset 0 3px 7px rgba(8, 28, 68, ${pressInsetAlpha.toFixed(3)}), ` +
-                `inset 0 -3px 6px rgba(10, 36, 84, ${(0.3 * (1 - p * 0.5)).toFixed(3)})`;
-
-            if (st.arrowEl) {
-                const arrowY = h * 1.8 * (1 - d);
-                st.arrowEl.style.transform = `translate3d(0, ${arrowY.toFixed(2)}px, 0)`;
-            }
-
-            if (st.contentEl) {
-                st.contentEl.style.opacity = st.contentAlpha.toFixed(3);
-                st.contentEl.style.transform = `translate3d(0, ${st.contentOffsetY.toFixed(2)}px, 0)`;
-            }
-
-            if (st.progEl) {
-                st.progEl.style.width = `${st.progWidth.toFixed(2)}%`;
-                st.progEl.style.opacity = st.progAlpha.toFixed(3);
-            }
         }
 
-        function renderizarPressItem(st) {
-            const p = clamp(st.pressMix, 0, 1);
-            const h = clamp(st.hoverMix, 0, 1);
-
-            // Escala e afundamento de pressionar (SEM overshoot/boing!)
-            let pressScale, pressOffsetY;
-            if (st.ehDownload || st.ehSoon) {
-                pressScale = 1 - 0.042 * p;
-                pressOffsetY = 2.0 * p;
-            } else if (st.ehPilula) {
-                pressScale = 1 - 0.032 * p;
-                pressOffsetY = 1.1 * p;
-            } else {
-                pressScale = 1 - 0.012 * p;
-                pressOffsetY = 0.8 * p;
-            }
-
-            const sx = pressScale + st.stretchX;
-            const sy = pressScale + st.stretchY;
-            const tx = st.pullX;
-            const ty = st.pullY + pressOffsetY;
-
-            if (Math.abs(tx) < 0.01 && Math.abs(ty) < 0.01 && Math.abs(sx - 1) < 0.0004 && Math.abs(sy - 1) < 0.0004) {
-                st.el.style.transform = '';
-            } else {
-                st.el.style.transform =
-                    `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
-            }
-
-            // Cores quadro a quadro para cada tipo de botão/cartão
-            if (st.ehDownload) {
-                renderizarBotaoDownload(st);
-            } else if (st.ehSoon) {
-                st.el.style.setProperty('--soon-a1', lerp(0.10, 0.15, h).toFixed(3));
-                st.el.style.setProperty('--soon-a2', lerp(0.04, 0.08, h).toFixed(3));
-                st.el.style.setProperty('--soon-b', lerp(0.16, 0.36, Math.max(h, p)).toFixed(3));
-                st.el.style.setProperty('--soon-bt', lerp(0.30, 0.46, h).toFixed(3));
-                const cr = Math.round(lerp(158, 240, h));
-                const cg = Math.round(lerp(176, 246, h));
-                const cb = Math.round(lerp(201, 252, h));
-                st.el.style.color = `rgb(${cr}, ${cg}, ${cb})`;
-            } else if (st.ehLiquid) {
-                const isBadge = st.el.classList.contains('liquid-glass-badge');
-                const baseA1 = isBadge ? 0.16 : 0.14;
-                const baseA2 = isBadge ? 0.06 : 0.05;
-                const baseA3 = isBadge ? 0.11 : 0.09;
-                const baseB  = isBadge ? 0.24 : 0.19;
-                const baseBT = isBadge ? 0.48 : 0.44;
-                const lift = Math.max(h * 0.75, p);
-
-                st.el.style.setProperty('--lg-a1', lerp(baseA1, baseA1 + 0.045, lift).toFixed(3));
-                st.el.style.setProperty('--lg-a2', lerp(baseA2, baseA2 + 0.025, lift).toFixed(3));
-                st.el.style.setProperty('--lg-a3', lerp(baseA3, baseA3 + 0.035, lift).toFixed(3));
-                st.el.style.setProperty('--lg-b',  lerp(baseB, 0.38, lift).toFixed(3));
-                st.el.style.setProperty('--lg-bt', lerp(baseBT, 0.64, lift).toFixed(3));
-                st.el.style.setProperty('--lg-in', lerp(0.32, 0.44, lift).toFixed(3));
-                st.el.style.setProperty('--caustic-op', lerp(0.34, 0.72, lift).toFixed(3));
-                st.el.style.setProperty('--caustic-inset', `${lerp(16, 10, lift).toFixed(1)}%`);
-            }
-
-            if (st.setaAtalho) {
-                const arrowX = h * 3.5;
-                st.setaAtalho.style.transform = `translate3d(${arrowX.toFixed(2)}px, 0, 0)`;
-                st.setaAtalho.style.borderColor = `rgba(140, 200, 255, ${lerp(0.24, 0.54, h).toFixed(3)})`;
-                const ar = Math.round(lerp(242, 124, h));
-                const ag = Math.round(lerp(246, 192, h));
-                const ab = Math.round(lerp(252, 255, h));
-                st.setaAtalho.style.color = `rgb(${ar}, ${ag}, ${ab})`;
-            }
-        }
-
-        function atualizarPressItemsFrame(dt) {
-            let algumMovendo = false;
-
-            pressItems.forEach((st) => {
-                // Pressionar rápido e macio na descida, retorno macio SEM boing na subida
-                const velPress = st.pressTarget > st.pressMix ? 22 : 12;
-                st.pressMix = damp(st.pressMix, st.pressTarget, velPress, dt);
-                st.hoverMix = damp(st.hoverMix, st.hoverTarget, 10, dt);
-
-                if (st.pressionado) {
-                    st.pullX = damp(st.pullX, st.targetX, 18, dt);
-                    st.pullY = damp(st.pullY, st.targetY, 18, dt);
-                    st.velX = 0;
-                    st.velY = 0;
-                } else {
-                    // Mola criticamente amortecida (omega=18): volta macio para 0 SEM nenhum boing!
-                    [st.pullX, st.velX] = stepCriticallyDamped(st.pullX, st.velX, 0, 18, dt);
-                    [st.pullY, st.velY] = stepCriticallyDamped(st.pullY, st.velY, 0, 18, dt);
-                }
-
-                st.stretchX = damp(st.stretchX, st.pressionado ? st.targetStretchX : 0, 15, dt);
-                st.stretchY = damp(st.stretchY, st.pressionado ? st.targetStretchY : 0, 15, dt);
-
-                // Animação quadro a quadro do botão de download (progresso e texto)
-                let dlAtivo = false;
-                if (st.ehDownload) {
-                    st.dlMix = damp(st.dlMix, st.dlTarget, 7.5, dt);
-                    st.contentAlpha = damp(st.contentAlpha, st.contentAlphaTarget, 16, dt);
-                    st.contentOffsetY = damp(st.contentOffsetY, st.contentOffsetTarget, 16, dt);
-
-                    if (st.progAtivo) {
-                        st.progAlpha = damp(st.progAlpha, 0.95, 10, dt);
-                        // Avança suavemente até 100% em ~3.1s
-                        st.progWidth = clamp(st.progWidth + (105 - st.progWidth) * 1.15 * dt, 0, 100);
-                        dlAtivo = true;
-                    } else if (st.progEncerrando) {
-                        st.progAlpha = damp(st.progAlpha, 0, 9, dt);
-                        if (st.progAlpha < 0.008) {
-                            st.progAlpha = 0;
-                            st.progWidth = 0;
-                            st.progEncerrando = false;
-                        } else {
-                            dlAtivo = true;
-                        }
-                    }
-
-                    if (
-                        Math.abs(st.dlMix - st.dlTarget) > 0.001 ||
-                        Math.abs(st.contentAlpha - st.contentAlphaTarget) > 0.002
-                    ) {
-                        dlAtivo = true;
-                    }
-                }
-
-                const parado =
-                    !st.pressionado &&
-                    !dlAtivo &&
-                    Math.abs(st.pressMix - st.pressTarget) < 0.0008 &&
-                    Math.abs(st.hoverMix - st.hoverTarget) < 0.001 &&
-                    Math.abs(st.pullX) < 0.02 &&
-                    Math.abs(st.pullY) < 0.02 &&
-                    Math.abs(st.stretchX) < 0.0004 &&
-                    Math.abs(st.stretchY) < 0.0004;
-
-                if (!parado || st.sujo) {
-                    if (parado) {
-                        st.pressMix = st.pressTarget;
-                        st.hoverMix = st.hoverTarget;
-                        st.pullX = 0;
-                        st.pullY = 0;
-                        st.velX = 0;
-                        st.velY = 0;
-                        st.stretchX = 0;
-                        st.stretchY = 0;
-                        if (st.ehDownload) {
-                            st.dlMix = st.dlTarget;
-                            st.contentAlpha = st.contentAlphaTarget;
-                            st.contentOffsetY = st.contentOffsetTarget;
-                        }
-                        st.sujo = false;
-                    } else {
-                        algumMovendo = true;
-                    }
-                    renderizarPressItem(st);
-                }
-            });
-
-            return algumMovendo;
-        }
-
-        // =========================================================
-        // 4. INTERAÇÃO DE PONTEIRO (PRESS + PUXAR LIQUID GLASS iPHONE)
-        // =========================================================
-        let gestaoAtiva = null; // { tipo: 'nav' | 'press', state, el, origemX, origemY, arrastou }
-
-        document.addEventListener('pointerdown', (e) => {
-            if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-            // Caso A: Um dos 3 botões de navegação (com boing)
-            const navBtn = e.target.closest('#header-nav-group .nav-tab-btn');
-            if (navBtn) {
-                const tabState = navTabs.find(t => t.el === navBtn);
-                if (!tabState) return;
-                tabState.pressionado = true;
-                tabState.targetSX = 0.94;
-                tabState.targetSY = 0.93;
-                tabState.targetPullX = 0;
-                tabState.targetPullY = 1.0;
-                gestaoAtiva = {
-                    tipo: 'nav',
-                    state: tabState,
-                    el: navBtn,
-                    origemX: e.clientX,
-                    origemY: e.clientY,
-                    arrastou: false
-                };
-                acordarMotor();
-                return;
-            }
-
-            // Caso B: Qualquer outro elemento .g-press (apenas pressionar, sem boing)
-            const pressEl = e.target.closest('.g-press');
-            if (!pressEl) return;
-            const st = pressItems.get(pressEl);
-            if (!st) return;
-
-            if (isTelaCelular() && !st.ehPilula) return;
-
-            st.pressionado = true;
-            st.pressTarget = 1;
-            st.targetX = 0;
-            st.targetY = 0;
-            st.targetStretchX = 0;
-            st.targetStretchY = 0;
-
-            gestaoAtiva = {
-                tipo: 'press',
-                state: st,
-                el: pressEl,
-                origemX: e.clientX,
-                origemY: e.clientY,
-                arrastou: false
-            };
-            acordarMotor();
-        }, { passive: true });
-
-        // =========================================================
-        // 5. REFLEXO PEQUENO DO MOUSE NOS VIDROS + CAPA 3D QUADRO A QUADRO
-        // =========================================================
-        let mouseX = -9999;
-        let mouseY = -9999;
-        let mouseMovido = false;
-
-        const vidrosRefracao = [...document.querySelectorAll('.liquid-glass')].map(el => ({
-            el,
-            op: 0,
-            opTarget: 0,
-            mx: 0,
-            my: 0,
-            inicializado: false
-        }));
-
-        const heroCoverTilt = document.getElementById('hero-cover-tilt');
-        const heroCoverImg = document.getElementById('hero-cover-img');
-        const estadoCapa3D = {
-            rx: 0, ry: 0,
-            targetRX: 0, targetRY: 0,
-            glareOp: 0, glareTarget: 0,
-            imgScale: 1, imgScaleTarget: 1,
-            borderAlpha: 0.22, borderTarget: 0.22,
-            gx: 50, gy: 35
-        };
-
-        function avaliarPosicaoMouse() {
-            mouseMovido = false;
+        function animarLetrasDoBotao(pill) {
+            expandirBotaoTopo(pill);
+            // No celular, o próprio boing elástico da pílula e do ícone já anima sem timers por letra
             if (isTelaCelular()) return;
 
-            for (let i = 0; i < vidrosRefracao.length; i++) {
-                const v = vidrosRefracao[i];
-                if (v.el.offsetParent === null) {
-                    v.opTarget = 0;
-                    continue;
-                }
-                const rect = v.el.getBoundingClientRect();
-                const dentro =
-                    mouseX >= rect.left - 18 && mouseX <= rect.right + 18 &&
-                    mouseY >= rect.top - 16 && mouseY <= rect.bottom + 18;
-
-                if (dentro) {
-                    const lx = mouseX - rect.left;
-                    const ly = mouseY - rect.top;
-                    if (!v.inicializado) {
-                        v.mx = lx;
-                        v.my = ly;
-                        v.inicializado = true;
-                    } else {
-                        v.mx = lx;
-                        v.my = ly;
-                    }
-                    v.opTarget = 1;
-                } else {
-                    v.opTarget = 0;
-                }
-            }
-
-            if (heroCoverTilt && slideAtual === 0) {
-                const rect = heroCoverTilt.getBoundingClientRect();
-                const dentro =
-                    mouseX >= rect.left && mouseX <= rect.right &&
-                    mouseY >= rect.top && mouseY <= rect.bottom;
-
-                if (dentro) {
-                    const nx = ((mouseX - rect.left) / rect.width) - 0.5;
-                    const ny = ((mouseY - rect.top) / rect.height) - 0.5;
-                    estadoCapa3D.targetRY = nx * 8.5;
-                    estadoCapa3D.targetRX = -ny * 7.0;
-                    estadoCapa3D.glareTarget = 1;
-                    estadoCapa3D.imgScaleTarget = 1.024;
-                    estadoCapa3D.borderTarget = 0.38;
-                    estadoCapa3D.gx = mouseX - rect.left;
-                    estadoCapa3D.gy = mouseY - rect.top;
-                } else {
-                    estadoCapa3D.targetRY = 0;
-                    estadoCapa3D.targetRX = 0;
-                    estadoCapa3D.glareTarget = 0;
-                    estadoCapa3D.imgScaleTarget = 1;
-                    estadoCapa3D.borderTarget = 0.22;
-                }
-            }
-        }
-
-        function atualizarVidrosECapaFrame(dt) {
-            if (mouseMovido) avaliarPosicaoMouse();
-            let movendo = false;
-
-            for (let i = 0; i < vidrosRefracao.length; i++) {
-                const v = vidrosRefracao[i];
-                if (Math.abs(v.op - v.opTarget) > 0.002 || v.opTarget > 0) {
-                    v.op = damp(v.op, v.opTarget, 10, dt);
-                    v.el.style.setProperty('--mx', `${v.mx.toFixed(1)}px`);
-                    v.el.style.setProperty('--my', `${v.my.toFixed(1)}px`);
-                    v.el.style.setProperty('--glare-op', v.op.toFixed(3));
-                    if (Math.abs(v.op - v.opTarget) > 0.002) movendo = true;
-                }
-            }
-
-            if (heroCoverTilt) {
-                estadoCapa3D.rx = damp(estadoCapa3D.rx, estadoCapa3D.targetRX, 9.5, dt);
-                estadoCapa3D.ry = damp(estadoCapa3D.ry, estadoCapa3D.targetRY, 9.5, dt);
-                estadoCapa3D.glareOp = damp(estadoCapa3D.glareOp, estadoCapa3D.glareTarget, 8, dt);
-                estadoCapa3D.imgScale = damp(estadoCapa3D.imgScale, estadoCapa3D.imgScaleTarget, 7, dt);
-                estadoCapa3D.borderAlpha = damp(estadoCapa3D.borderAlpha, estadoCapa3D.borderTarget, 8, dt);
-
-                const ativo =
-                    Math.abs(estadoCapa3D.rx - estadoCapa3D.targetRX) > 0.01 ||
-                    Math.abs(estadoCapa3D.ry - estadoCapa3D.targetRY) > 0.01 ||
-                    Math.abs(estadoCapa3D.glareOp - estadoCapa3D.glareTarget) > 0.002 ||
-                    Math.abs(estadoCapa3D.imgScale - estadoCapa3D.imgScaleTarget) > 0.0005;
-
-                if (ativo) {
-                    movendo = true;
-                    heroCoverTilt.style.setProperty('--rx', `${estadoCapa3D.rx.toFixed(2)}deg`);
-                    heroCoverTilt.style.setProperty('--ry', `${estadoCapa3D.ry.toFixed(2)}deg`);
-                    heroCoverTilt.style.setProperty('--gx', `${estadoCapa3D.gx.toFixed(0)}px`);
-                    heroCoverTilt.style.setProperty('--gy', `${estadoCapa3D.gy.toFixed(0)}px`);
-                    heroCoverTilt.style.setProperty('--cover-glare', estadoCapa3D.glareOp.toFixed(3));
-                    heroCoverTilt.style.setProperty('--cover-b', estadoCapa3D.borderAlpha.toFixed(3));
-                    if (heroCoverImg) {
-                        heroCoverImg.style.transform = `scale(${estadoCapa3D.imgScale.toFixed(4)})`;
-                    }
-                }
-            }
-
-            return movendo;
-        }
-
-        document.addEventListener('pointermove', (e) => {
-            if (gestaoAtiva) {
-                const dx = e.clientX - gestaoAtiva.origemX;
-                const dy = e.clientY - gestaoAtiva.origemY;
-
-                if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
-                    gestaoAtiva.arrastou = true;
-                }
-
-                if (gestaoAtiva.tipo === 'nav') {
-                    const t = gestaoAtiva.state;
-                    const px = amortecerElastico(dx, 12, 68);
-                    const py = amortecerElastico(dy, 9.5, 68);
-                    const sx = (Math.abs(px) / 12) * 0.048;
-                    const sy = (Math.abs(py) / 9.5) * 0.045;
-                    t.targetPullX = px;
-                    t.targetPullY = py + 0.8;
-                    t.targetSX = 0.945 + sx - sy * 0.25;
-                    t.targetSY = 0.935 + sy - sx * 0.25;
-                } else {
-                    const st = gestaoAtiva.state;
-                    const maxX = st.ehPilula ? 12 : 6;
-                    const maxY = st.ehPilula ? 9.5 : 5;
-                    const rig = st.ehPilula ? 72 : 95;
-                    const px = amortecerElastico(dx, maxX, rig);
-                    const py = amortecerElastico(dy, maxY, rig);
-                    const maxStr = st.ehPilula ? 0.036 : 0.012;
-                    const strX = (Math.abs(px) / maxX) * maxStr;
-                    const strY = (Math.abs(py) / maxY) * maxStr;
-                    st.targetX = px;
-                    st.targetY = py;
-                    st.targetStretchX = strX - strY * 0.28;
-                    st.targetStretchY = strY - strX * 0.28;
-                }
-                acordarMotor();
-            }
-
-            if (e.pointerType === 'mouse' && !isTelaCelular()) {
-                mouseX = e.clientX;
-                mouseY = e.clientY;
-                mouseMovido = true;
-                acordarMotor();
-            }
-        }, { passive: true });
-
-        function finalizarPonteiro() {
-            if (!gestaoAtiva) return;
-            const g = gestaoAtiva;
-            gestaoAtiva = null;
-
-            if (g.tipo === 'nav') {
-                const t = g.state;
-                t.pressionado = false;
-                t.targetSX = 1;
-                t.targetSY = 1;
-                t.targetPullX = 0;
-                t.targetPullY = 0;
-                // Impulso horizontal suave de boing EXCLUSIVO dos 3 botões de navegação!
-                t.velSX += 1.45;
-                t.velSY -= 0.35;
-            } else {
-                const st = g.state;
-                st.pressionado = false;
-                st.pressTarget = 0;
-                st.targetX = 0;
-                st.targetY = 0;
-                st.targetStretchX = 0;
-                st.targetStretchY = 0;
-            }
-
-            acordarMotor();
-
-            if (g.arrastou) {
-                const cancelarClique = (ev) => {
-                    ev.stopPropagation();
-                    ev.preventDefault();
-                };
-                g.el.addEventListener('click', cancelarClique, { capture: true, once: true });
+            const letras = pill.querySelectorAll('.nav-letter');
+            letras.forEach((letra, idx) => {
                 setTimeout(() => {
-                    g.el.removeEventListener('click', cancelarClique, { capture: true });
-                }, 70);
-            }
+                    letra.classList.add('letter-pop');
+                    setTimeout(() => {
+                        letra.classList.remove('letter-pop');
+                    }, 280);
+                }, idx * 24);
+            });
         }
 
-        document.addEventListener('pointerup', finalizarPonteiro);
-        document.addEventListener('pointercancel', finalizarPonteiro);
+        function animarLogoBoing() {
+            const brandPillTitle = document.getElementById('brand-pill-title');
+            if (!brandPillTitle) return;
+            brandPillTitle.classList.remove('brand-title-pop');
+            void brandPillTitle.offsetWidth;
+            brandPillTitle.classList.add('brand-title-pop');
+            setTimeout(() => {
+                brandPillTitle.classList.remove('brand-title-pop');
+            }, 620);
+        }
 
-        // =========================================================
-        // 6. TRANSIÇÃO DE ABAS, PONTINHOS, SETAS E MODAL QUADRO A QUADRO
-        // =========================================================
-        let slideAtual = 0;
-        const slidesViewport = document.getElementById('slides-viewport');
-        const slidesTrack = document.getElementById('slides-track');
-        const paineis = [...document.querySelectorAll('.slide-panel')];
-        const totalSlides = paineis.length;
-        const btnPrevSlide = document.getElementById('btn-prev-slide');
-        const btnNextSlide = document.getElementById('btn-next-slide');
-
-        const estadoSlides = {
-            pos: 0,
-            vel: 0,
-            target: 0
-        };
-
-        const dotsState = [...document.querySelectorAll('#page-dots-bar .page-dot')].map((el, idx) => ({
-            el,
-            idx,
-            mix: idx === 0 ? 1 : 0,
-            target: idx === 0 ? 1 : 0,
-            hoverMix: 0,
-            hoverTarget: 0,
-            sujo: true
-        }));
-
-        dotsState.forEach(d => {
-            d.el.addEventListener('pointerenter', (e) => {
-                if (e.pointerType === 'mouse' && !isTelaCelular()) {
-                    d.hoverTarget = 1;
-                    acordarMotor();
-                }
-            });
-            d.el.addEventListener('pointerleave', () => {
-                d.hoverTarget = 0;
-                acordarMotor();
-            });
-            d.el.addEventListener('click', () => irParaSlide(d.idx));
-        });
-
-        const estadoSetas = {
-            prevOp: 0.2,
-            prevScale: 0.9,
-            nextOp: 1,
-            nextScale: 1,
-            sujo: true
-        };
-
-        function irParaSlide(indice) {
-            if (indice < 0 || indice >= totalSlides) return;
-
-            // Mesmo clicando na aba já ativa, o botão da aba ganha seu boing fluido
-            navTabs.forEach((t, idx) => {
-                const ehAlvo = idx === indice;
-                t.expTarget = ehAlvo ? 1 : 0;
-                t.activeTarget = ehAlvo ? 1 : 0;
-                if (ehAlvo && indice === slideAtual) {
-                    t.expVel += 1.2;
-                }
-            });
-
-            if (indice === slideAtual) {
-                acordarMotor();
-                return;
-            }
-
-            slideAtual = indice;
-            estadoSlides.target = indice;
-
-            // Revela o painel destino antes de deslizar (sem resetar nem cortar o que já está na tela)
-            paineis[indice].classList.remove('inactive-panel');
-
-            dotsState.forEach((d, idx) => {
-                d.target = idx === indice ? 1 : 0;
-            });
-
+        function atualizarSetasPagina() {
             if (btnPrevSlide) {
-                const desativado = slideAtual <= 0;
-                btnPrevSlide.classList.toggle('is-disabled', desativado);
-                btnPrevSlide.setAttribute('aria-disabled', desativado ? 'true' : 'false');
+                btnPrevSlide.classList.toggle('is-disabled', slideAtual <= 0);
+                btnPrevSlide.setAttribute('aria-disabled', slideAtual <= 0 ? 'true' : 'false');
             }
             if (btnNextSlide) {
-                const desativado = slideAtual >= totalSlides - 1;
-                btnNextSlide.classList.toggle('is-disabled', desativado);
-                btnNextSlide.setAttribute('aria-disabled', desativado ? 'true' : 'false');
+                btnNextSlide.classList.toggle('is-disabled', slideAtual >= totalSlides - 1);
+                btnNextSlide.setAttribute('aria-disabled', slideAtual >= totalSlides - 1 ? 'true' : 'false');
             }
+            pageDots.forEach((dot, idx) => {
+                dot.classList.toggle('is-active', idx === slideAtual);
+            });
+        }
+
+        function irParaSlide(indice) {
+            if (indice < 0 || indice >= totalSlides || indice === slideAtual) return;
+            slideAtual = indice;
+
+            clearTimeout(slideTransitionTimeout);
+            pulsarRefracaoVidroTopo();
+            atualizarSetasPagina();
+
+            paineis.forEach((painel, idx) => {
+                if (idx === indice) {
+                    painel.classList.remove('inactive-panel');
+                    painel.classList.remove('g-enter');
+                    void painel.offsetWidth;
+                    painel.classList.add('g-enter');
+                }
+            });
+
+            slidesTrack.style.transform = `translate3d(-${indice * (100 / totalSlides)}%, 0, 0)`;
+
+            navPills.forEach(pill => {
+                const targetSlide = parseInt(pill.dataset.slide, 10);
+                if (pill.closest('nav')) {
+                    if (targetSlide === indice) {
+                        pill.classList.remove('liquid-glass');
+                        pill.classList.add('liquid-glass-active');
+                        pill.classList.add('nav-expanded');
+                    } else {
+                        pill.classList.remove('liquid-glass-active');
+                        pill.classList.add('liquid-glass');
+                        pill.classList.remove('nav-expanded');
+                    }
+                }
+            });
 
             if (window.scrollY > 8) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
 
-            acordarMotor();
+            const duracao = isTelaCelular() ? 570 : 860;
+            slideTransitionTimeout = setTimeout(() => {
+                paineis.forEach((painel, idx) => {
+                    if (idx !== slideAtual) {
+                        painel.classList.add('inactive-panel');
+                    }
+                });
+            }, duracao);
         }
 
-        function atualizarSlidesEDotsFrame(dt) {
-            let movendo = false;
-
-            // Deslize lateral criticamente amortecido (fluidez contínua mesmo trocando de aba no meio!)
-            const omegaSlide = isTelaCelular() ? 11.5 : 9.2;
-            [estadoSlides.pos, estadoSlides.vel] = stepCriticallyDamped(
-                estadoSlides.pos,
-                estadoSlides.vel,
-                estadoSlides.target,
-                omegaSlide,
-                dt
-            );
-
-            const distSlide = Math.abs(estadoSlides.pos - estadoSlides.target);
-            if (distSlide > 0.0004 || Math.abs(estadoSlides.vel) > 0.001) {
-                movendo = true;
-                const pct = -(estadoSlides.pos * (100 / totalSlides));
-                slidesTrack.style.transform = `translate3d(${pct.toFixed(4)}%, 0, 0)`;
-
-                // Opacidade contínua de cada painel baseada na distância da câmera
-                for (let i = 0; i < paineis.length; i++) {
-                    const p = paineis[i];
-                    const distPainel = Math.abs(estadoSlides.pos - i);
-                    if (distPainel < 1.05) {
-                        if (p.classList.contains('inactive-panel')) {
-                            p.classList.remove('inactive-panel');
-                        }
-                        const op = clamp(1 - distPainel * 0.55, 0.25, 1);
-                        p.style.opacity = op.toFixed(3);
+        navPills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                if (pill.id === 'brand-pill') {
+                    animarLogoBoing();
+                }
+                const destino = parseInt(pill.dataset.slide, 10);
+                if (!isNaN(destino)) {
+                    const botaoNavCorrespondente = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNavCorrespondente) {
+                        animarLetrasDoBotao(botaoNavCorrespondente);
                     }
+                    irParaSlide(destino);
                 }
-            } else {
-                estadoSlides.pos = estadoSlides.target;
-                estadoSlides.vel = 0;
-                const pct = -(estadoSlides.target * (100 / totalSlides));
-                slidesTrack.style.transform = `translate3d(${pct.toFixed(4)}%, 0, 0)`;
-
-                for (let i = 0; i < paineis.length; i++) {
-                    const p = paineis[i];
-                    if (i === slideAtual) {
-                        p.style.opacity = '1';
-                    } else if (!p.classList.contains('inactive-panel')) {
-                        p.classList.add('inactive-panel');
-                    }
-                }
-            }
-
-            // Pontinhos inferiores quadro a quadro (sem boing)
-            for (let i = 0; i < dotsState.length; i++) {
-                const d = dotsState[i];
-                d.mix = damp(d.mix, d.target, 10, dt);
-                d.hoverMix = damp(d.hoverMix, d.hoverTarget, 11, dt);
-
-                const parado =
-                    Math.abs(d.mix - d.target) < 0.001 &&
-                    Math.abs(d.hoverMix - d.hoverTarget) < 0.001;
-
-                if (!parado || d.sujo) {
-                    if (parado) {
-                        d.mix = d.target;
-                        d.hoverMix = d.hoverTarget;
-                        d.sujo = false;
-                    } else {
-                        movendo = true;
-                    }
-
-                    const w = lerp(8, 28, d.mix);
-                    const r = Math.round(lerp(200, 77, d.mix));
-                    const g = Math.round(lerp(226, 163, d.mix));
-                    const b = 255;
-                    const alpha = lerp(lerp(0.28, 0.58, d.hoverMix), 1, d.mix);
-
-                    d.el.style.width = `${w.toFixed(2)}px`;
-                    d.el.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-                    d.el.style.boxShadow = d.mix > 0.02
-                        ? `0 0 ${(10 * d.mix).toFixed(1)}px rgba(77, 163, 255, ${(0.65 * d.mix).toFixed(3)})`
-                        : 'none';
-                }
-            }
-
-            // Opacidade das setas laterais quadro a quadro
-            const prevTargetOp = slideAtual <= 0 ? 0.2 : 1;
-            const nextTargetOp = slideAtual >= totalSlides - 1 ? 0.2 : 1;
-            if (
-                Math.abs(estadoSetas.prevOp - prevTargetOp) > 0.002 ||
-                Math.abs(estadoSetas.nextOp - nextTargetOp) > 0.002 ||
-                estadoSetas.sujo
-            ) {
-                estadoSetas.prevOp = damp(estadoSetas.prevOp, prevTargetOp, 10, dt);
-                estadoSetas.nextOp = damp(estadoSetas.nextOp, nextTargetOp, 10, dt);
-                if (btnPrevSlide) btnPrevSlide.style.opacity = estadoSetas.prevOp.toFixed(3);
-                if (btnNextSlide) btnNextSlide.style.opacity = estadoSetas.nextOp.toFixed(3);
-
-                if (
-                    Math.abs(estadoSetas.prevOp - prevTargetOp) < 0.002 &&
-                    Math.abs(estadoSetas.nextOp - nextTargetOp) < 0.002
-                ) {
-                    estadoSetas.prevOp = prevTargetOp;
-                    estadoSetas.nextOp = nextTargetOp;
-                    estadoSetas.sujo = false;
-                } else {
-                    movendo = true;
-                }
-            }
-
-            return movendo;
-        }
-
-        // Cliques nas abas do menu
-        navTabs.forEach(t => {
-            t.el.addEventListener('click', () => irParaSlide(t.slideIdx));
-        });
-
-        // Clique no logo Marlony.apps (explosãozinha só no título + volta ao slide 0)
-        brandPill?.addEventListener('click', () => {
-            dispararExplosaoTitulo();
-            irParaSlide(0);
-        });
-
-        // Demais botões de atalho entre slides
-        document.querySelectorAll('[data-goto]').forEach(el => {
-            if (el.id === 'brand-pill') return;
-            el.addEventListener('click', () => {
-                const dest = parseInt(el.dataset.goto, 10);
-                if (!isNaN(dest)) irParaSlide(dest);
             });
         });
 
-        btnPrevSlide?.addEventListener('click', () => {
-            if (slideAtual > 0) irParaSlide(slideAtual - 1);
+        pageDots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const destino = parseInt(dot.dataset.slide, 10);
+                if (!isNaN(destino)) {
+                    const botaoNavCorrespondente = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNavCorrespondente) {
+                        animarLetrasDoBotao(botaoNavCorrespondente);
+                    }
+                    irParaSlide(destino);
+                }
+            });
         });
 
-        btnNextSlide?.addEventListener('click', () => {
-            if (slideAtual < totalSlides - 1) irParaSlide(slideAtual + 1);
-        });
+        if (btnPrevSlide) {
+            btnPrevSlide.addEventListener('click', () => {
+                if (slideAtual > 0) {
+                    const destino = slideAtual - 1;
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasDoBotao(botaoNav);
+                    irParaSlide(destino);
+                }
+            });
+        }
 
-        // Deslize lateral (swipe) no celular
+        if (btnNextSlide) {
+            btnNextSlide.addEventListener('click', () => {
+                if (slideAtual < totalSlides - 1) {
+                    const destino = slideAtual + 1;
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasDoBotao(botaoNav);
+                    irParaSlide(destino);
+                }
+            });
+        }
+
+        // Navegação por deslize (swipe) horizontal no celular com boing nos botões inferiores
         let toqueInicioX = 0;
         let toqueInicioY = 0;
 
@@ -2368,271 +1281,140 @@
             const deltaY = e.changedTouches[0].clientY - toqueInicioY;
 
             if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
-                if (deltaX < 0 && slideAtual < totalSlides - 1) irParaSlide(slideAtual + 1);
-                else if (deltaX > 0 && slideAtual > 0) irParaSlide(slideAtual - 1);
+                let destino = null;
+                if (deltaX < 0 && slideAtual < totalSlides - 1) {
+                    destino = slideAtual + 1;
+                } else if (deltaX > 0 && slideAtual > 0) {
+                    destino = slideAtual - 1;
+                }
+                if (destino !== null) {
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasDoBotao(botaoNav);
+                    irParaSlide(destino);
+                }
             }
         }, { passive: true });
 
-        // =========================================================
-        // 7. MODAL EM LIQUID GLASS ANIMADO QUADRO A QUADRO (SEM BOING)
-        // =========================================================
-        const previewModal = document.getElementById('preview-modal');
-        const previewModalBox = document.getElementById('preview-modal-box');
-        const estadoModal = {
-            aberto: false,
-            mix: 0,
-            target: 0
-        };
-
-        function abrirModalPrevia() {
-            estadoModal.aberto = true;
-            estadoModal.target = 1;
-            previewModal?.classList.add('is-interactive');
-            acordarMotor();
-        }
-
-        function fecharModalPrevia() {
-            estadoModal.aberto = false;
-            estadoModal.target = 0;
-            previewModal?.classList.remove('is-interactive');
-            acordarMotor();
-        }
-
-        function atualizarModalFrame(dt) {
-            if (!previewModal || !previewModalBox) return false;
-            if (Math.abs(estadoModal.mix - estadoModal.target) < 0.001) {
-                if (estadoModal.mix !== estadoModal.target) {
-                    estadoModal.mix = estadoModal.target;
-                    previewModal.style.opacity = estadoModal.mix.toFixed(3);
-                    previewModalBox.style.opacity = estadoModal.mix.toFixed(3);
-                }
-                return false;
-            }
-
-            estadoModal.mix = damp(estadoModal.mix, estadoModal.target, 11, dt);
-            const m = clamp(estadoModal.mix, 0, 1);
-            const y = lerp(16, 0, m);
-            const sc = lerp(0.96, 1, m);
-
-            previewModal.style.opacity = m.toFixed(3);
-            previewModalBox.style.opacity = m.toFixed(3);
-            previewModalBox.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
-            return true;
-        }
-
-        document.querySelectorAll('[data-open-preview]').forEach(btn => {
-            btn.addEventListener('click', abrirModalPrevia);
-        });
-        document.getElementById('close-preview-modal')?.addEventListener('click', fecharModalPrevia);
-        document.querySelectorAll('[data-close-modal]').forEach(btn => {
-            btn.addEventListener('click', fecharModalPrevia);
-        });
-        previewModal?.addEventListener('click', (e) => {
-            if (e.target === previewModal) fecharModalPrevia();
-        });
-
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                fecharModalPrevia();
+            if (
+                e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+                ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) ||
+                e.target.isContentEditable
+            ) {
                 return;
             }
-            if (estadoModal.aberto || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
             if (e.key === 'ArrowLeft' && slideAtual > 0) {
                 e.preventDefault();
-                irParaSlide(slideAtual - 1);
+                const destino = slideAtual - 1;
+                const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                if (botaoNav) animarLetrasDoBotao(botaoNav);
+                irParaSlide(destino);
             } else if (e.key === 'ArrowRight' && slideAtual < totalSlides - 1) {
                 e.preventDefault();
-                irParaSlide(slideAtual + 1);
+                const destino = slideAtual + 1;
+                const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                if (botaoNav) animarLetrasDoBotao(botaoNav);
+                irParaSlide(destino);
             }
         });
 
-        // =========================================================
-        // 8. TOASTS E FLUXO DE DOWNLOAD APK QUADRO A QUADRO
-        // =========================================================
-        const activeToasts = [];
+        atualizarSetasPagina();
 
-        function mostrarToast(mensagem, corPonto = 'bg-g-cyan') {
+        // =========================================================
+        // 4. TOASTS & BOTÕES DE DOWNLOAD APK
+        // =========================================================
+        function mostrarToast(mensagem) {
             const container = document.getElementById('toast-container');
             if (!container) return;
             const toast = document.createElement('div');
-            toast.className = 'liquid-glass text-g-text px-4 py-3 rounded-full shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2.5 pointer-events-auto';
-            toast.style.opacity = '0';
-            toast.style.transform = 'translate3d(0, 10px, 0)';
-            toast.innerHTML = `<span class="w-2 h-2 rounded-full ${corPonto} shrink-0"></span><span>${mensagem}</span>`;
+            toast.className = 'bg-g-container border-2 border-g-outline text-g-text px-4 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-g-sage"></span><span>${mensagem}</span>`;
             container.appendChild(toast);
-
-            const tObj = { el: toast, mix: 0, target: 1, vida: 3.1 };
-            activeToasts.push(tObj);
-            acordarMotor();
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
         }
-
-        function atualizarToastsFrame(dt) {
-            if (activeToasts.length === 0) return false;
-            for (let i = activeToasts.length - 1; i >= 0; i--) {
-                const t = activeToasts[i];
-                t.vida -= dt;
-                if (t.vida <= 0) t.target = 0;
-
-                t.mix = damp(t.mix, t.target, 11, dt);
-                const m = clamp(t.mix, 0, 1);
-                t.el.style.opacity = m.toFixed(3);
-                t.el.style.transform = `translate3d(0, ${(10 * (1 - m)).toFixed(2)}px, 0)`;
-
-                if (t.target === 0 && m < 0.008) {
-                    t.el.remove();
-                    activeToasts.splice(i, 1);
-                }
-            }
-            return activeToasts.length > 0;
-        }
-
-        const iconeDownloadSvg = `<svg class="dl-arrow w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>`;
-        const iconeCheckSvg = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
 
         document.querySelectorAll('.apk-btn').forEach(btn => {
-            const st = pressItems.get(btn);
-            if (!st) return;
-
-            const defaultLabel = btn.dataset.labelDefault || 'Baixar APK';
-            const loadingLabel = btn.dataset.labelLoading || 'Baixando...';
+            const btnText = btn.querySelector('.btn-text');
+            const defaultText = btn.dataset.textDefault || 'Baixar APK';
+            const successText = btn.dataset.textSuccess || 'Baixando... 📥';
             const autoReset = btn.dataset.autoReset === 'true';
 
             let isBusy = false;
+            let resetTimer = null;
 
             btn.addEventListener('click', () => {
                 if (isBusy) return;
-                isBusy = true;
-                mostrarToast('Download do APK iniciado!', 'bg-g-cyan');
+                mostrarToast('Download iniciado!');
 
-                st.dlTarget = 1;
-                st.progWidth = 0;
-                st.progAtivo = true;
-                st.progEncerrando = false;
-                st.contentAlphaTarget = 0;
-                st.contentOffsetTarget = -4;
-                acordarMotor();
+                btn.classList.remove('bg-g-terracotta', 'hover:bg-g-terracottaDark');
+                btn.classList.add('bg-g-sage');
+                btnText.classList.add('fade-out');
 
                 setTimeout(() => {
-                    if (st.contentEl) {
-                        st.contentEl.innerHTML = `${iconeCheckSvg}<span class="btn-label">${loadingLabel}</span>`;
-                        st.arrowEl = null;
-                    }
-                    st.contentOffsetY = 4;
-                    st.contentOffsetTarget = 0;
-                    st.contentAlphaTarget = 1;
-                    acordarMotor();
-                }, 190);
+                    btnText.textContent = successText;
+                    btnText.classList.remove('fade-out');
+                }, 280);
 
                 if (autoReset) {
-                    setTimeout(() => {
-                        st.dlTarget = 0;
-                        st.progAtivo = false;
-                        st.progEncerrando = true;
-                        st.contentAlphaTarget = 0;
-                        st.contentOffsetTarget = -4;
-                        acordarMotor();
+                    isBusy = true;
+                    clearTimeout(resetTimer);
+                    resetTimer = setTimeout(() => {
+                        btnText.classList.add('fade-out');
+                        btn.classList.remove('bg-g-sage');
+                        btn.classList.add('bg-g-terracotta', 'hover:bg-g-terracottaDark');
 
                         setTimeout(() => {
-                            if (st.contentEl) {
-                                st.contentEl.innerHTML = `${iconeDownloadSvg}<span class="btn-label">${defaultLabel}</span>`;
-                                st.arrowEl = st.contentEl.querySelector('.dl-arrow');
-                            }
-                            st.contentOffsetY = 4;
-                            st.contentOffsetTarget = 0;
-                            st.contentAlphaTarget = 1;
+                            btnText.textContent = defaultText;
+                            btnText.classList.remove('fade-out');
                             isBusy = false;
-                            acordarMotor();
-                        }, 200);
-                    }, 3300);
+                        }, 280);
+                    }, 3400);
                 }
             });
         });
 
-        document.querySelectorAll('[data-soon-btn]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                mostrarToast('Este projeto ainda está em desenvolvimento.', 'bg-g-blue');
-            });
-        });
-
         // =========================================================
-        // 9. ENTRADA INICIAL QUADRO A QUADRO DOS CARTÕES E BARRA DE ABAS
+        // 5. ANIMAÇÃO DE ENTRADA DA BARRA DE NAVEGAÇÃO (BOING)
         // =========================================================
-        const cardsEntrada = [...document.querySelectorAll('[data-panel="0"] .panel-card')].map((el, idx) => {
-            el.style.opacity = '0';
-            el.style.transform = 'translate3d(0, 14px, 0)';
-            return { el, delay: idx * 0.07, mix: 0, concluido: false };
-        });
+        const headerNavGroup = document.getElementById('header-nav-group');
 
-        function atualizarEntradaInicialFrame(dt) {
-            let ativo = false;
-            for (let i = 0; i < cardsEntrada.length; i++) {
-                const c = cardsEntrada[i];
-                if (c.concluido) continue;
-                ativo = true;
-                if (c.delay > 0) {
-                    c.delay -= dt;
-                    continue;
-                }
-                c.mix = damp(c.mix, 1, 8.5, dt);
-                const m = clamp(c.mix, 0, 1);
-                c.el.style.opacity = m.toFixed(3);
-                c.el.style.transform = `translate3d(0, ${(14 * (1 - m)).toFixed(2)}px, 0)`;
+        animarLogoBoing();
 
-                if (1 - m < 0.001) {
-                    c.el.style.opacity = '';
-                    c.el.style.transform = '';
-                    c.concluido = true;
-                }
-            }
-            return ativo;
+        if (headerNavGroup) {
+            const pillsTopo = [...headerNavGroup.querySelectorAll('.nav-pill')];
+            const ordemOutros = [...pillsTopo]
+                .filter(pill => parseInt(pill.dataset.slide, 10) !== 0)
+                .sort((a, b) => parseInt(b.dataset.slide, 10) - parseInt(a.dataset.slide, 10));
+
+            setTimeout(() => {
+                const passoExpansaoMs = 150;
+                const pausaAbertaMs = 460;
+                const passoRecolhimentoMs = 100;
+
+                const pillAtivo = pillsTopo.find(p => parseInt(p.dataset.slide, 10) === slideAtual);
+                if (pillAtivo) pillAtivo.classList.add('nav-expanded');
+
+                ordemOutros.forEach((pill, idx) => {
+                    setTimeout(() => {
+                        pill.classList.add('nav-expanded');
+                    }, idx * passoExpansaoMs);
+                });
+
+                const inicioRecolhimentoMs = (ordemOutros.length - 1) * passoExpansaoMs + pausaAbertaMs;
+
+                ordemOutros.forEach((pill, idx) => {
+                    setTimeout(() => {
+                        if (parseInt(pill.dataset.slide, 10) !== slideAtual) {
+                            pill.classList.remove('nav-expanded');
+                        }
+                    }, inicioRecolhimentoMs + idx * passoRecolhimentoMs);
+                });
+            }, 520);
         }
-
-        // Coreografia suave de boas-vindas APENAS nas 3 abas do menu (com boing fluido)
-        setTimeout(() => {
-            const outrasAbas = navTabs.filter(t => t.slideIdx !== 0).reverse();
-            outrasAbas.forEach((t, idx) => {
-                setTimeout(() => {
-                    t.expTarget = 1;
-                    acordarMotor();
-                }, idx * 170);
-            });
-
-            const fecharEm = (outrasAbas.length - 1) * 170 + 560;
-            outrasAbas.forEach((t, idx) => {
-                setTimeout(() => {
-                    if (t.slideIdx !== slideAtual) {
-                        t.expTarget = 0;
-                        acordarMotor();
-                    }
-                }, fecharEm + idx * 130);
-            });
-        }, 480);
-
-        // =========================================================
-        // LOOP PRINCIPAL (TICK QUADRO A QUADRO)
-        // =========================================================
-        function tickMotor(agora) {
-            const dt = clamp((agora - ultimoTempo) / 1000, 0.001, 0.032);
-            ultimoTempo = agora;
-
-            const a1 = atualizarTituloFrame(dt);
-            const a2 = atualizarNavTabsFrame(dt);
-            const a3 = atualizarPressItemsFrame(dt);
-            const a4 = atualizarVidrosECapaFrame(dt);
-            const a5 = atualizarSlidesEDotsFrame(dt);
-            const a6 = atualizarModalFrame(dt);
-            const a7 = atualizarToastsFrame(dt);
-            const a8 = atualizarEntradaInicialFrame(dt);
-
-            if (a1 || a2 || a3 || a4 || a5 || a6 || a7 || a8) {
-                requestAnimationFrame(tickMotor);
-            } else {
-                rafAtivo = false;
-            }
-        }
-
-        // Renderiza o primeiro frame sincronizado
-        acordarMotor();
     </script>
 </body>
 </html>
