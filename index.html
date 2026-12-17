@@ -38,13 +38,6 @@
         }
     </script>
     <style>
-        :root {
-            --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
-            /* Mola suave, fluida e sem frenesi */
-            --boing-smooth: cubic-bezier(0.28, 1.28, 0.42, 1);
-            --boing-width: cubic-bezier(0.26, 1.24, 0.44, 1);
-        }
-
         /* Bloqueio total de seleção de texto e arrasto fantasma */
         *, *::before, *::after {
             -webkit-user-select: none !important;
@@ -95,7 +88,7 @@
             top: -9rem;
             left: -6rem;
             background: radial-gradient(circle, rgba(77, 163, 255, 0.27) 0%, rgba(77, 163, 255, 0) 72%);
-            animation: floatOrbA 26s ease-in-out infinite alternate;
+            animation: floatOrbA 28s ease-in-out infinite alternate;
         }
 
         .ambient-orb-2 {
@@ -104,7 +97,7 @@
             bottom: -8rem;
             right: -5rem;
             background: radial-gradient(circle, rgba(56, 189, 248, 0.21) 0%, rgba(56, 189, 248, 0) 72%);
-            animation: floatOrbB 32s ease-in-out infinite alternate;
+            animation: floatOrbB 34s ease-in-out infinite alternate;
         }
 
         .ambient-orb-3 {
@@ -113,95 +106,81 @@
             top: 38%;
             left: 45%;
             background: radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, rgba(99, 102, 241, 0) 70%);
-            animation: floatOrbA 36s ease-in-out infinite alternate-reverse;
+            animation: floatOrbA 38s ease-in-out infinite alternate-reverse;
         }
 
         @keyframes floatOrbA {
             0% { transform: translate3d(0, 0, 0) scale(1); }
-            100% { transform: translate3d(38px, 26px, 0) scale(1.05); }
+            100% { transform: translate3d(36px, 24px, 0) scale(1.04); }
         }
 
         @keyframes floatOrbB {
             0% { transform: translate3d(0, 0, 0) scale(1); }
-            100% { transform: translate3d(-34px, -24px, 0) scale(1.05); }
+            100% { transform: translate3d(-32px, -22px, 0) scale(1.04); }
         }
 
         /* =========================================================
            LIQUID GLASS ESTILO iPHONE — ESPESSO ("GROSSO")
-           + BRILHO DO MOUSE MENOR E MAIS DISCRETO
+           (Cores, bordas e reflexo interpolados quadro a quadro)
            ========================================================= */
         .liquid-glass {
             position: relative;
             overflow: hidden;
             background: linear-gradient(
                 168deg,
-                rgba(215, 235, 255, 0.14) 0%,
-                rgba(160, 205, 255, 0.05) 46%,
-                rgba(195, 225, 255, 0.09) 100%
+                rgba(215, 235, 255, var(--lg-a1, 0.14)) 0%,
+                rgba(160, 205, 255, var(--lg-a2, 0.05)) 46%,
+                rgba(195, 225, 255, var(--lg-a3, 0.09)) 100%
             );
             backdrop-filter: blur(42px) saturate(195%) brightness(1.07);
             -webkit-backdrop-filter: blur(42px) saturate(195%) brightness(1.07);
-            border: 1.5px solid rgba(200, 228, 255, 0.19);
-            border-top-color: rgba(235, 246, 255, 0.44);
-            border-left-color: rgba(215, 236, 255, 0.27);
-            border-bottom-color: rgba(185, 220, 255, 0.22);
+            border: 1.5px solid rgba(200, 228, 255, var(--lg-b, 0.19));
+            border-top-color: rgba(235, 246, 255, var(--lg-bt, 0.44));
+            border-left-color: rgba(215, 236, 255, var(--lg-bl, 0.27));
+            border-bottom-color: rgba(185, 220, 255, var(--lg-bb, 0.22));
             box-shadow:
                 0 20px 44px -12px rgba(3, 8, 18, 0.76),
                 0 4px 14px -2px rgba(3, 8, 18, 0.38),
-                inset 0 2.5px 4px rgba(255, 255, 255, 0.32),
+                inset 0 2.5px 4px rgba(255, 255, 255, var(--lg-in, 0.32)),
                 inset 0 0 0 1px rgba(185, 220, 255, 0.08),
                 inset 0 -5px 10px rgba(4, 10, 22, 0.42),
                 inset 0 -1.5px 2.5px rgba(185, 222, 255, 0.18);
         }
 
-        /* Brilho menor e mais suave seguindo o mouse */
+        /* Brilho pequeno e discreto seguindo o mouse (opacidade controlada frame a frame) */
         .liquid-glass::before {
             content: "";
             position: absolute;
             inset: 0;
             background: radial-gradient(
-                115px circle at var(--mx, 50%) var(--my, 50%),
-                rgba(210, 235, 255, 0.09) 0%,
-                rgba(150, 205, 255, 0.025) 45%,
+                105px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(210, 235, 255, 0.085) 0%,
+                rgba(150, 205, 255, 0.022) 45%,
                 transparent 72%
             );
-            opacity: 0;
-            transition: opacity 0.4s ease;
+            opacity: var(--glare-op, 0);
             pointer-events: none;
             z-index: 0;
-        }
-
-        .liquid-glass.glass-refracting::before,
-        .liquid-glass.is-pressed::before {
-            opacity: 1;
         }
 
         /* Fio cáustico inferior de vidro espesso */
         .liquid-glass::after {
             content: "";
             position: absolute;
-            left: 16%;
-            right: 16%;
+            left: var(--caustic-inset, 16%);
+            right: var(--caustic-inset, 16%);
             bottom: 0;
             height: 1.5px;
             border-radius: 999px;
             background: linear-gradient(
                 90deg,
                 transparent 0%,
-                rgba(190, 226, 255, 0.42) 50%,
+                rgba(190, 226, 255, 0.44) 50%,
                 transparent 100%
             );
-            opacity: 0.34;
-            transition: opacity 0.4s ease, left 0.5s var(--ease-fluid), right 0.5s var(--ease-fluid);
+            opacity: var(--caustic-op, 0.34);
             pointer-events: none;
             z-index: 0;
-        }
-
-        .liquid-glass:hover::after,
-        .liquid-glass.is-pressed::after {
-            opacity: 0.72;
-            left: 10%;
-            right: 10%;
         }
 
         .liquid-glass > * {
@@ -215,45 +194,71 @@
             overflow: hidden;
             background: linear-gradient(
                 168deg,
-                rgba(220, 238, 255, 0.16) 0%,
-                rgba(140, 198, 255, 0.06) 52%,
-                rgba(185, 222, 255, 0.11) 100%
+                rgba(220, 238, 255, var(--lg-a1, 0.16)) 0%,
+                rgba(140, 198, 255, var(--lg-a2, 0.06)) 52%,
+                rgba(185, 222, 255, var(--lg-a3, 0.11)) 100%
             );
             backdrop-filter: blur(32px) saturate(190%) brightness(1.08);
             -webkit-backdrop-filter: blur(32px) saturate(190%) brightness(1.08);
-            border: 1.5px solid rgba(205, 232, 255, 0.24);
-            border-top-color: rgba(245, 250, 255, 0.48);
+            border: 1.5px solid rgba(205, 232, 255, var(--lg-b, 0.24));
+            border-top-color: rgba(245, 250, 255, var(--lg-bt, 0.48));
             box-shadow:
                 0 8px 20px -6px rgba(2, 8, 20, 0.55),
-                inset 0 2px 3px rgba(255, 255, 255, 0.34),
+                inset 0 2px 3px rgba(255, 255, 255, var(--lg-in, 0.34)),
                 inset 0 -2.5px 5px rgba(3, 10, 24, 0.35),
                 inset 0 -1px 2px rgba(175, 218, 255, 0.18);
         }
 
-        /* Cápsula ativa da navegação */
-        .liquid-glass-active {
+        /* =========================================================
+           BARRA DE NAVEGAÇÃO — 100% ANIMADA QUADRO A QUADRO POR JS
+           (Início, Apps, Atualizações: únicos com efeito Boing!)
+           ========================================================= */
+        #header-nav-group .nav-tab-btn {
             position: relative;
             overflow: hidden;
-            background: linear-gradient(
-                168deg,
-                rgba(160, 212, 255, 0.28) 0%,
-                rgba(77, 163, 255, 0.14) 55%,
-                rgba(130, 195, 255, 0.20) 100%
-            );
-            backdrop-filter: blur(42px) saturate(210%) brightness(1.1);
-            -webkit-backdrop-filter: blur(42px) saturate(210%) brightness(1.1);
-            color: #FFFFFF !important;
-            border: 1.5px solid rgba(170, 218, 255, 0.44);
-            border-top-color: rgba(240, 248, 255, 0.68);
-            box-shadow:
-                0 12px 28px -6px rgba(4, 12, 28, 0.72),
-                inset 0 2.5px 4px rgba(255, 255, 255, 0.48),
-                inset 0 -3px 6px rgba(4, 12, 28, 0.3),
-                inset 0 -1px 2px rgba(165, 215, 255, 0.28);
+            height: 2.5rem;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            box-sizing: border-box;
+            border: 1.5px solid rgba(200, 228, 255, 0.16);
+            backdrop-filter: blur(36px) saturate(195%);
+            -webkit-backdrop-filter: blur(36px) saturate(195%);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: pan-y;
+            will-change: width, transform, background, border-color;
         }
 
-        .liquid-glass-active::after {
-            content: "";
+        #header-nav-group .nav-static-icon {
+            width: 1rem;
+            height: 1rem;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        #header-nav-group .nav-label-clip {
+            display: inline-flex;
+            align-items: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            pointer-events: none;
+            will-change: width, margin-left;
+        }
+
+        #header-nav-group .nav-label-inner {
+            display: inline-block;
+            white-space: nowrap;
+            pointer-events: none;
+            will-change: opacity, transform;
+        }
+
+        #header-nav-group .nav-active-bar {
             position: absolute;
             left: 24%;
             right: 24%;
@@ -261,165 +266,30 @@
             height: 2px;
             border-radius: 999px;
             background: #66B5FF;
-            box-shadow: 0 0 8px rgba(77, 163, 255, 0.8);
+            box-shadow: 0 0 8px rgba(77, 163, 255, 0.85);
+            opacity: 0;
+            transform: scaleX(0.4);
             pointer-events: none;
         }
 
-        /* =========================================================
-           BARRA DE NAVEGAÇÃO — BOING DE LARGURA FLUIDO E 100% RETO
-           ========================================================= */
-        nav .nav-pill {
-            width: 2.5rem;
-            min-width: 2.5rem;
-            height: 2.5rem;
-            padding-left: 0;
-            padding-right: 0;
-            gap: 0;
-            justify-content: center;
-            transition:
-                width 0.68s var(--boing-width),
-                padding-left 0.68s var(--boing-width),
-                padding-right 0.68s var(--boing-width),
-                gap 0.68s var(--boing-width),
-                transform 0.68s var(--boing-smooth),
-                background-color 0.36s ease,
-                border-color 0.36s ease,
-                box-shadow 0.36s ease;
-        }
-
-        nav .nav-pill .nav-static-icon {
-            width: 1rem;
-            height: 1rem;
-            flex-shrink: 0;
-            transition: transform 0.64s var(--boing-smooth);
-        }
-
-        /* Crescimento reto (sem inclinar) */
-        nav .nav-pill:hover:not(.nav-expanded) .nav-static-icon {
-            transform: scale(1.1);
-        }
-
-        nav .nav-pill .nav-expand-label {
-            display: inline-block;
-            max-width: 0;
-            opacity: 0;
-            overflow: hidden;
-            white-space: nowrap;
-            transform: translateX(-5px);
-            transition:
-                max-width 0.56s var(--ease-fluid),
-                opacity 0.28s ease,
-                transform 0.56s var(--ease-fluid);
-        }
-
-        nav .nav-pill.nav-expanded {
-            width: var(--pill-expanded-w, auto);
-            padding-left: 0.92rem;
-            padding-right: 1rem;
-            gap: 0.46rem;
-            transition:
-                width 0.76s var(--boing-width),
-                padding-left 0.76s var(--boing-width),
-                padding-right 0.76s var(--boing-width),
-                gap 0.76s var(--boing-width),
-                transform 0.7s var(--boing-smooth),
-                background-color 0.36s ease,
-                border-color 0.36s ease,
-                box-shadow 0.36s ease;
-        }
-
-        nav .nav-pill.nav-expanded .nav-static-icon {
-            transform: scale(1.08);
-        }
-
-        nav .nav-pill.nav-expanded .nav-expand-label {
-            max-width: 14rem;
-            opacity: 1;
-            transform: translateX(0);
-            transition:
-                max-width 0.74s var(--boing-width),
-                opacity 0.36s ease 0.07s,
-                transform 0.68s var(--boing-smooth) 0.04s;
-        }
-
-        .nav-letter {
-            display: inline-block;
-            transition: transform 0.62s var(--boing-smooth);
-        }
-
-        .nav-letter.letter-pop {
-            transform: scaleX(1.12) scaleY(1.05) translateY(-1px);
-        }
-
-        /* =========================================================
-           MARLONY.APPS — EXPLOSÃOZINHA FLUIDA AO CLICAR
-           ========================================================= */
+        /* Pílula de Marca (apenas o texto Marlony.apps explode suavemente ao clicar) */
         #brand-pill {
             display: inline-flex;
             align-items: center;
             justify-content: flex-start;
             position: relative;
-            overflow: visible;
         }
 
         #brand-pill-title {
             display: inline-block;
             pointer-events: none;
             transform-origin: center center;
-        }
-
-        @keyframes brandExplosionBoing {
-            0%   { transform: scale(0.86); filter: brightness(1); }
-            36%  { transform: scaleX(1.16) scaleY(1.12); filter: brightness(1.35); }
-            64%  { transform: scaleX(0.96) scaleY(0.98); filter: brightness(1.08); }
-            84%  { transform: scaleX(1.03) scaleY(1.01); filter: brightness(1.02); }
-            100% { transform: scale(1); filter: brightness(1); }
-        }
-
-        @keyframes brandStarPop {
-            0%   { transform: scale(0.82); }
-            42%  { transform: scale(1.26); box-shadow: 0 0 18px rgba(77, 163, 255, 0.85); }
-            75%  { transform: scale(0.95); }
-            100% { transform: scale(1); box-shadow: 0 0 0 rgba(77, 163, 255, 0); }
-        }
-
-        #brand-pill-title.brand-title-pop {
-            animation: brandExplosionBoing 0.74s var(--ease-fluid) forwards;
-        }
-
-        #brand-star-badge.brand-star-pop {
-            animation: brandStarPop 0.74s var(--ease-fluid) forwards;
-        }
-
-        /* Partículas da explosãozinha do logo */
-        .brand-spark {
-            position: absolute;
-            width: 5px;
-            height: 5px;
-            border-radius: 999px;
-            pointer-events: none;
-            z-index: 30;
-            background: #7CC0FF;
-            box-shadow: 0 0 8px rgba(124, 192, 255, 0.9);
-            animation: sparkBurst 0.72s var(--ease-fluid) forwards;
-        }
-
-        @keyframes sparkBurst {
-            0% {
-                opacity: 0.95;
-                transform: translate3d(0, 0, 0) scale(0.6);
-            }
-            60% {
-                opacity: 0.85;
-            }
-            100% {
-                opacity: 0;
-                transform: translate3d(var(--tx), var(--ty), 0) scale(0.15);
-            }
+            will-change: transform, filter;
         }
 
         /* =========================================================
-           FÍSICA DE PRESSIONAR + PUXAR VIDRO + BOING DE LARGURA FLUIDO
+           ELEMENTOS INTERATIVOS — APENAS EFEITO DE PRESSIONAR (SEM BOING)
+           Controlados quadro a quadro sem cortes secos
            ========================================================= */
         .g-press {
             position: relative;
@@ -427,147 +297,37 @@
             touch-action: pan-y;
             -webkit-tap-highlight-color: transparent;
             transform: translate3d(0, 0, 0) scale(1, 1);
-            transition:
-                transform 0.72s var(--boing-smooth),
-                background-color 0.35s ease,
-                border-color 0.35s ease,
-                box-shadow 0.38s ease,
-                filter 0.3s ease;
-        }
-
-        .g-press.is-dragging {
-            transition:
-                background-color 0.22s ease,
-                border-color 0.22s ease,
-                box-shadow 0.22s ease,
-                filter 0.2s ease !important;
-        }
-
-        /* Boing fluido dos botões: alarga um pouquinho na horizontal e volta macio */
-        @keyframes fluidWidthBoing {
-            0%   { transform: translate3d(0, 0, 0) scaleX(0.94) scaleY(0.93); }
-            40%  { transform: translate3d(0, 0, 0) scaleX(1.055) scaleY(0.975); }
-            72%  { transform: translate3d(0, 0, 0) scaleX(0.99) scaleY(1.008); }
-            100% { transform: translate3d(0, 0, 0) scaleX(1) scaleY(1); }
-        }
-
-        @keyframes fluidCardBoing {
-            0%   { transform: translate3d(0, 0, 0) scaleX(0.985) scaleY(0.985); }
-            45%  { transform: translate3d(0, 0, 0) scaleX(1.012) scaleY(0.995); }
-            100% { transform: translate3d(0, 0, 0) scaleX(1) scaleY(1); }
-        }
-
-        .boing-width-release {
-            animation: fluidWidthBoing 0.74s var(--ease-fluid);
-        }
-
-        .boing-card-release {
-            animation: fluidCardBoing 0.68s var(--ease-fluid);
-        }
-
-        /* Onda luminosa interna suave ao clicar */
-        .g-ripple {
-            position: absolute;
-            border-radius: 50%;
-            transform: scale(0);
-            animation: gRippleAnim 0.85s cubic-bezier(0.2, 0, 0, 1) forwards;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 70%);
-            pointer-events: none;
-            z-index: 3;
-        }
-
-        @keyframes gRippleAnim {
-            to {
-                transform: scale(3.1);
-                opacity: 0;
-            }
-        }
-
-        .liquid-glass.is-pressed {
-            border-color: rgba(190, 226, 255, 0.38);
-            border-top-color: rgba(240, 249, 255, 0.62);
+            will-change: transform;
         }
 
         /* =========================================================
-           BOTÕES DE DOWNLOAD APK — EFEITO DE PRESSIONAR REAL + AZUL GLASS
+           BOTÕES DE DOWNLOAD APK — ILUMINAÇÃO SUAVE + PRESSIONAR
+           (Sem faixa de brilho passando, cores quadro a quadro)
            ========================================================= */
         .apk-btn {
             position: relative;
             overflow: hidden;
-            background: linear-gradient(168deg, #5EB0FF 0%, #3183F5 55%, #256EE0 100%);
-            color: #08111E;
-            border: 1.5px solid rgba(215, 238, 255, 0.44);
-            border-top-color: rgba(255, 255, 255, 0.72);
+            color: #07111F;
+            border: 1.5px solid rgba(215, 238, 255, 0.42);
+            border-top-color: rgba(255, 255, 255, 0.70);
+            background: linear-gradient(168deg, #52A8FF 0%, #2B7DF0 54%, #1F66D1 100%);
             box-shadow:
-                0 12px 28px -7px rgba(49, 131, 245, 0.55),
-                0 3px 0 0 rgba(18, 58, 122, 0.85),
-                inset 0 2px 3px rgba(255, 255, 255, 0.48),
-                inset 0 -3px 6px rgba(10, 38, 88, 0.32);
-        }
-
-        .apk-btn:hover:not(.is-dragging):not(.is-pressed) {
-            filter: brightness(1.06);
-            box-shadow:
-                0 15px 32px -6px rgba(77, 163, 255, 0.66),
-                0 3px 0 0 rgba(18, 58, 122, 0.85),
-                inset 0 2.5px 4px rgba(255, 255, 255, 0.56),
-                inset 0 -3px 6px rgba(10, 38, 88, 0.25);
-        }
-
-        /* Efeito tátil claro de afundar ao pressionar (mouse ou toque) */
-        .apk-btn.is-pressed,
-        .apk-btn:active {
-            filter: brightness(0.95);
-            box-shadow:
-                0 4px 12px -4px rgba(49, 131, 245, 0.45),
-                0 0px 0 0 rgba(18, 58, 122, 0.9),
-                inset 0 3px 7px rgba(8, 28, 68, 0.48),
-                inset 0 -1px 2px rgba(255, 255, 255, 0.28) !important;
-        }
-
-        /* Reflexo suave ao passar o mouse (reto) */
-        .apk-btn::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: -120%;
-            width: 65%;
-            height: 100%;
-            background: linear-gradient(
-                90deg,
-                transparent 0%,
-                rgba(255, 255, 255, 0.32) 50%,
-                transparent 100%
-            );
-            transition: left 0.8s var(--ease-fluid);
-            pointer-events: none;
-            z-index: 2;
-        }
-
-        .apk-btn:hover::after {
-            left: 140%;
+                0 11px 26px -6px rgba(43, 125, 240, 0.48),
+                0 3px 0 0 rgba(16, 52, 114, 0.88),
+                inset 0 2px 3px rgba(255, 255, 255, 0.44),
+                inset 0 -3px 6px rgba(10, 36, 84, 0.30);
+            will-change: transform, background, box-shadow, border-color;
         }
 
         .apk-btn .apk-progress {
             position: absolute;
             inset: 0;
             width: 0%;
+            opacity: 0;
             background: linear-gradient(90deg, #38BDF8 0%, #67E8F9 100%);
-            transition: none;
             z-index: 1;
             pointer-events: none;
-        }
-
-        .apk-btn.is-downloading {
-            border-color: rgba(165, 243, 252, 0.65);
-            box-shadow:
-                0 12px 28px -7px rgba(56, 189, 248, 0.55),
-                inset 0 2px 3px rgba(255, 255, 255, 0.48);
-        }
-
-        .apk-btn.is-downloading .apk-progress {
-            width: 100%;
-            transition: width 3.2s cubic-bezier(0.22, 0.85, 0.36, 1);
+            will-change: width, opacity;
         }
 
         .apk-btn .btn-content {
@@ -577,47 +337,29 @@
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
-            transition: opacity 0.28s ease, transform 0.45s var(--boing-smooth);
-        }
-
-        .apk-btn .btn-content.fade-out {
-            opacity: 0;
-            transform: translateY(-5px) scale(0.95);
+            will-change: opacity, transform;
         }
 
         .apk-btn .dl-arrow {
-            transition: transform 0.52s var(--boing-smooth);
+            will-change: transform;
         }
 
-        .apk-btn:hover .dl-arrow {
-            transform: translateY(2px);
-        }
-
-        /* Botão Em Breve com efeito de pressionar em Liquid Glass */
+        /* Botão Em Breve com efeito de pressionar quadro a quadro */
         .apk-btn-soon {
             position: relative;
             overflow: hidden;
-            background: linear-gradient(168deg, rgba(195, 225, 255, 0.10) 0%, rgba(140, 190, 255, 0.04) 100%);
-            border: 1.5px solid rgba(190, 222, 255, 0.16);
-            border-top-color: rgba(235, 246, 255, 0.30);
+            background: linear-gradient(
+                168deg,
+                rgba(195, 225, 255, var(--soon-a1, 0.10)) 0%,
+                rgba(140, 190, 255, var(--soon-a2, 0.04)) 100%
+            );
+            border: 1.5px solid rgba(190, 222, 255, var(--soon-b, 0.16));
+            border-top-color: rgba(235, 246, 255, var(--soon-bt, 0.30));
             box-shadow:
                 0 6px 16px -6px rgba(2, 8, 20, 0.5),
                 inset 0 1.5px 2.5px rgba(255, 255, 255, 0.20),
                 inset 0 -2.5px 5px rgba(2, 8, 20, 0.32);
-            color: #9EB0C9;
-        }
-
-        .apk-btn-soon:hover:not(.is-dragging) {
-            background: linear-gradient(168deg, rgba(195, 225, 255, 0.14) 0%, rgba(140, 190, 255, 0.07) 100%);
-            border-color: rgba(77, 163, 255, 0.38);
-            color: #F2F6FC;
-        }
-
-        .apk-btn-soon.is-pressed,
-        .apk-btn-soon:active {
-            box-shadow:
-                inset 0 3px 6px rgba(2, 8, 20, 0.52),
-                inset 0 -1px 2px rgba(255, 255, 255, 0.14) !important;
+            color: rgb(158, 176, 201);
         }
 
         /* =========================================================
@@ -634,117 +376,38 @@
             will-change: transform;
             box-shadow:
                 0 22px 46px -12px rgba(2, 8, 20, 0.78),
-                0 0 0 1.5px rgba(200, 228, 255, 0.22);
-            transition: box-shadow 0.45s ease;
+                0 0 0 1.5px rgba(200, 228, 255, var(--cover-b, 0.22));
         }
 
-        .cover-3d-card:hover {
-            box-shadow:
-                0 28px 54px -12px rgba(12, 42, 92, 0.72),
-                0 0 0 1.5px rgba(124, 192, 255, 0.38);
-        }
-
-        /* Reflexo sutil que acompanha a inclinação 3D da capa */
         .cover-3d-glare {
             position: absolute;
             inset: 0;
             background: radial-gradient(
-                180px circle at var(--gx, 50%) var(--gy, 35%),
-                rgba(215, 238, 255, 0.14) 0%,
+                160px circle at var(--gx, 50%) var(--gy, 35%),
+                rgba(215, 238, 255, 0.12) 0%,
                 transparent 70%
             );
-            opacity: 0;
-            transition: opacity 0.4s ease;
+            opacity: var(--cover-glare, 0);
             pointer-events: none;
             z-index: 2;
         }
 
-        .cover-3d-card.is-tilting .cover-3d-glare {
-            opacity: 1;
-        }
-
-        /* Seta dos cartões de atalho */
         .shortcut-card .shortcut-arrow {
-            transition:
-                transform 0.58s var(--boing-smooth),
-                background-color 0.35s ease,
-                border-color 0.35s ease,
-                color 0.35s ease;
-        }
-
-        .shortcut-card:hover .shortcut-arrow {
-            background-color: rgba(77, 163, 255, 0.22);
-            border-color: rgba(124, 192, 255, 0.52);
-            color: #7CC0FF;
-            transform: translateX(3.5px) scale(1.06);
-        }
-
-        /* Setas laterais */
-        .page-arrow-btn {
-            transition:
-                opacity 0.42s var(--ease-fluid),
-                transform 0.68s var(--boing-smooth),
-                border-color 0.32s ease,
-                box-shadow 0.32s ease;
-        }
-
-        .page-arrow-btn:hover:not(.is-disabled):not(.is-dragging) {
-            border-color: rgba(185, 222, 255, 0.46);
-            transform: scale(1.07);
+            will-change: transform, background-color, border-color;
         }
 
         .page-arrow-btn.is-disabled {
-            opacity: 0.2;
             pointer-events: none;
-            transform: scale(0.9);
         }
 
-        /* =========================================================
-           CASCATA FLUIDA (STAGGER) AO ENTRAR E TROCAR DE ABA
-           ========================================================= */
-        @keyframes gFluidEnter {
-            0% {
-                opacity: 0;
-                transform: translate3d(0, 14px, 0) scale(0.985);
-            }
-            68% {
-                opacity: 1;
-                transform: translate3d(0, -1.5px, 0) scale(1.003);
-            }
-            100% {
-                opacity: 1;
-                transform: translate3d(0, 0, 0) scale(1);
-            }
-        }
-
-        .stagger-item {
-            opacity: 0;
-            animation: gFluidEnter 0.76s var(--ease-fluid) forwards;
-            animation-delay: var(--stagger-delay, 0ms);
-        }
-
-        /* Indicadores inferiores */
+        /* Indicadores inferiores (animados quadro a quadro sem boing) */
         .page-dot {
             width: 8px;
             height: 8px;
             border-radius: 999px;
             background: rgba(200, 226, 255, 0.28);
-            transition:
-                width 0.64s var(--boing-width),
-                background-color 0.35s ease,
-                transform 0.55s var(--boing-smooth);
             cursor: pointer;
-        }
-
-        .page-dot:hover {
-            background: rgba(200, 226, 255, 0.58);
-            transform: scale(1.16);
-        }
-
-        .page-dot.is-active {
-            width: 28px;
-            background: #4DA3FF;
-            box-shadow: 0 0 10px rgba(77, 163, 255, 0.65);
+            will-change: width, background-color, box-shadow;
         }
 
         /* =========================================================
@@ -780,34 +443,26 @@
         }
 
         /* =========================================================
-           MODAL EM LIQUID GLASS ESPESSO
+           MODAL EM LIQUID GLASS ESPESSO (ANIMADO QUADRO A QUADRO)
            ========================================================= */
         .preview-modal-backdrop {
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.38s ease;
+            will-change: opacity;
         }
 
-        .preview-modal-backdrop.is-open {
-            opacity: 1;
+        .preview-modal-backdrop.is-interactive {
             pointer-events: auto;
         }
 
         .preview-modal-box {
-            transform: translate3d(0, 16px, 0) scale(0.955);
+            transform: translate3d(0, 16px, 0) scale(0.96);
             opacity: 0;
-            transition:
-                transform 0.66s var(--boing-smooth),
-                opacity 0.34s ease;
-        }
-
-        .preview-modal-backdrop.is-open .preview-modal-box {
-            transform: translate3d(0, 0, 0) scale(1);
-            opacity: 1;
+            will-change: transform, opacity;
         }
 
         /* =========================================================
-           NAVEGAÇÃO LATERAL DESLIZANTE (3 PÁGINAS)
+           NAVEGAÇÃO LATERAL DESLIZANTE (100% QUADRO A QUADRO)
            ========================================================= */
         .slides-viewport {
             overflow: hidden;
@@ -825,7 +480,6 @@
             width: 300%;
             flex: 1 0 auto;
             overflow: visible;
-            transition: transform 0.86s var(--ease-fluid);
             will-change: transform;
         }
 
@@ -833,7 +487,7 @@
             width: 33.333333%;
             flex-shrink: 0;
             overflow: visible;
-            transition: opacity 0.45s ease;
+            will-change: opacity;
         }
 
         .slide-panel.inactive-panel {
@@ -844,11 +498,6 @@
             overflow: hidden;
             opacity: 0;
             pointer-events: none;
-        }
-
-        @media (min-width: 768px) {
-            .g-press { will-change: transform; }
-            nav .nav-pill { will-change: width, transform; }
         }
 
         /* =========================================================
@@ -878,7 +527,6 @@
             }
 
             .mobile-card-compact.liquid-glass,
-            nav .nav-pill.liquid-glass,
             .liquid-glass-badge,
             .preview-modal-box.liquid-glass {
                 background: linear-gradient(
@@ -905,40 +553,26 @@
                     inset 0 1.5px 2px rgba(255, 255, 255, 0.26);
             }
 
-            nav .nav-pill.liquid-glass {
-                background: rgba(200, 226, 255, 0.06);
-                box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.16);
-            }
-
-            nav .nav-pill.liquid-glass-active {
-                background: linear-gradient(
-                    168deg,
-                    rgba(120, 185, 255, 0.28) 0%,
-                    rgba(77, 163, 255, 0.15) 100%
-                );
+            #header-nav-group .nav-tab-btn {
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
-                box-shadow:
-                    0 4px 12px rgba(2, 6, 15, 0.4),
-                    inset 0 2px 2.5px rgba(255, 255, 255, 0.42);
+                height: 2.85rem;
+                font-size: 0.83rem;
+                font-weight: 600;
+            }
+
+            #header-nav-group .nav-static-icon {
+                width: 1.2rem;
+                height: 1.2rem;
             }
 
             .liquid-glass::before,
-            .liquid-glass::after,
-            .apk-btn::after {
+            .liquid-glass::after {
                 display: none !important;
             }
 
             .slide-panel.inactive-panel {
                 content-visibility: hidden;
-            }
-
-            .stagger-item {
-                animation-duration: 0.52s;
-            }
-
-            .slides-track {
-                transition: transform 0.62s var(--ease-fluid);
             }
 
             #glass-header {
@@ -979,26 +613,6 @@
                 border-radius: 9999px;
             }
 
-            nav .nav-pill {
-                width: 2.85rem;
-                min-width: 2.85rem;
-                height: 2.85rem;
-                font-size: 0.83rem;
-                font-weight: 600;
-            }
-
-            nav .nav-pill .nav-static-icon {
-                width: 1.2rem;
-                height: 1.2rem;
-            }
-
-            nav .nav-pill.nav-expanded {
-                width: var(--pill-expanded-w, auto);
-                padding-left: 1rem;
-                padding-right: 1.1rem;
-                gap: 0.42rem;
-            }
-
             #page-dots-floating,
             .mobile-side-arrows {
                 display: none !important;
@@ -1028,8 +642,8 @@
     <!-- Barra Superior em Cápsulas de Liquid Glass Espesso -->
     <header id="glass-header" class="sticky top-0 z-40 pt-3.5 pb-2.5 px-3 sm:px-6 pointer-events-none">
         <div class="max-w-6xl mx-auto flex flex-nowrap items-center justify-between gap-2.5">
-            <!-- Pílula Logo com Explosãozinha ao Clicar -->
-            <button id="brand-pill" type="button" data-slide="0" data-pull-pill class="nav-pill g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0">
+            <!-- Pílula Logo: Estrela estática, sem partículas, só o título dá explosãozinha ao clicar -->
+            <button id="brand-pill" type="button" data-goto="0" data-pull-pill class="g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0">
                 <span id="brand-star-badge" class="w-7 h-7 shrink-0 rounded-full bg-g-blue text-[#08111E] flex items-center justify-center shadow-sm">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
@@ -1038,21 +652,21 @@
                 <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Marlony<span class="text-g-blueBright">.apps</span></span>
             </button>
 
-            <!-- Grupo Direita: Navegação + Redes -->
+            <!-- Grupo Direita: Navegação (ÚNICOS botões com efeito Boing) + Redes -->
             <div class="flex items-center gap-2 pointer-events-none shrink-0">
-                <nav id="header-nav-group" class="header-nav-group pointer-events-auto liquid-glass h-12 px-1.5 rounded-full flex items-center gap-1" aria-label="Navegação principal">
-                    <button type="button" data-slide="0" data-icon="home" data-pull-pill aria-label="Início" class="nav-pill g-press liquid-glass-active nav-expanded h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                <nav id="header-nav-group" class="pointer-events-auto liquid-glass h-12 px-1.5 rounded-full flex items-center gap-1" aria-label="Navegação principal">
+                    <button type="button" data-nav-slide="0" data-icon="home" aria-label="Início" class="nav-tab-btn text-[11px] sm:text-xs font-medium">
                         Início
                     </button>
-                    <button type="button" data-slide="1" data-icon="apps" data-pull-pill aria-label="Apps" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                    <button type="button" data-nav-slide="1" data-icon="apps" aria-label="Apps" class="nav-tab-btn text-[11px] sm:text-xs font-medium">
                         Apps
                     </button>
-                    <button type="button" data-slide="2" data-icon="updates" data-pull-pill aria-label="Atualizações" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                    <button type="button" data-nav-slide="2" data-icon="updates" aria-label="Atualizações" class="nav-tab-btn text-[11px] sm:text-xs font-medium">
                         Atualizações
                     </button>
                 </nav>
 
-                <!-- Botão GitHub -->
+                <!-- Botão GitHub (apenas efeito de pressionar) -->
                 <a href="https://github.com/Marlonyyy/APPS-DO-MARLONY"
                    target="_blank"
                    rel="noopener noreferrer"
@@ -1060,13 +674,13 @@
                    data-pull-pill
                    aria-label="Abrir página no GitHub"
                    title="GitHub"
-                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-text hover:text-white">
+                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-text">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
                     </svg>
                 </a>
 
-                <!-- Botão YouTube -->
+                <!-- Botão YouTube (apenas efeito de pressionar) -->
                 <a href="https://www.youtube.com/@MARLONYOFICIAL/featured"
                    target="_blank"
                    rel="noopener noreferrer"
@@ -1074,7 +688,7 @@
                    data-pull-pill
                    aria-label="Abrir canal no YouTube"
                    title="YouTube"
-                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-[#7CC0FF] hover:text-white">
+                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-[#7CC0FF]">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                     </svg>
@@ -1092,16 +706,17 @@
                 <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-4 sm:space-y-6">
 
                     <!-- Cartão Principal em Liquid Glass Grosso -->
-                    <div class="stagger-item mobile-card-compact g-press liquid-glass rounded-[30px] p-6 sm:p-10 grid lg:grid-cols-12 gap-6 sm:gap-9 items-center">
-                        <!-- Capa com Efeito 3D Suave -->
+                    <div class="panel-card mobile-card-compact g-press liquid-glass rounded-[30px] p-6 sm:p-10 grid lg:grid-cols-12 gap-6 sm:gap-9 items-center">
+                        <!-- Capa com Efeito 3D Suave Quadro a Quadro -->
                         <div class="lg:col-span-6 cover-3d-wrap">
-                            <div id="hero-cover-tilt" class="cover-3d-card group rounded-[22px] sm:rounded-[24px] overflow-hidden bg-g-card/85 aspect-[16/10] flex items-center justify-center">
+                            <div id="hero-cover-tilt" class="cover-3d-card rounded-[22px] sm:rounded-[24px] overflow-hidden bg-g-card/85 aspect-[16/10] flex items-center justify-center">
                                 <div class="cover-3d-glare" aria-hidden="true"></div>
-                                <img src="icone.png"
+                                <img id="hero-cover-img"
+                                     src="icone.png"
                                      alt="Foto do Aplicativo Principal"
                                      draggable="false"
                                      decoding="async"
-                                     class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+                                     class="w-full h-full object-cover will-change-transform"
                                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                 <div class="hidden w-full h-full flex-col items-center justify-center gap-3 p-6 text-center bg-gradient-to-br from-g-card via-g-surface to-[#142236]">
                                     <span class="w-16 h-16 rounded-2xl liquid-glass-badge text-g-blueBright flex items-center justify-center">
@@ -1118,7 +733,7 @@
                                 <button type="button"
                                         data-open-preview
                                         data-pull-pill
-                                        class="g-press liquid-glass absolute bottom-3 right-3 z-10 px-4 py-2 rounded-full text-xs font-medium text-g-text hover:text-white flex items-center gap-1.5">
+                                        class="g-press liquid-glass absolute bottom-3 right-3 z-10 px-4 py-2 rounded-full text-xs font-medium text-g-text flex items-center gap-1.5">
                                     <svg class="w-3.5 h-3.5 text-g-blueBright" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -1167,7 +782,7 @@
                                     </span>
                                 </a>
 
-                                <button type="button" data-slide="2" data-pull-pill class="nav-pill g-press liquid-glass px-5 sm:px-6 py-3.5 rounded-full text-g-text font-medium text-xs sm:text-sm inline-flex items-center gap-2">
+                                <button type="button" data-goto="2" data-pull-pill class="g-press liquid-glass px-5 sm:px-6 py-3.5 rounded-full text-g-text font-medium text-xs sm:text-sm inline-flex items-center gap-2">
                                     <span>Novidades da v2.0.1</span>
                                     <svg class="w-3.5 h-3.5 text-g-blueBright" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
@@ -1191,9 +806,9 @@
                         </div>
                     </div>
 
-                    <!-- Atalhos em Cards de Vidro Grosso -->
+                    <!-- Atalhos em Cards de Vidro Grosso (apenas efeito de pressionar) -->
                     <div class="grid sm:grid-cols-3 gap-3 sm:gap-4">
-                        <button type="button" data-slide="1" class="stagger-item shortcut-card mobile-card-compact nav-pill g-press liquid-glass rounded-[26px] p-5 text-left flex items-start justify-between gap-4">
+                        <button type="button" data-goto="1" class="panel-card shortcut-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
                                 <span class="text-xs font-semibold text-g-blueBright">Catálogo</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Meus Apps e Jogos</h3>
@@ -1204,7 +819,7 @@
                             </span>
                         </button>
 
-                        <button type="button" data-slide="2" class="stagger-item shortcut-card mobile-card-compact nav-pill g-press liquid-glass rounded-[26px] p-5 text-left flex items-start justify-between gap-4">
+                        <button type="button" data-goto="2" class="panel-card shortcut-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
                                 <span class="text-xs font-semibold text-g-cyan">Changelog</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Linha do Tempo</h3>
@@ -1215,7 +830,7 @@
                             </span>
                         </button>
 
-                        <a href="https://github.com/Marlonyyy/APPS-DO-MARLONY" target="_blank" rel="noopener noreferrer" draggable="false" class="stagger-item shortcut-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 text-left flex items-start justify-between gap-4">
+                        <a href="https://github.com/Marlonyyy/APPS-DO-MARLONY" target="_blank" rel="noopener noreferrer" draggable="false" class="panel-card shortcut-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
                                 <span class="text-xs font-semibold text-sky-300">Repositório</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Código no GitHub</h3>
@@ -1233,7 +848,7 @@
             <!-- SLIDE 1: Meus Aplicativos e Jogos -->
             <section data-panel="1" class="slide-panel inactive-panel py-8 sm:py-12">
                 <div class="max-w-6xl mx-auto px-4 sm:px-6">
-                    <div class="stagger-item flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                    <div class="panel-card flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                         <div>
                             <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Meus Aplicativos e Jogos</h2>
                             <p class="text-sm text-g-subtext mt-1">Projetos desenvolvidos para Android — baixe os lançamentos ou acompanhe os próximos.</p>
@@ -1247,7 +862,7 @@
                     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
 
                         <!-- CARD PRINCIPAL NO CATÁLOGO (DISPONÍVEL) -->
-                        <article class="stagger-item mobile-card-compact g-press liquid-glass rounded-[26px] p-5 flex flex-col justify-between">
+                        <article class="panel-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 flex flex-col justify-between">
                             <div>
                                 <div class="relative rounded-[18px] overflow-hidden border border-white/15 bg-g-surface h-40 mb-4 flex items-center justify-center">
                                     <img src="icone.png"
@@ -1291,7 +906,7 @@
                         </article>
 
                         <!-- CARD 1 (EM DESENVOLVIMENTO) -->
-                        <article class="stagger-item mobile-card-compact g-press liquid-glass rounded-[26px] p-5 flex flex-col justify-between">
+                        <article class="panel-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 flex flex-col justify-between">
                             <div>
                                 <div class="rounded-[18px] overflow-hidden border border-white/10 bg-g-surface/90 h-40 mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo1.jpg"
@@ -1324,7 +939,7 @@
                         </article>
 
                         <!-- CARD 2 (EM DESENVOLVIMENTO) -->
-                        <article class="stagger-item mobile-card-compact g-press liquid-glass rounded-[26px] p-5 flex flex-col justify-between">
+                        <article class="panel-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 flex flex-col justify-between">
                             <div>
                                 <div class="rounded-[18px] overflow-hidden border border-white/10 bg-g-surface/90 h-40 mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo2.jpg"
@@ -1357,7 +972,7 @@
                         </article>
 
                         <!-- CARD 3 (EM DESENVOLVIMENTO) -->
-                        <article class="stagger-item mobile-card-compact g-press liquid-glass rounded-[26px] p-5 flex flex-col justify-between">
+                        <article class="panel-card mobile-card-compact g-press liquid-glass rounded-[26px] p-5 flex flex-col justify-between">
                             <div>
                                 <div class="rounded-[18px] overflow-hidden border border-white/10 bg-g-surface/90 h-40 mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-app1.jpg"
@@ -1396,14 +1011,14 @@
             <!-- SLIDE 2: Atualizações em Linha do Tempo (Timeline) -->
             <section data-panel="2" class="slide-panel inactive-panel py-8 sm:py-12">
                 <div class="max-w-4xl mx-auto px-4 sm:px-6">
-                    <div class="stagger-item mb-7">
+                    <div class="panel-card mb-7">
                         <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Atualizações dos Aplicativos</h2>
                         <p class="text-sm text-g-subtext mt-1">Linha do tempo oficial de novidades, melhorias visuais e correções de bugs.</p>
                     </div>
 
                     <div class="timeline-rail space-y-5">
                         <!-- ATUALIZAÇÃO 1 -->
-                        <div class="stagger-item relative pl-10 sm:pl-12">
+                        <div class="panel-card relative pl-10 sm:pl-12">
                             <span class="timeline-dot-active absolute left-[0.52rem] top-6 w-4 h-4 rounded-full bg-g-blue border-[3px] border-g-surface"></span>
 
                             <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[26px] space-y-3.5">
@@ -1428,7 +1043,7 @@
                         </div>
 
                         <!-- ATUALIZAÇÃO 2 -->
-                        <div class="stagger-item relative pl-10 sm:pl-12">
+                        <div class="panel-card relative pl-10 sm:pl-12">
                             <span class="absolute left-[0.58rem] top-6 w-3.5 h-3.5 rounded-full bg-g-container border-2 border-g-blue/40"></span>
 
                             <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[26px] space-y-3">
@@ -1458,13 +1073,13 @@
 
     <!-- Modal Liquid Glass Espesso: Prévia do Aplicativo & Guia Rápido -->
     <div id="preview-modal" class="preview-modal-backdrop fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="preview-modal-box liquid-glass w-full max-w-lg rounded-[30px] p-6 sm:p-7 space-y-5">
+        <div id="preview-modal-box" class="preview-modal-box liquid-glass w-full max-w-lg rounded-[30px] p-6 sm:p-7 space-y-5">
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <span class="text-xs font-semibold text-g-blueBright">Quiz do Marlony • v2.0.1</span>
                     <h3 id="modal-title" class="font-display text-xl font-bold text-g-text mt-0.5">Destaques desta Versão</h3>
                 </div>
-                <button type="button" id="close-preview-modal" data-pull-pill aria-label="Fechar janela" class="g-press liquid-glass-badge w-9 h-9 rounded-full flex items-center justify-center text-g-subtext hover:text-white">
+                <button type="button" id="close-preview-modal" data-pull-pill aria-label="Fechar janela" class="g-press liquid-glass-badge w-9 h-9 rounded-full flex items-center justify-center text-g-subtext">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -1498,7 +1113,7 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
-                <button type="button" data-close-modal data-pull-pill class="g-press liquid-glass-badge px-4 py-2.5 rounded-full text-xs font-medium text-g-subtext hover:text-white">
+                <button type="button" data-close-modal data-pull-pill class="g-press liquid-glass-badge px-4 py-2.5 rounded-full text-xs font-medium text-g-subtext">
                     Fechar
                 </button>
                 <a href="Quiz_Do_Marlony_Versao_2.0.1.apk"
@@ -1521,7 +1136,7 @@
         </div>
     </div>
 
-    <!-- Setas Laterais em Liquid Glass Espesso (Desktop) -->
+    <!-- Setas Laterais em Liquid Glass Espesso (Desktop — apenas pressionar) -->
     <div class="mobile-side-arrows fixed left-2.5 sm:left-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
         <button id="btn-prev-slide" type="button" data-pull-pill aria-label="Página anterior" title="Página anterior (←)"
             class="page-arrow-btn pointer-events-auto g-press liquid-glass is-disabled w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-g-text">
@@ -1543,9 +1158,9 @@
     <!-- Indicador Flutuante de Páginas em Liquid Glass (Desktop) -->
     <div id="page-dots-floating" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
         <div id="page-dots-bar" data-pull-pill class="pointer-events-auto g-press liquid-glass px-3.5 py-2 rounded-full flex items-center gap-2">
-            <button type="button" data-slide="0" aria-label="Ir para Início" class="page-dot is-active"></button>
-            <button type="button" data-slide="1" aria-label="Ir para Apps" class="page-dot"></button>
-            <button type="button" data-slide="2" aria-label="Ir para Atualizações" class="page-dot"></button>
+            <button type="button" data-dot-slide="0" aria-label="Ir para Início" class="page-dot"></button>
+            <button type="button" data-dot-slide="1" aria-label="Ir para Apps" class="page-dot"></button>
+            <button type="button" data-dot-slide="2" aria-label="Ir para Atualizações" class="page-dot"></button>
         </div>
     </div>
 
@@ -1568,509 +1183,1174 @@
         document.addEventListener('dragstart', (e) => e.preventDefault());
 
         // =========================================================
-        // 1. PRESSIONAR + PUXAR LIQUID GLASS (iPHONE) + BOING DE LARGURA
-        //    + EFEITO 3D SUAVE NA CAPA PRINCIPAL
+        // UTILITÁRIOS MATEMÁTICOS QUADRO A QUADRO (INDEPENDENTES DE Hz)
         // =========================================================
-        let elPuxado = null;
-        let ehPilulaPuxada = false;
-        let ehBotaoDownload = false;
-        let origemX = 0;
-        let origemY = 0;
-        let arrastouMuito = false;
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
-        let alvoX = 0, alvoY = 0, alvoSX = 1, alvoSY = 1;
-        let atualX = 0, atualY = 0, atualSX = 1, atualSY = 1;
-        let rafPullId = null;
+        // Interpolação exponencial suave sem overshoot (zero boing, zero corte seco)
+        function damp(current, target, speed, dt) {
+            return current + (target - current) * (1 - Math.exp(-speed * dt));
+        }
 
-        // Estado do 3D suave na capa
-        const heroCoverTilt = document.getElementById('hero-cover-tilt');
-        let tiltAlvoRX = 0, tiltAlvoRY = 0;
-        let tiltAtualRX = 0, tiltAtualRY = 0;
-        let rafTiltId = null;
+        // Mola criticamente amortecida analítica (velocidade contínua, NUNCA dá boing)
+        function stepCriticallyDamped(x, v, target, omega, dt) {
+            const d = x - target;
+            const exp = Math.exp(-omega * dt);
+            const nextX = target + (d + (v + omega * d) * dt) * exp;
+            const nextV = (v - (v + omega * d) * omega * dt) * exp;
+            return [nextX, nextV];
+        }
 
-        let cursorX = 0;
-        let cursorY = 0;
-        let rafRefracaoPendente = false;
-
-        const vidrosCache = [...document.querySelectorAll('.liquid-glass')];
+        // Mola sub-amortecida com sub-passos fixos (boing macio e fluido, sem corte seco)
+        function stepBoingSpring(x, v, target, stiffness, damping, dt) {
+            const steps = Math.max(1, Math.ceil(dt / 0.004));
+            const h = dt / steps;
+            for (let i = 0; i < steps; i++) {
+                const force = -stiffness * (x - target) - damping * v;
+                v += force * h;
+                x += v * h;
+            }
+            return [x, v];
+        }
 
         function amortecerElastico(delta, limite, rigidez) {
             if (delta === 0) return 0;
             return Math.sign(delta) * limite * (1 - Math.exp(-Math.abs(delta) / rigidez));
         }
 
-        function loopFisicaVidro() {
-            if (!elPuxado) {
-                rafPullId = null;
-                return;
-            }
-
-            const suavidade = 0.24;
-            atualX += (alvoX - atualX) * suavidade;
-            atualY += (alvoY - atualY) * suavidade;
-            atualSX += (alvoSX - atualSX) * suavidade;
-            atualSY += (alvoSY - atualSY) * suavidade;
-
-            elPuxado.style.transform =
-                `translate3d(${atualX.toFixed(2)}px, ${atualY.toFixed(2)}px, 0) scale(${atualSX.toFixed(4)}, ${atualSY.toFixed(4)})`;
-
-            rafPullId = requestAnimationFrame(loopFisicaVidro);
-        }
-
-        function loopTilt3D() {
-            if (!heroCoverTilt) {
-                rafTiltId = null;
-                return;
-            }
-            tiltAtualRX += (tiltAlvoRX - tiltAtualRX) * 0.14;
-            tiltAtualRY += (tiltAlvoRY - tiltAtualRY) * 0.14;
-
-            heroCoverTilt.style.setProperty('--rx', `${tiltAtualRX.toFixed(2)}deg`);
-            heroCoverTilt.style.setProperty('--ry', `${tiltAtualRY.toFixed(2)}deg`);
-
-            const aindaMovendo =
-                Math.abs(tiltAlvoRX - tiltAtualRX) > 0.03 ||
-                Math.abs(tiltAlvoRY - tiltAtualRY) > 0.03;
-
-            if (aindaMovendo) {
-                rafTiltId = requestAnimationFrame(loopTilt3D);
-            } else {
-                rafTiltId = null;
-            }
-        }
-
-        function dispararBoingFluido(el, ehPilula) {
-            const classe = ehPilula ? 'boing-width-release' : 'boing-card-release';
-            el.classList.remove('boing-width-release', 'boing-card-release');
-            void el.offsetWidth;
-            el.classList.add(classe);
-            el.addEventListener('animationend', () => {
-                el.classList.remove(classe);
-            }, { once: true });
-        }
-
-        document.addEventListener('pointerdown', (e) => {
-            const alvo = e.target.closest('.g-press');
-            if (!alvo) return;
-            if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-            const ehPilula = alvo.hasAttribute('data-pull-pill') || alvo.matches('button, a');
-            if (isTelaCelular() && !ehPilula) return;
-
-            elPuxado = alvo;
-            ehPilulaPuxada = ehPilula;
-            ehBotaoDownload = alvo.classList.contains('apk-btn') || alvo.classList.contains('apk-btn-soon');
-            origemX = e.clientX;
-            origemY = e.clientY;
-            arrastouMuito = false;
-
-            alvo.classList.remove('boing-width-release', 'boing-card-release');
-            alvo.classList.add('is-dragging', 'is-pressed');
-
-            // Afundamento imediato e visível ao pressionar (especialmente nos botões de download)
-            const pressSX = ehBotaoDownload ? 0.945 : (ehPilula ? 0.955 : 0.988);
-            const pressSY = ehBotaoDownload ? 0.925 : (ehPilula ? 0.945 : 0.988);
-            const pressY = ehBotaoDownload ? 2.2 : (ehPilula ? 1.2 : 0.8);
-
-            alvoX = 0;
-            alvoY = pressY;
-            alvoSX = pressSX;
-            alvoSY = pressSY;
-
-            // Começa já levemente pressionado para resposta imediata em cliques rápidos
-            atualX = 0;
-            atualY = pressY * 0.75;
-            atualSX = 1 - (1 - pressSX) * 0.75;
-            atualSY = 1 - (1 - pressSY) * 0.75;
-            alvo.style.transform =
-                `translate3d(0px, ${atualY.toFixed(2)}px, 0) scale(${atualSX.toFixed(4)}, ${atualSY.toFixed(4)})`;
-
-            // Onda luminosa suave nos botões
-            if (ehPilula && alvo.id !== 'brand-pill') {
-                const rect = alvo.getBoundingClientRect();
-                const ripple = document.createElement('span');
-                const size = Math.max(rect.width, rect.height);
-                ripple.style.width = ripple.style.height = `${size}px`;
-                ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-                ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-                ripple.className = 'g-ripple';
-                alvo.appendChild(ripple);
-                setTimeout(() => ripple.remove(), 800);
-            }
-
-            const rect = alvo.getBoundingClientRect();
-            alvo.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
-            alvo.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
-
-            if (!rafPullId) {
-                rafPullId = requestAnimationFrame(loopFisicaVidro);
-            }
-        }, { passive: true });
-
-        function atualizarMouseDesktop() {
-            rafRefracaoPendente = false;
-
-            // Refração discreta e pequena no vidro
-            for (let i = 0; i < vidrosCache.length; i++) {
-                const vidro = vidrosCache[i];
-                if (vidro.offsetParent === null) continue;
-                const rect = vidro.getBoundingClientRect();
-                const pertoX = cursorX >= rect.left - 24 && cursorX <= rect.right + 24;
-                const pertoY = cursorY >= rect.top - 20 && cursorY <= rect.bottom + 24;
-                if (pertoX && pertoY) {
-                    vidro.style.setProperty('--mx', `${(cursorX - rect.left).toFixed(0)}px`);
-                    vidro.style.setProperty('--my', `${(cursorY - rect.top).toFixed(0)}px`);
-                    vidro.classList.add('glass-refracting');
-                } else {
-                    vidro.classList.remove('glass-refracting');
-                }
-            }
-
-            // Efeito 3D suave na capa principal (Slide 0)
-            if (heroCoverTilt && slideAtual === 0) {
-                const rect = heroCoverTilt.getBoundingClientRect();
-                const dentro =
-                    cursorX >= rect.left && cursorX <= rect.right &&
-                    cursorY >= rect.top && cursorY <= rect.bottom;
-
-                if (dentro) {
-                    const nx = ((cursorX - rect.left) / rect.width) - 0.5;
-                    const ny = ((cursorY - rect.top) / rect.height) - 0.5;
-                    heroCoverTilt.classList.add('is-tilting');
-                    heroCoverTilt.style.setProperty('--gx', `${(cursorX - rect.left).toFixed(0)}px`);
-                    heroCoverTilt.style.setProperty('--gy', `${(cursorY - rect.top).toFixed(0)}px`);
-                    tiltAlvoRY = nx * 9;
-                    tiltAlvoRX = -ny * 7.5;
-                    if (!rafTiltId) rafTiltId = requestAnimationFrame(loopTilt3D);
-                } else if (heroCoverTilt.classList.contains('is-tilting')) {
-                    heroCoverTilt.classList.remove('is-tilting');
-                    tiltAlvoRY = 0;
-                    tiltAlvoRX = 0;
-                    if (!rafTiltId) rafTiltId = requestAnimationFrame(loopTilt3D);
-                }
-            }
-        }
-
-        document.addEventListener('pointermove', (e) => {
-            if (elPuxado) {
-                const dx = e.clientX - origemX;
-                const dy = e.clientY - origemY;
-
-                if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
-                    arrastouMuito = true;
-                }
-
-                // Puxão elástico estilo iPhone (100% reto, sem inclinar)
-                const maxPullX = ehPilulaPuxada ? 13 : 6.5;
-                const maxPullY = ehPilulaPuxada ? 10 : 5.5;
-                const rigidez = ehPilulaPuxada ? 70 : 95;
-
-                const pullX = amortecerElastico(dx, maxPullX, rigidez);
-                const pullY = amortecerElastico(dy, maxPullY, rigidez);
-
-                const maxStretch = ehPilulaPuxada ? 0.055 : 0.016;
-                const stretchX = (Math.abs(pullX) / maxPullX) * maxStretch;
-                const stretchY = (Math.abs(pullY) / maxPullY) * maxStretch;
-                const baseSX = ehBotaoDownload ? 0.95 : (ehPilulaPuxada ? 0.96 : 0.99);
-                const baseSY = ehBotaoDownload ? 0.935 : (ehPilulaPuxada ? 0.95 : 0.99);
-                const pressOffset = ehBotaoDownload ? 2.0 : 1.0;
-
-                alvoX = pullX;
-                alvoY = pullY + pressOffset;
-                alvoSX = baseSX + stretchX - (stretchY * 0.28);
-                alvoSY = baseSY + stretchY - (stretchX * 0.28);
-
-                const rect = elPuxado.getBoundingClientRect();
-                elPuxado.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
-                elPuxado.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
-            }
-
-            if (e.pointerType === 'mouse' && !isTelaCelular()) {
-                cursorX = e.clientX;
-                cursorY = e.clientY;
-                if (!rafRefracaoPendente) {
-                    rafRefracaoPendente = true;
-                    requestAnimationFrame(atualizarMouseDesktop);
-                }
-            }
-        }, { passive: true });
-
-        function soltarVidroPuxado() {
-            if (!elPuxado) return;
-            const el = elPuxado;
-            const eraPilula = ehPilulaPuxada;
-            elPuxado = null;
-
-            if (rafPullId) {
-                cancelAnimationFrame(rafPullId);
-                rafPullId = null;
-            }
-
-            el.classList.remove('is-dragging', 'is-pressed');
-            el.style.transform = '';
-
-            // Boing fluido: aumenta um pouquinho a largura e volta macio para o lugar
-            dispararBoingFluido(el, eraPilula);
-
-            if (arrastouMuito) {
-                const cancelarClique = (ev) => {
-                    ev.stopPropagation();
-                    ev.preventDefault();
-                };
-                el.addEventListener('click', cancelarClique, { capture: true, once: true });
-                setTimeout(() => {
-                    el.removeEventListener('click', cancelarClique, { capture: true });
-                }, 70);
-            }
-        }
-
-        document.addEventListener('pointerup', soltarVidroPuxado);
-        document.addEventListener('pointercancel', soltarVidroPuxado);
-
         // =========================================================
-        // 2. EXPLOSÃOZINHA NO LOGO "MARLONY.APPS" + BOING DAS ABAS
+        // MOTOR CENTRAL DE ANIMAÇÃO QUADRO A QUADRO (60/120/144 FPS)
+        // Pausa automaticamente quando tudo atinge repouso (0% CPU ociosa)
         // =========================================================
-        function animarExplosaoLogo() {
-            const brandPill = document.getElementById('brand-pill');
-            const brandTitle = document.getElementById('brand-pill-title');
-            const brandStar = document.getElementById('brand-star-badge');
-            if (!brandPill || !brandTitle) return;
+        let rafAtivo = false;
+        let ultimoTempo = 0;
 
-            brandTitle.classList.remove('brand-title-pop');
-            brandStar?.classList.remove('brand-star-pop');
-            void brandTitle.offsetWidth;
-            brandTitle.classList.add('brand-title-pop');
-            brandStar?.classList.add('brand-star-pop');
-
-            // Partículas luminosas azuis suaves saindo do nome
-            const qtdParticulas = isTelaCelular() ? 6 : 10;
-            const rect = brandPill.getBoundingClientRect();
-            const centroX = rect.width * 0.56;
-            const centroY = rect.height * 0.5;
-
-            for (let i = 0; i < qtdParticulas; i++) {
-                const spark = document.createElement('span');
-                spark.className = 'brand-spark';
-                const angulo = (Math.PI * 2 * i) / qtdParticulas + (Math.random() * 0.35 - 0.17);
-                const dist = 22 + Math.random() * 18;
-                const tx = Math.cos(angulo) * dist;
-                const ty = Math.sin(angulo) * (dist * 0.72);
-
-                spark.style.left = `${centroX}px`;
-                spark.style.top = `${centroY}px`;
-                spark.style.setProperty('--tx', `${tx.toFixed(1)}px`);
-                spark.style.setProperty('--ty', `${ty.toFixed(1)}px`);
-                if (i % 2 === 1) {
-                    spark.style.background = '#5CE1E6';
-                }
-
-                brandPill.appendChild(spark);
-                setTimeout(() => spark.remove(), 750);
+        function acordarMotor() {
+            if (!rafAtivo) {
+                rafAtivo = true;
+                ultimoTempo = performance.now();
+                requestAnimationFrame(tickMotor);
             }
-
-            setTimeout(() => {
-                brandTitle.classList.remove('brand-title-pop');
-                brandStar?.classList.remove('brand-star-pop');
-            }, 760);
         }
 
         // =========================================================
-        // 3. NAVEGAÇÃO DESLIZANTE + BOING FLUIDO DE LARGURA NOS BOTÕES
+        // 1. TÍTULO "MARLONY.APPS" — EXPLOSÃOZINHA SÓ NO TEXTO AO CLICAR
+        //    (Sem animar a estrela, sem partículas, sem corte no frame 0)
         // =========================================================
-        let slideAtual = 0;
-        const slidesViewport = document.getElementById('slides-viewport');
-        const slidesTrack = document.getElementById('slides-track');
-        const paineis = document.querySelectorAll('.slide-panel');
-        const navPills = document.querySelectorAll('.nav-pill');
-        const totalSlides = paineis.length;
-        const btnPrevSlide = document.getElementById('btn-prev-slide');
-        const btnNextSlide = document.getElementById('btn-next-slide');
-        const pageDots = document.querySelectorAll('#page-dots-bar .page-dot');
-        let slideTransitionTimeout = null;
+        const brandPill = document.getElementById('brand-pill');
+        const brandTitle = document.getElementById('brand-pill-title');
+        const estadoTitulo = {
+            scale: 1,
+            vel: 0,
+            glow: 0,
+            ativo: false
+        };
 
+        function dispararExplosaoTitulo() {
+            // Impulso contínuo a partir da escala atual (zero salto no frame inicial!)
+            estadoTitulo.vel = 3.35;
+            estadoTitulo.glow = 1;
+            estadoTitulo.ativo = true;
+            acordarMotor();
+        }
+
+        function atualizarTituloFrame(dt) {
+            if (!estadoTitulo.ativo || !brandTitle) return false;
+
+            [estadoTitulo.scale, estadoTitulo.vel] = stepBoingSpring(
+                estadoTitulo.scale,
+                estadoTitulo.vel,
+                1,
+                255,
+                18.5,
+                dt
+            );
+            estadoTitulo.glow = damp(estadoTitulo.glow, 0, 6.2, dt);
+
+            const delta = estadoTitulo.scale - 1;
+            const sx = 1 + delta * 1.12;
+            const sy = 1 + delta * 0.92;
+            const brilho = 1 + estadoTitulo.glow * 0.32;
+
+            brandTitle.style.transform = `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+            brandTitle.style.filter = estadoTitulo.glow > 0.01
+                ? `brightness(${brilho.toFixed(3)})`
+                : '';
+
+            if (Math.abs(delta) < 0.0006 && Math.abs(estadoTitulo.vel) < 0.003 && estadoTitulo.glow < 0.008) {
+                estadoTitulo.scale = 1;
+                estadoTitulo.vel = 0;
+                estadoTitulo.glow = 0;
+                estadoTitulo.ativo = false;
+                brandTitle.style.transform = '';
+                brandTitle.style.filter = '';
+                return false;
+            }
+            return true;
+        }
+
+        // =========================================================
+        // 2. BOTÕES DE NAVEGAÇÃO (INÍCIO, APPS, ATUALIZAÇÕES)
+        //    ÚNICOS COM EFEITO BOING! Largura, texto e CORES frame a frame
+        // =========================================================
         const iconesPagina = {
             home: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>',
             apps: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>',
             updates: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>'
         };
 
-        document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
-            const textoOriginal = pill.textContent.trim();
-            if (!textoOriginal) return;
+        const navTabs = [];
 
-            const iconKey = pill.dataset.icon || 'home';
+        document.querySelectorAll('#header-nav-group .nav-tab-btn').forEach((btn, idx) => {
+            const labelText = btn.textContent.trim();
+            const iconKey = btn.dataset.icon || 'home';
+
             const iconWrap = document.createElement('span');
-            iconWrap.className = 'nav-static-icon inline-flex items-center justify-center';
+            iconWrap.className = 'nav-static-icon';
             iconWrap.innerHTML = iconesPagina[iconKey] || iconesPagina.home;
 
-            const labelWrap = document.createElement('span');
-            labelWrap.className = 'nav-expand-label';
+            const labelClip = document.createElement('span');
+            labelClip.className = 'nav-label-clip';
 
-            [...textoOriginal].forEach(char => {
-                const span = document.createElement('span');
-                span.className = 'nav-letter';
-                span.textContent = char === ' ' ? ' ' : char;
-                labelWrap.appendChild(span);
-            });
+            const labelInner = document.createElement('span');
+            labelInner.className = 'nav-label-inner';
+            labelInner.textContent = labelText;
+            labelClip.appendChild(labelInner);
 
-            pill.textContent = '';
-            pill.appendChild(iconWrap);
-            pill.appendChild(labelWrap);
-        });
+            const activeBar = document.createElement('span');
+            activeBar.className = 'nav-active-bar';
 
-        function calcularLargurasNavPills() {
-            const mobile = isTelaCelular();
-            document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
-                const iconEl = pill.querySelector('.nav-static-icon');
-                const labelEl = pill.querySelector('.nav-expand-label');
-                if (!iconEl || !labelEl) return;
+            btn.textContent = '';
+            btn.appendChild(iconWrap);
+            btn.appendChild(labelClip);
+            btn.appendChild(activeBar);
 
-                const prevMax = labelEl.style.maxWidth;
-                labelEl.style.maxWidth = 'none';
-                const labelWidth = Math.ceil(labelEl.scrollWidth);
-                labelEl.style.maxWidth = prevMax;
+            const inicialAtivo = idx === 0;
+            const tabState = {
+                el: btn,
+                slideIdx: parseInt(btn.dataset.navSlide, 10),
+                iconWrap,
+                labelClip,
+                labelInner,
+                activeBar,
+                // Geometria medida
+                collapsedW: 40,
+                expandedW: 100,
+                iconW: 16,
+                borderTotal: 3,
+                collapsedPad: 10.5,
+                expPadL: 15,
+                expPadR: 16,
+                expGap: 7.5,
+                // Expansão com boing (0 = fechado, 1 = aberto)
+                expPos: inicialAtivo ? 1 : 0,
+                expVel: 0,
+                expTarget: inicialAtivo ? 1 : 0,
+                // Cores interpoladas quadro a quadro
+                activeMix: inicialAtivo ? 1 : 0,
+                activeTarget: inicialAtivo ? 1 : 0,
+                hoverMix: 0,
+                hoverTarget: 0,
+                // Escala e puxão com boing exclusivo dessas 3 abas
+                scaleX: 1,
+                scaleY: 1,
+                velSX: 0,
+                velSY: 0,
+                targetSX: 1,
+                targetSY: 1,
+                pullX: 0,
+                pullY: 0,
+                targetPullX: 0,
+                targetPullY: 0,
+                velPX: 0,
+                velPY: 0,
+                pressionado: false,
+                sujo: true
+            };
 
-                const basePx = mobile
-                    ? (16 + 19.2 + 6.8 + 17.6 + 5)
-                    : (14.8 + 16 + 7.4 + 16 + 4);
-                const totalPx = Math.ceil(basePx + labelWidth);
-                pill.style.setProperty('--pill-expanded-w', `${totalPx}px`);
-            });
-        }
-
-        calcularLargurasNavPills();
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(calcularLargurasNavPills);
-        }
-        window.addEventListener('resize', calcularLargurasNavPills);
-
-        function animarLetrasSuave(pill) {
-            document.querySelectorAll('#glass-header nav .nav-pill').forEach(p => {
-                p.classList.toggle('nav-expanded', p === pill);
-            });
-            if (isTelaCelular()) return;
-
-            const letras = pill.querySelectorAll('.nav-letter');
-            letras.forEach((letra, idx) => {
-                setTimeout(() => {
-                    letra.classList.add('letter-pop');
-                    setTimeout(() => letra.classList.remove('letter-pop'), 320);
-                }, idx * 28);
-            });
-        }
-
-        function animarCascataPainel(painel) {
-            const itens = painel.querySelectorAll('.stagger-item');
-            const passo = isTelaCelular() ? 55 : 75;
-            itens.forEach((item, idx) => {
-                item.style.animation = 'none';
-                item.style.setProperty('--stagger-delay', `${idx * passo}ms`);
-                void item.offsetWidth;
-                item.style.animation = '';
-            });
-        }
-
-        if (paineis[0]) animarCascataPainel(paineis[0]);
-
-        function atualizarSetasPagina() {
-            if (btnPrevSlide) {
-                btnPrevSlide.classList.toggle('is-disabled', slideAtual <= 0);
-                btnPrevSlide.setAttribute('aria-disabled', slideAtual <= 0 ? 'true' : 'false');
-            }
-            if (btnNextSlide) {
-                btnNextSlide.classList.toggle('is-disabled', slideAtual >= totalSlides - 1);
-                btnNextSlide.setAttribute('aria-disabled', slideAtual >= totalSlides - 1 ? 'true' : 'false');
-            }
-            pageDots.forEach((dot, idx) => {
-                dot.classList.toggle('is-active', idx === slideAtual);
-            });
-        }
-
-        function irParaSlide(indice) {
-            if (indice < 0 || indice >= totalSlides || indice === slideAtual) return;
-            slideAtual = indice;
-
-            clearTimeout(slideTransitionTimeout);
-            atualizarSetasPagina();
-
-            const painelAlvo = paineis[indice];
-            if (painelAlvo) {
-                painelAlvo.classList.remove('inactive-panel');
-                animarCascataPainel(painelAlvo);
-            }
-
-            slidesTrack.style.transform = `translate3d(-${indice * (100 / totalSlides)}%, 0, 0)`;
-
-            navPills.forEach(pill => {
-                const targetSlide = parseInt(pill.dataset.slide, 10);
-                if (pill.closest('nav')) {
-                    const ativo = targetSlide === indice;
-                    pill.classList.toggle('liquid-glass-active', ativo);
-                    pill.classList.toggle('liquid-glass', !ativo);
-                    pill.classList.toggle('nav-expanded', ativo);
+            btn.addEventListener('pointerenter', (e) => {
+                if (e.pointerType === 'mouse' && !isTelaCelular()) {
+                    tabState.hoverTarget = 1;
+                    tabState.sujo = true;
+                    acordarMotor();
                 }
             });
+
+            btn.addEventListener('pointerleave', () => {
+                tabState.hoverTarget = 0;
+                tabState.sujo = true;
+                acordarMotor();
+            });
+
+            navTabs.push(tabState);
+        });
+
+        function medirNavTabs() {
+            const mobile = isTelaCelular();
+            navTabs.forEach(t => {
+                t.collapsedW = mobile ? 45.6 : 40;
+                t.iconW = mobile ? 19.2 : 16;
+                t.borderTotal = 3;
+                t.collapsedPad = (t.collapsedW - t.borderTotal - t.iconW) / 2;
+                t.expPadL = mobile ? 15.5 : 14.5;
+                t.expPadR = mobile ? 16.5 : 15.5;
+                t.expGap = mobile ? 6.8 : 7.2;
+
+                const labelW = Math.ceil(t.labelInner.getBoundingClientRect().width || t.labelInner.offsetWidth || 48);
+                t.expandedW = Math.ceil(t.borderTotal + t.expPadL + t.iconW + t.expGap + labelW + t.expPadR);
+                t.sujo = true;
+            });
+            acordarMotor();
+        }
+
+        medirNavTabs();
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(medirNavTabs);
+        }
+        window.addEventListener('resize', medirNavTabs);
+
+        function renderizarNavTab(t) {
+            // 1. Largura e espaçamento quadro a quadro (permite leve boing acima de expandedW)
+            const w = Math.max(t.collapsedW - 2, t.collapsedW + (t.expandedW - t.collapsedW) * t.expPos);
+            const tc = clamp(t.expPos, 0, 1);
+            const padL = lerp(t.collapsedPad, t.expPadL, tc);
+            const padR = lerp(t.collapsedPad, t.expPadR, tc);
+            const gap = t.expGap * tc;
+            const availLabel = Math.max(0, w - t.borderTotal - padL - padR - t.iconW - gap);
+
+            t.el.style.width = `${w.toFixed(2)}px`;
+            t.el.style.paddingLeft = `${padL.toFixed(2)}px`;
+            t.el.style.paddingRight = `${padR.toFixed(2)}px`;
+
+            t.labelClip.style.marginLeft = `${gap.toFixed(2)}px`;
+            t.labelClip.style.width = `${availLabel.toFixed(2)}px`;
+
+            const labelOp = clamp((t.expPos - 0.08) / 0.78, 0, 1);
+            t.labelInner.style.opacity = labelOp.toFixed(3);
+            t.labelInner.style.transform = `translate3d(${((1 - tc) * -5.5).toFixed(2)}px, 0, 0)`;
+
+            const iconHoverBoost = (1 - tc) * t.hoverMix * 0.08;
+            const iconScale = 1 + 0.07 * t.expPos + iconHoverBoost;
+            t.iconWrap.style.transform = `scale(${iconScale.toFixed(4)})`;
+
+            // 2. Transformação física (puxão + boing de escala)
+            t.el.style.transform =
+                `translate3d(${t.pullX.toFixed(2)}px, ${t.pullY.toFixed(2)}px, 0) scale(${t.scaleX.toFixed(4)}, ${t.scaleY.toFixed(4)})`;
+
+            // 3. Interpolação de cores quadro a quadro (inativo <-> hover <-> ativo azul)
+            const a = clamp(t.activeMix, 0, 1);
+            const h = clamp(t.hoverMix * (1 - a), 0, 1);
+
+            const r1 = Math.round(lerp(lerp(205, 220, h), 158, a));
+            const g1 = Math.round(lerp(lerp(228, 238, h), 212, a));
+            const b1 = 255;
+            const al1 = lerp(lerp(0.07, 0.14, h), 0.29, a);
+
+            const r2 = Math.round(lerp(lerp(155, 170, h), 77, a));
+            const g2 = Math.round(lerp(lerp(200, 212, h), 163, a));
+            const b2 = 255;
+            const al2 = lerp(lerp(0.025, 0.065, h), 0.15, a);
+
+            const r3 = Math.round(lerp(lerp(190, 205, h), 128, a));
+            const g3 = Math.round(lerp(lerp(222, 232, h), 195, a));
+            const b3 = 255;
+            const al3 = lerp(lerp(0.05, 0.10, h), 0.21, a);
+
+            t.el.style.background =
+                `linear-gradient(168deg, rgba(${r1},${g1},${b1},${al1.toFixed(3)}) 0%, rgba(${r2},${g2},${b2},${al2.toFixed(3)}) 52%, rgba(${r3},${g3},${b3},${al3.toFixed(3)}) 100%)`;
+
+            const bAlpha = lerp(lerp(0.14, 0.28, h), 0.45, a);
+            const btAlpha = lerp(lerp(0.26, 0.44, h), 0.68, a);
+            t.el.style.borderColor = `rgba(180, 220, 255, ${bAlpha.toFixed(3)})`;
+            t.el.style.borderTopColor = `rgba(240, 249, 255, ${btAlpha.toFixed(3)})`;
+
+            const tr = Math.round(lerp(lerp(182, 232, h), 255, a));
+            const tg = Math.round(lerp(lerp(199, 241, h), 255, a));
+            const tb = Math.round(lerp(lerp(222, 252, h), 255, a));
+            t.el.style.color = `rgb(${tr}, ${tg}, ${tb})`;
+
+            const shAlpha = lerp(0, 0.62, a);
+            const inAlpha = lerp(lerp(0.16, 0.26, h), 0.46, a);
+            t.el.style.boxShadow =
+                `0 10px 24px -6px rgba(4, 12, 28, ${shAlpha.toFixed(3)}), inset 0 2px 3.5px rgba(255, 255, 255, ${inAlpha.toFixed(3)})`;
+
+            t.activeBar.style.opacity = a.toFixed(3);
+            t.activeBar.style.transform = `scaleX(${(0.35 + 0.65 * a).toFixed(3)})`;
+        }
+
+        function atualizarNavTabsFrame(dt) {
+            let algumMovendo = false;
+
+            for (let i = 0; i < navTabs.length; i++) {
+                const t = navTabs[i];
+
+                // Mola com boing suave para expandir, amortecimento mais firme para fechar
+                const abrindo = t.expTarget > 0.5;
+                const stiffW = abrindo ? 195 : 220;
+                const dampW = abrindo ? 16.2 : 24.5;
+                [t.expPos, t.expVel] = stepBoingSpring(t.expPos, t.expVel, t.expTarget, stiffW, dampW, dt);
+
+                // Mola com boing de largura/escala dessas 3 abas
+                [t.scaleX, t.velSX] = stepBoingSpring(t.scaleX, t.velSX, t.targetSX, 245, 17.5, dt);
+                [t.scaleY, t.velSY] = stepBoingSpring(t.scaleY, t.velSY, t.targetSY, 245, 17.5, dt);
+
+                if (t.pressionado) {
+                    t.pullX = damp(t.pullX, t.targetPullX, 18, dt);
+                    t.pullY = damp(t.pullY, t.targetPullY, 18, dt);
+                    t.velPX = 0;
+                    t.velPY = 0;
+                } else {
+                    [t.pullX, t.velPX] = stepBoingSpring(t.pullX, t.velPX, 0, 230, 18, dt);
+                    [t.pullY, t.velPY] = stepBoingSpring(t.pullY, t.velPY, 0, 230, 18, dt);
+                }
+
+                // Cores quadro a quadro
+                t.activeMix = damp(t.activeMix, t.activeTarget, 9.5, dt);
+                t.hoverMix = damp(t.hoverMix, t.hoverTarget, 11, dt);
+
+                const parado =
+                    !t.pressionado &&
+                    Math.abs(t.expPos - t.expTarget) < 0.0007 &&
+                    Math.abs(t.expVel) < 0.002 &&
+                    Math.abs(t.scaleX - t.targetSX) < 0.0006 &&
+                    Math.abs(t.scaleY - t.targetSY) < 0.0006 &&
+                    Math.abs(t.velSX) < 0.002 &&
+                    Math.abs(t.velSY) < 0.002 &&
+                    Math.abs(t.pullX) < 0.02 &&
+                    Math.abs(t.pullY) < 0.02 &&
+                    Math.abs(t.activeMix - t.activeTarget) < 0.001 &&
+                    Math.abs(t.hoverMix - t.hoverTarget) < 0.001;
+
+                if (!parado || t.sujo) {
+                    if (parado) {
+                        t.expPos = t.expTarget;
+                        t.expVel = 0;
+                        t.scaleX = t.targetSX;
+                        t.scaleY = t.targetSY;
+                        t.pullX = 0;
+                        t.pullY = 0;
+                        t.activeMix = t.activeTarget;
+                        t.hoverMix = t.hoverTarget;
+                        t.sujo = false;
+                    } else {
+                        algumMovendo = true;
+                    }
+                    renderizarNavTab(t);
+                }
+            }
+
+            return algumMovendo;
+        }
+
+        // =========================================================
+        // 3. DEMAIS BOTÕES E CARTÕES (.g-press) — SÓ EFEITO DE PRESSIONAR!
+        //    (Zero boing! Pressionar, puxar e cores 100% quadro a quadro)
+        // =========================================================
+        const pressItems = new Map();
+
+        document.querySelectorAll('.g-press').forEach((el) => {
+            const ehPilula = el.hasAttribute('data-pull-pill') || el.matches('button, a');
+            const ehDownload = el.classList.contains('apk-btn');
+            const ehSoon = el.classList.contains('apk-btn-soon');
+            const ehLiquid = el.classList.contains('liquid-glass') || el.classList.contains('liquid-glass-badge');
+            const ehShortcut = el.classList.contains('shortcut-card');
+            const setaAtalho = ehShortcut ? el.querySelector('.shortcut-arrow') : null;
+
+            const st = {
+                el,
+                ehPilula,
+                ehDownload,
+                ehSoon,
+                ehLiquid,
+                ehShortcut,
+                setaAtalho,
+                // Estado contínuo sem boing
+                pressMix: 0,
+                pressTarget: 0,
+                hoverMix: 0,
+                hoverTarget: 0,
+                // Download específico (iluminação e estado baixando frame a frame)
+                dlMix: 0,
+                dlTarget: 0,
+                progWidth: 0,
+                progAlpha: 0,
+                progAtivo: false,
+                progEncerrando: false,
+                progEl: ehDownload ? el.querySelector('.apk-progress') : null,
+                arrowEl: ehDownload ? el.querySelector('.dl-arrow') : null,
+                contentEl: ehDownload ? el.querySelector('.btn-content') : null,
+                contentAlpha: 1,
+                contentAlphaTarget: 1,
+                contentOffsetY: 0,
+                contentOffsetTarget: 0,
+                // Puxão estilo iPhone (criticamente amortecido na volta — zero boing!)
+                pullX: 0,
+                pullY: 0,
+                velX: 0,
+                velY: 0,
+                targetX: 0,
+                targetY: 0,
+                stretchX: 0,
+                stretchY: 0,
+                targetStretchX: 0,
+                targetStretchY: 0,
+                pressionado: false,
+                sujo: ehDownload
+            };
+
+            el.addEventListener('pointerenter', (e) => {
+                if (e.pointerType === 'mouse' && !isTelaCelular()) {
+                    st.hoverTarget = 1;
+                    st.sujo = true;
+                    acordarMotor();
+                }
+            });
+
+            el.addEventListener('pointerleave', () => {
+                st.hoverTarget = 0;
+                st.sujo = true;
+                acordarMotor();
+            });
+
+            pressItems.set(el, st);
+        });
+
+        function renderizarBotaoDownload(st) {
+            const h = clamp(st.hoverMix, 0, 1);
+            const p = clamp(st.pressMix, 0, 1);
+            const d = clamp(st.dlMix, 0, 1);
+
+            // Iluminação uniforme e macia no hover (sem faixa passando!) + escurecimento sutil ao pressionar
+            let r1 = lerp(82, 126, h);
+            let g1 = lerp(168, 198, h);
+            let b1 = 255;
+
+            let r2 = lerp(43, 74, h);
+            let g2 = lerp(125, 156, h);
+            let b2 = lerp(240, 255, h);
+
+            let r3 = lerp(31, 52, h);
+            let g3 = lerp(102, 128, h);
+            let b3 = lerp(209, 242, h);
+
+            // Mistura suave com tom ciano quando está baixando
+            r1 = lerp(r1, 88, d);  g1 = lerp(g1, 214, d); b1 = lerp(b1, 248, d);
+            r2 = lerp(r2, 56, d);  g2 = lerp(g2, 189, d); b2 = lerp(b2, 248, d);
+            r3 = lerp(r3, 38, d);  g3 = lerp(g3, 162, d); b3 = lerp(b3, 226, d);
+
+            // Leve compressão de tom ao apertar
+            const pressDim = 1 - p * 0.09;
+            r1 = Math.round(r1 * pressDim); g1 = Math.round(g1 * pressDim); b1 = Math.round(b1 * pressDim);
+            r2 = Math.round(r2 * pressDim); g2 = Math.round(g2 * pressDim); b2 = Math.round(b2 * pressDim);
+            r3 = Math.round(r3 * pressDim); g3 = Math.round(g3 * pressDim); b3 = Math.round(b3 * pressDim);
+
+            st.el.style.background =
+                `linear-gradient(168deg, rgb(${r1},${g1},${b1}) 0%, rgb(${r2},${g2},${b2}) 54%, rgb(${r3},${g3},${b3}) 100%)`;
+
+            const bAlpha = lerp(0.42, 0.72, h) * (1 - p * 0.15);
+            const btAlpha = lerp(0.70, 0.94, h) * (1 - p * 0.25);
+            st.el.style.borderColor = `rgba(215, 238, 255, ${bAlpha.toFixed(3)})`;
+            st.el.style.borderTopColor = `rgba(255, 255, 255, ${btAlpha.toFixed(3)})`;
+
+            // Halo de iluminação externa + borda 3D que afunda ao pressionar
+            const lipY = lerp(3, 0.4, p);
+            const glowSpread = lerp(0, 18, h) * (1 - p * 0.4);
+            const glowAlpha = lerp(0, 0.38, h) * (1 - p * 0.35);
+            const dropAlpha = lerp(0.48, 0.68, h) * (1 - p * 0.3);
+            const dropY = lerp(11, 4, p);
+            const dropBlur = lerp(26, 14, p);
+            const inTopAlpha = lerp(0.44, 0.64, h) * (1 - p * 0.55);
+            const pressInsetAlpha = p * 0.38;
+
+            st.el.style.boxShadow =
+                `0 ${dropY.toFixed(1)}px ${dropBlur.toFixed(1)}px -6px rgba(49, 136, 248, ${dropAlpha.toFixed(3)}), ` +
+                `0 0 ${glowSpread.toFixed(1)}px 0px rgba(105, 184, 255, ${glowAlpha.toFixed(3)}), ` +
+                `0 ${lipY.toFixed(2)}px 0 0 rgba(16, 52, 114, 0.88), ` +
+                `inset 0 2px 3.5px rgba(255, 255, 255, ${inTopAlpha.toFixed(3)}), ` +
+                `inset 0 3px 7px rgba(8, 28, 68, ${pressInsetAlpha.toFixed(3)}), ` +
+                `inset 0 -3px 6px rgba(10, 36, 84, ${(0.3 * (1 - p * 0.5)).toFixed(3)})`;
+
+            if (st.arrowEl) {
+                const arrowY = h * 1.8 * (1 - d);
+                st.arrowEl.style.transform = `translate3d(0, ${arrowY.toFixed(2)}px, 0)`;
+            }
+
+            if (st.contentEl) {
+                st.contentEl.style.opacity = st.contentAlpha.toFixed(3);
+                st.contentEl.style.transform = `translate3d(0, ${st.contentOffsetY.toFixed(2)}px, 0)`;
+            }
+
+            if (st.progEl) {
+                st.progEl.style.width = `${st.progWidth.toFixed(2)}%`;
+                st.progEl.style.opacity = st.progAlpha.toFixed(3);
+            }
+        }
+
+        function renderizarPressItem(st) {
+            const p = clamp(st.pressMix, 0, 1);
+            const h = clamp(st.hoverMix, 0, 1);
+
+            // Escala e afundamento de pressionar (SEM overshoot/boing!)
+            let pressScale, pressOffsetY;
+            if (st.ehDownload || st.ehSoon) {
+                pressScale = 1 - 0.042 * p;
+                pressOffsetY = 2.0 * p;
+            } else if (st.ehPilula) {
+                pressScale = 1 - 0.032 * p;
+                pressOffsetY = 1.1 * p;
+            } else {
+                pressScale = 1 - 0.012 * p;
+                pressOffsetY = 0.8 * p;
+            }
+
+            const sx = pressScale + st.stretchX;
+            const sy = pressScale + st.stretchY;
+            const tx = st.pullX;
+            const ty = st.pullY + pressOffsetY;
+
+            if (Math.abs(tx) < 0.01 && Math.abs(ty) < 0.01 && Math.abs(sx - 1) < 0.0004 && Math.abs(sy - 1) < 0.0004) {
+                st.el.style.transform = '';
+            } else {
+                st.el.style.transform =
+                    `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+            }
+
+            // Cores quadro a quadro para cada tipo de botão/cartão
+            if (st.ehDownload) {
+                renderizarBotaoDownload(st);
+            } else if (st.ehSoon) {
+                st.el.style.setProperty('--soon-a1', lerp(0.10, 0.15, h).toFixed(3));
+                st.el.style.setProperty('--soon-a2', lerp(0.04, 0.08, h).toFixed(3));
+                st.el.style.setProperty('--soon-b', lerp(0.16, 0.36, Math.max(h, p)).toFixed(3));
+                st.el.style.setProperty('--soon-bt', lerp(0.30, 0.46, h).toFixed(3));
+                const cr = Math.round(lerp(158, 240, h));
+                const cg = Math.round(lerp(176, 246, h));
+                const cb = Math.round(lerp(201, 252, h));
+                st.el.style.color = `rgb(${cr}, ${cg}, ${cb})`;
+            } else if (st.ehLiquid) {
+                const isBadge = st.el.classList.contains('liquid-glass-badge');
+                const baseA1 = isBadge ? 0.16 : 0.14;
+                const baseA2 = isBadge ? 0.06 : 0.05;
+                const baseA3 = isBadge ? 0.11 : 0.09;
+                const baseB  = isBadge ? 0.24 : 0.19;
+                const baseBT = isBadge ? 0.48 : 0.44;
+                const lift = Math.max(h * 0.75, p);
+
+                st.el.style.setProperty('--lg-a1', lerp(baseA1, baseA1 + 0.045, lift).toFixed(3));
+                st.el.style.setProperty('--lg-a2', lerp(baseA2, baseA2 + 0.025, lift).toFixed(3));
+                st.el.style.setProperty('--lg-a3', lerp(baseA3, baseA3 + 0.035, lift).toFixed(3));
+                st.el.style.setProperty('--lg-b',  lerp(baseB, 0.38, lift).toFixed(3));
+                st.el.style.setProperty('--lg-bt', lerp(baseBT, 0.64, lift).toFixed(3));
+                st.el.style.setProperty('--lg-in', lerp(0.32, 0.44, lift).toFixed(3));
+                st.el.style.setProperty('--caustic-op', lerp(0.34, 0.72, lift).toFixed(3));
+                st.el.style.setProperty('--caustic-inset', `${lerp(16, 10, lift).toFixed(1)}%`);
+            }
+
+            if (st.setaAtalho) {
+                const arrowX = h * 3.5;
+                st.setaAtalho.style.transform = `translate3d(${arrowX.toFixed(2)}px, 0, 0)`;
+                st.setaAtalho.style.borderColor = `rgba(140, 200, 255, ${lerp(0.24, 0.54, h).toFixed(3)})`;
+                const ar = Math.round(lerp(242, 124, h));
+                const ag = Math.round(lerp(246, 192, h));
+                const ab = Math.round(lerp(252, 255, h));
+                st.setaAtalho.style.color = `rgb(${ar}, ${ag}, ${ab})`;
+            }
+        }
+
+        function atualizarPressItemsFrame(dt) {
+            let algumMovendo = false;
+
+            pressItems.forEach((st) => {
+                // Pressionar rápido e macio na descida, retorno macio SEM boing na subida
+                const velPress = st.pressTarget > st.pressMix ? 22 : 12;
+                st.pressMix = damp(st.pressMix, st.pressTarget, velPress, dt);
+                st.hoverMix = damp(st.hoverMix, st.hoverTarget, 10, dt);
+
+                if (st.pressionado) {
+                    st.pullX = damp(st.pullX, st.targetX, 18, dt);
+                    st.pullY = damp(st.pullY, st.targetY, 18, dt);
+                    st.velX = 0;
+                    st.velY = 0;
+                } else {
+                    // Mola criticamente amortecida (omega=18): volta macio para 0 SEM nenhum boing!
+                    [st.pullX, st.velX] = stepCriticallyDamped(st.pullX, st.velX, 0, 18, dt);
+                    [st.pullY, st.velY] = stepCriticallyDamped(st.pullY, st.velY, 0, 18, dt);
+                }
+
+                st.stretchX = damp(st.stretchX, st.pressionado ? st.targetStretchX : 0, 15, dt);
+                st.stretchY = damp(st.stretchY, st.pressionado ? st.targetStretchY : 0, 15, dt);
+
+                // Animação quadro a quadro do botão de download (progresso e texto)
+                let dlAtivo = false;
+                if (st.ehDownload) {
+                    st.dlMix = damp(st.dlMix, st.dlTarget, 7.5, dt);
+                    st.contentAlpha = damp(st.contentAlpha, st.contentAlphaTarget, 16, dt);
+                    st.contentOffsetY = damp(st.contentOffsetY, st.contentOffsetTarget, 16, dt);
+
+                    if (st.progAtivo) {
+                        st.progAlpha = damp(st.progAlpha, 0.95, 10, dt);
+                        // Avança suavemente até 100% em ~3.1s
+                        st.progWidth = clamp(st.progWidth + (105 - st.progWidth) * 1.15 * dt, 0, 100);
+                        dlAtivo = true;
+                    } else if (st.progEncerrando) {
+                        st.progAlpha = damp(st.progAlpha, 0, 9, dt);
+                        if (st.progAlpha < 0.008) {
+                            st.progAlpha = 0;
+                            st.progWidth = 0;
+                            st.progEncerrando = false;
+                        } else {
+                            dlAtivo = true;
+                        }
+                    }
+
+                    if (
+                        Math.abs(st.dlMix - st.dlTarget) > 0.001 ||
+                        Math.abs(st.contentAlpha - st.contentAlphaTarget) > 0.002
+                    ) {
+                        dlAtivo = true;
+                    }
+                }
+
+                const parado =
+                    !st.pressionado &&
+                    !dlAtivo &&
+                    Math.abs(st.pressMix - st.pressTarget) < 0.0008 &&
+                    Math.abs(st.hoverMix - st.hoverTarget) < 0.001 &&
+                    Math.abs(st.pullX) < 0.02 &&
+                    Math.abs(st.pullY) < 0.02 &&
+                    Math.abs(st.stretchX) < 0.0004 &&
+                    Math.abs(st.stretchY) < 0.0004;
+
+                if (!parado || st.sujo) {
+                    if (parado) {
+                        st.pressMix = st.pressTarget;
+                        st.hoverMix = st.hoverTarget;
+                        st.pullX = 0;
+                        st.pullY = 0;
+                        st.velX = 0;
+                        st.velY = 0;
+                        st.stretchX = 0;
+                        st.stretchY = 0;
+                        if (st.ehDownload) {
+                            st.dlMix = st.dlTarget;
+                            st.contentAlpha = st.contentAlphaTarget;
+                            st.contentOffsetY = st.contentOffsetTarget;
+                        }
+                        st.sujo = false;
+                    } else {
+                        algumMovendo = true;
+                    }
+                    renderizarPressItem(st);
+                }
+            });
+
+            return algumMovendo;
+        }
+
+        // =========================================================
+        // 4. INTERAÇÃO DE PONTEIRO (PRESS + PUXAR LIQUID GLASS iPHONE)
+        // =========================================================
+        let gestaoAtiva = null; // { tipo: 'nav' | 'press', state, el, origemX, origemY, arrastou }
+
+        document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+            // Caso A: Um dos 3 botões de navegação (com boing)
+            const navBtn = e.target.closest('#header-nav-group .nav-tab-btn');
+            if (navBtn) {
+                const tabState = navTabs.find(t => t.el === navBtn);
+                if (!tabState) return;
+                tabState.pressionado = true;
+                tabState.targetSX = 0.94;
+                tabState.targetSY = 0.93;
+                tabState.targetPullX = 0;
+                tabState.targetPullY = 1.0;
+                gestaoAtiva = {
+                    tipo: 'nav',
+                    state: tabState,
+                    el: navBtn,
+                    origemX: e.clientX,
+                    origemY: e.clientY,
+                    arrastou: false
+                };
+                acordarMotor();
+                return;
+            }
+
+            // Caso B: Qualquer outro elemento .g-press (apenas pressionar, sem boing)
+            const pressEl = e.target.closest('.g-press');
+            if (!pressEl) return;
+            const st = pressItems.get(pressEl);
+            if (!st) return;
+
+            if (isTelaCelular() && !st.ehPilula) return;
+
+            st.pressionado = true;
+            st.pressTarget = 1;
+            st.targetX = 0;
+            st.targetY = 0;
+            st.targetStretchX = 0;
+            st.targetStretchY = 0;
+
+            gestaoAtiva = {
+                tipo: 'press',
+                state: st,
+                el: pressEl,
+                origemX: e.clientX,
+                origemY: e.clientY,
+                arrastou: false
+            };
+            acordarMotor();
+        }, { passive: true });
+
+        // =========================================================
+        // 5. REFLEXO PEQUENO DO MOUSE NOS VIDROS + CAPA 3D QUADRO A QUADRO
+        // =========================================================
+        let mouseX = -9999;
+        let mouseY = -9999;
+        let mouseMovido = false;
+
+        const vidrosRefracao = [...document.querySelectorAll('.liquid-glass')].map(el => ({
+            el,
+            op: 0,
+            opTarget: 0,
+            mx: 0,
+            my: 0,
+            inicializado: false
+        }));
+
+        const heroCoverTilt = document.getElementById('hero-cover-tilt');
+        const heroCoverImg = document.getElementById('hero-cover-img');
+        const estadoCapa3D = {
+            rx: 0, ry: 0,
+            targetRX: 0, targetRY: 0,
+            glareOp: 0, glareTarget: 0,
+            imgScale: 1, imgScaleTarget: 1,
+            borderAlpha: 0.22, borderTarget: 0.22,
+            gx: 50, gy: 35
+        };
+
+        function avaliarPosicaoMouse() {
+            mouseMovido = false;
+            if (isTelaCelular()) return;
+
+            for (let i = 0; i < vidrosRefracao.length; i++) {
+                const v = vidrosRefracao[i];
+                if (v.el.offsetParent === null) {
+                    v.opTarget = 0;
+                    continue;
+                }
+                const rect = v.el.getBoundingClientRect();
+                const dentro =
+                    mouseX >= rect.left - 18 && mouseX <= rect.right + 18 &&
+                    mouseY >= rect.top - 16 && mouseY <= rect.bottom + 18;
+
+                if (dentro) {
+                    const lx = mouseX - rect.left;
+                    const ly = mouseY - rect.top;
+                    if (!v.inicializado) {
+                        v.mx = lx;
+                        v.my = ly;
+                        v.inicializado = true;
+                    } else {
+                        v.mx = lx;
+                        v.my = ly;
+                    }
+                    v.opTarget = 1;
+                } else {
+                    v.opTarget = 0;
+                }
+            }
+
+            if (heroCoverTilt && slideAtual === 0) {
+                const rect = heroCoverTilt.getBoundingClientRect();
+                const dentro =
+                    mouseX >= rect.left && mouseX <= rect.right &&
+                    mouseY >= rect.top && mouseY <= rect.bottom;
+
+                if (dentro) {
+                    const nx = ((mouseX - rect.left) / rect.width) - 0.5;
+                    const ny = ((mouseY - rect.top) / rect.height) - 0.5;
+                    estadoCapa3D.targetRY = nx * 8.5;
+                    estadoCapa3D.targetRX = -ny * 7.0;
+                    estadoCapa3D.glareTarget = 1;
+                    estadoCapa3D.imgScaleTarget = 1.024;
+                    estadoCapa3D.borderTarget = 0.38;
+                    estadoCapa3D.gx = mouseX - rect.left;
+                    estadoCapa3D.gy = mouseY - rect.top;
+                } else {
+                    estadoCapa3D.targetRY = 0;
+                    estadoCapa3D.targetRX = 0;
+                    estadoCapa3D.glareTarget = 0;
+                    estadoCapa3D.imgScaleTarget = 1;
+                    estadoCapa3D.borderTarget = 0.22;
+                }
+            }
+        }
+
+        function atualizarVidrosECapaFrame(dt) {
+            if (mouseMovido) avaliarPosicaoMouse();
+            let movendo = false;
+
+            for (let i = 0; i < vidrosRefracao.length; i++) {
+                const v = vidrosRefracao[i];
+                if (Math.abs(v.op - v.opTarget) > 0.002 || v.opTarget > 0) {
+                    v.op = damp(v.op, v.opTarget, 10, dt);
+                    v.el.style.setProperty('--mx', `${v.mx.toFixed(1)}px`);
+                    v.el.style.setProperty('--my', `${v.my.toFixed(1)}px`);
+                    v.el.style.setProperty('--glare-op', v.op.toFixed(3));
+                    if (Math.abs(v.op - v.opTarget) > 0.002) movendo = true;
+                }
+            }
+
+            if (heroCoverTilt) {
+                estadoCapa3D.rx = damp(estadoCapa3D.rx, estadoCapa3D.targetRX, 9.5, dt);
+                estadoCapa3D.ry = damp(estadoCapa3D.ry, estadoCapa3D.targetRY, 9.5, dt);
+                estadoCapa3D.glareOp = damp(estadoCapa3D.glareOp, estadoCapa3D.glareTarget, 8, dt);
+                estadoCapa3D.imgScale = damp(estadoCapa3D.imgScale, estadoCapa3D.imgScaleTarget, 7, dt);
+                estadoCapa3D.borderAlpha = damp(estadoCapa3D.borderAlpha, estadoCapa3D.borderTarget, 8, dt);
+
+                const ativo =
+                    Math.abs(estadoCapa3D.rx - estadoCapa3D.targetRX) > 0.01 ||
+                    Math.abs(estadoCapa3D.ry - estadoCapa3D.targetRY) > 0.01 ||
+                    Math.abs(estadoCapa3D.glareOp - estadoCapa3D.glareTarget) > 0.002 ||
+                    Math.abs(estadoCapa3D.imgScale - estadoCapa3D.imgScaleTarget) > 0.0005;
+
+                if (ativo) {
+                    movendo = true;
+                    heroCoverTilt.style.setProperty('--rx', `${estadoCapa3D.rx.toFixed(2)}deg`);
+                    heroCoverTilt.style.setProperty('--ry', `${estadoCapa3D.ry.toFixed(2)}deg`);
+                    heroCoverTilt.style.setProperty('--gx', `${estadoCapa3D.gx.toFixed(0)}px`);
+                    heroCoverTilt.style.setProperty('--gy', `${estadoCapa3D.gy.toFixed(0)}px`);
+                    heroCoverTilt.style.setProperty('--cover-glare', estadoCapa3D.glareOp.toFixed(3));
+                    heroCoverTilt.style.setProperty('--cover-b', estadoCapa3D.borderAlpha.toFixed(3));
+                    if (heroCoverImg) {
+                        heroCoverImg.style.transform = `scale(${estadoCapa3D.imgScale.toFixed(4)})`;
+                    }
+                }
+            }
+
+            return movendo;
+        }
+
+        document.addEventListener('pointermove', (e) => {
+            if (gestaoAtiva) {
+                const dx = e.clientX - gestaoAtiva.origemX;
+                const dy = e.clientY - gestaoAtiva.origemY;
+
+                if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+                    gestaoAtiva.arrastou = true;
+                }
+
+                if (gestaoAtiva.tipo === 'nav') {
+                    const t = gestaoAtiva.state;
+                    const px = amortecerElastico(dx, 12, 68);
+                    const py = amortecerElastico(dy, 9.5, 68);
+                    const sx = (Math.abs(px) / 12) * 0.048;
+                    const sy = (Math.abs(py) / 9.5) * 0.045;
+                    t.targetPullX = px;
+                    t.targetPullY = py + 0.8;
+                    t.targetSX = 0.945 + sx - sy * 0.25;
+                    t.targetSY = 0.935 + sy - sx * 0.25;
+                } else {
+                    const st = gestaoAtiva.state;
+                    const maxX = st.ehPilula ? 12 : 6;
+                    const maxY = st.ehPilula ? 9.5 : 5;
+                    const rig = st.ehPilula ? 72 : 95;
+                    const px = amortecerElastico(dx, maxX, rig);
+                    const py = amortecerElastico(dy, maxY, rig);
+                    const maxStr = st.ehPilula ? 0.036 : 0.012;
+                    const strX = (Math.abs(px) / maxX) * maxStr;
+                    const strY = (Math.abs(py) / maxY) * maxStr;
+                    st.targetX = px;
+                    st.targetY = py;
+                    st.targetStretchX = strX - strY * 0.28;
+                    st.targetStretchY = strY - strX * 0.28;
+                }
+                acordarMotor();
+            }
+
+            if (e.pointerType === 'mouse' && !isTelaCelular()) {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                mouseMovido = true;
+                acordarMotor();
+            }
+        }, { passive: true });
+
+        function finalizarPonteiro() {
+            if (!gestaoAtiva) return;
+            const g = gestaoAtiva;
+            gestaoAtiva = null;
+
+            if (g.tipo === 'nav') {
+                const t = g.state;
+                t.pressionado = false;
+                t.targetSX = 1;
+                t.targetSY = 1;
+                t.targetPullX = 0;
+                t.targetPullY = 0;
+                // Impulso horizontal suave de boing EXCLUSIVO dos 3 botões de navegação!
+                t.velSX += 1.45;
+                t.velSY -= 0.35;
+            } else {
+                const st = g.state;
+                st.pressionado = false;
+                st.pressTarget = 0;
+                st.targetX = 0;
+                st.targetY = 0;
+                st.targetStretchX = 0;
+                st.targetStretchY = 0;
+            }
+
+            acordarMotor();
+
+            if (g.arrastou) {
+                const cancelarClique = (ev) => {
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                };
+                g.el.addEventListener('click', cancelarClique, { capture: true, once: true });
+                setTimeout(() => {
+                    g.el.removeEventListener('click', cancelarClique, { capture: true });
+                }, 70);
+            }
+        }
+
+        document.addEventListener('pointerup', finalizarPonteiro);
+        document.addEventListener('pointercancel', finalizarPonteiro);
+
+        // =========================================================
+        // 6. TRANSIÇÃO DE ABAS, PONTINHOS, SETAS E MODAL QUADRO A QUADRO
+        // =========================================================
+        let slideAtual = 0;
+        const slidesViewport = document.getElementById('slides-viewport');
+        const slidesTrack = document.getElementById('slides-track');
+        const paineis = [...document.querySelectorAll('.slide-panel')];
+        const totalSlides = paineis.length;
+        const btnPrevSlide = document.getElementById('btn-prev-slide');
+        const btnNextSlide = document.getElementById('btn-next-slide');
+
+        const estadoSlides = {
+            pos: 0,
+            vel: 0,
+            target: 0
+        };
+
+        const dotsState = [...document.querySelectorAll('#page-dots-bar .page-dot')].map((el, idx) => ({
+            el,
+            idx,
+            mix: idx === 0 ? 1 : 0,
+            target: idx === 0 ? 1 : 0,
+            hoverMix: 0,
+            hoverTarget: 0,
+            sujo: true
+        }));
+
+        dotsState.forEach(d => {
+            d.el.addEventListener('pointerenter', (e) => {
+                if (e.pointerType === 'mouse' && !isTelaCelular()) {
+                    d.hoverTarget = 1;
+                    acordarMotor();
+                }
+            });
+            d.el.addEventListener('pointerleave', () => {
+                d.hoverTarget = 0;
+                acordarMotor();
+            });
+            d.el.addEventListener('click', () => irParaSlide(d.idx));
+        });
+
+        const estadoSetas = {
+            prevOp: 0.2,
+            prevScale: 0.9,
+            nextOp: 1,
+            nextScale: 1,
+            sujo: true
+        };
+
+        function irParaSlide(indice) {
+            if (indice < 0 || indice >= totalSlides) return;
+
+            // Mesmo clicando na aba já ativa, o botão da aba ganha seu boing fluido
+            navTabs.forEach((t, idx) => {
+                const ehAlvo = idx === indice;
+                t.expTarget = ehAlvo ? 1 : 0;
+                t.activeTarget = ehAlvo ? 1 : 0;
+                if (ehAlvo && indice === slideAtual) {
+                    t.expVel += 1.2;
+                }
+            });
+
+            if (indice === slideAtual) {
+                acordarMotor();
+                return;
+            }
+
+            slideAtual = indice;
+            estadoSlides.target = indice;
+
+            // Revela o painel destino antes de deslizar (sem resetar nem cortar o que já está na tela)
+            paineis[indice].classList.remove('inactive-panel');
+
+            dotsState.forEach((d, idx) => {
+                d.target = idx === indice ? 1 : 0;
+            });
+
+            if (btnPrevSlide) {
+                const desativado = slideAtual <= 0;
+                btnPrevSlide.classList.toggle('is-disabled', desativado);
+                btnPrevSlide.setAttribute('aria-disabled', desativado ? 'true' : 'false');
+            }
+            if (btnNextSlide) {
+                const desativado = slideAtual >= totalSlides - 1;
+                btnNextSlide.classList.toggle('is-disabled', desativado);
+                btnNextSlide.setAttribute('aria-disabled', desativado ? 'true' : 'false');
+            }
 
             if (window.scrollY > 8) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
 
-            const duracao = isTelaCelular() ? 630 : 880;
-            slideTransitionTimeout = setTimeout(() => {
-                paineis.forEach((painel, idx) => {
-                    if (idx !== slideAtual) {
-                        painel.classList.add('inactive-panel');
+            acordarMotor();
+        }
+
+        function atualizarSlidesEDotsFrame(dt) {
+            let movendo = false;
+
+            // Deslize lateral criticamente amortecido (fluidez contínua mesmo trocando de aba no meio!)
+            const omegaSlide = isTelaCelular() ? 11.5 : 9.2;
+            [estadoSlides.pos, estadoSlides.vel] = stepCriticallyDamped(
+                estadoSlides.pos,
+                estadoSlides.vel,
+                estadoSlides.target,
+                omegaSlide,
+                dt
+            );
+
+            const distSlide = Math.abs(estadoSlides.pos - estadoSlides.target);
+            if (distSlide > 0.0004 || Math.abs(estadoSlides.vel) > 0.001) {
+                movendo = true;
+                const pct = -(estadoSlides.pos * (100 / totalSlides));
+                slidesTrack.style.transform = `translate3d(${pct.toFixed(4)}%, 0, 0)`;
+
+                // Opacidade contínua de cada painel baseada na distância da câmera
+                for (let i = 0; i < paineis.length; i++) {
+                    const p = paineis[i];
+                    const distPainel = Math.abs(estadoSlides.pos - i);
+                    if (distPainel < 1.05) {
+                        if (p.classList.contains('inactive-panel')) {
+                            p.classList.remove('inactive-panel');
+                        }
+                        const op = clamp(1 - distPainel * 0.55, 0.25, 1);
+                        p.style.opacity = op.toFixed(3);
                     }
-                });
-            }, duracao);
+                }
+            } else {
+                estadoSlides.pos = estadoSlides.target;
+                estadoSlides.vel = 0;
+                const pct = -(estadoSlides.target * (100 / totalSlides));
+                slidesTrack.style.transform = `translate3d(${pct.toFixed(4)}%, 0, 0)`;
+
+                for (let i = 0; i < paineis.length; i++) {
+                    const p = paineis[i];
+                    if (i === slideAtual) {
+                        p.style.opacity = '1';
+                    } else if (!p.classList.contains('inactive-panel')) {
+                        p.classList.add('inactive-panel');
+                    }
+                }
+            }
+
+            // Pontinhos inferiores quadro a quadro (sem boing)
+            for (let i = 0; i < dotsState.length; i++) {
+                const d = dotsState[i];
+                d.mix = damp(d.mix, d.target, 10, dt);
+                d.hoverMix = damp(d.hoverMix, d.hoverTarget, 11, dt);
+
+                const parado =
+                    Math.abs(d.mix - d.target) < 0.001 &&
+                    Math.abs(d.hoverMix - d.hoverTarget) < 0.001;
+
+                if (!parado || d.sujo) {
+                    if (parado) {
+                        d.mix = d.target;
+                        d.hoverMix = d.hoverTarget;
+                        d.sujo = false;
+                    } else {
+                        movendo = true;
+                    }
+
+                    const w = lerp(8, 28, d.mix);
+                    const r = Math.round(lerp(200, 77, d.mix));
+                    const g = Math.round(lerp(226, 163, d.mix));
+                    const b = 255;
+                    const alpha = lerp(lerp(0.28, 0.58, d.hoverMix), 1, d.mix);
+
+                    d.el.style.width = `${w.toFixed(2)}px`;
+                    d.el.style.backgroundColor = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+                    d.el.style.boxShadow = d.mix > 0.02
+                        ? `0 0 ${(10 * d.mix).toFixed(1)}px rgba(77, 163, 255, ${(0.65 * d.mix).toFixed(3)})`
+                        : 'none';
+                }
+            }
+
+            // Opacidade das setas laterais quadro a quadro
+            const prevTargetOp = slideAtual <= 0 ? 0.2 : 1;
+            const nextTargetOp = slideAtual >= totalSlides - 1 ? 0.2 : 1;
+            if (
+                Math.abs(estadoSetas.prevOp - prevTargetOp) > 0.002 ||
+                Math.abs(estadoSetas.nextOp - nextTargetOp) > 0.002 ||
+                estadoSetas.sujo
+            ) {
+                estadoSetas.prevOp = damp(estadoSetas.prevOp, prevTargetOp, 10, dt);
+                estadoSetas.nextOp = damp(estadoSetas.nextOp, nextTargetOp, 10, dt);
+                if (btnPrevSlide) btnPrevSlide.style.opacity = estadoSetas.prevOp.toFixed(3);
+                if (btnNextSlide) btnNextSlide.style.opacity = estadoSetas.nextOp.toFixed(3);
+
+                if (
+                    Math.abs(estadoSetas.prevOp - prevTargetOp) < 0.002 &&
+                    Math.abs(estadoSetas.nextOp - nextTargetOp) < 0.002
+                ) {
+                    estadoSetas.prevOp = prevTargetOp;
+                    estadoSetas.nextOp = nextTargetOp;
+                    estadoSetas.sujo = false;
+                } else {
+                    movendo = true;
+                }
+            }
+
+            return movendo;
         }
 
-        navPills.forEach(pill => {
-            pill.addEventListener('click', () => {
-                if (pill.id === 'brand-pill') {
-                    animarExplosaoLogo();
-                }
-                const destino = parseInt(pill.dataset.slide, 10);
-                if (!isNaN(destino)) {
-                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                    if (botaoNav) animarLetrasSuave(botaoNav);
-                    irParaSlide(destino);
-                }
+        // Cliques nas abas do menu
+        navTabs.forEach(t => {
+            t.el.addEventListener('click', () => irParaSlide(t.slideIdx));
+        });
+
+        // Clique no logo Marlony.apps (explosãozinha só no título + volta ao slide 0)
+        brandPill?.addEventListener('click', () => {
+            dispararExplosaoTitulo();
+            irParaSlide(0);
+        });
+
+        // Demais botões de atalho entre slides
+        document.querySelectorAll('[data-goto]').forEach(el => {
+            if (el.id === 'brand-pill') return;
+            el.addEventListener('click', () => {
+                const dest = parseInt(el.dataset.goto, 10);
+                if (!isNaN(dest)) irParaSlide(dest);
             });
         });
 
-        pageDots.forEach(dot => {
-            dot.addEventListener('click', () => {
-                const destino = parseInt(dot.dataset.slide, 10);
-                if (!isNaN(destino)) {
-                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                    if (botaoNav) animarLetrasSuave(botaoNav);
-                    irParaSlide(destino);
-                }
-            });
+        btnPrevSlide?.addEventListener('click', () => {
+            if (slideAtual > 0) irParaSlide(slideAtual - 1);
         });
 
-        if (btnPrevSlide) {
-            btnPrevSlide.addEventListener('click', () => {
-                if (slideAtual > 0) {
-                    const destino = slideAtual - 1;
-                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                    if (botaoNav) animarLetrasSuave(botaoNav);
-                    irParaSlide(destino);
-                }
-            });
-        }
-
-        if (btnNextSlide) {
-            btnNextSlide.addEventListener('click', () => {
-                if (slideAtual < totalSlides - 1) {
-                    const destino = slideAtual + 1;
-                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                    if (botaoNav) animarLetrasSuave(botaoNav);
-                    irParaSlide(destino);
-                }
-            });
-        }
+        btnNextSlide?.addEventListener('click', () => {
+            if (slideAtual < totalSlides - 1) irParaSlide(slideAtual + 1);
+        });
 
         // Deslize lateral (swipe) no celular
         let toqueInicioX = 0;
@@ -2088,126 +2368,182 @@
             const deltaY = e.changedTouches[0].clientY - toqueInicioY;
 
             if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
-                let destino = null;
-                if (deltaX < 0 && slideAtual < totalSlides - 1) destino = slideAtual + 1;
-                else if (deltaX > 0 && slideAtual > 0) destino = slideAtual - 1;
-
-                if (destino !== null) {
-                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                    if (botaoNav) animarLetrasSuave(botaoNav);
-                    irParaSlide(destino);
-                }
+                if (deltaX < 0 && slideAtual < totalSlides - 1) irParaSlide(slideAtual + 1);
+                else if (deltaX > 0 && slideAtual > 0) irParaSlide(slideAtual - 1);
             }
         }, { passive: true });
 
+        // =========================================================
+        // 7. MODAL EM LIQUID GLASS ANIMADO QUADRO A QUADRO (SEM BOING)
+        // =========================================================
         const previewModal = document.getElementById('preview-modal');
+        const previewModalBox = document.getElementById('preview-modal-box');
+        const estadoModal = {
+            aberto: false,
+            mix: 0,
+            target: 0
+        };
+
+        function abrirModalPrevia() {
+            estadoModal.aberto = true;
+            estadoModal.target = 1;
+            previewModal?.classList.add('is-interactive');
+            acordarMotor();
+        }
+
+        function fecharModalPrevia() {
+            estadoModal.aberto = false;
+            estadoModal.target = 0;
+            previewModal?.classList.remove('is-interactive');
+            acordarMotor();
+        }
+
+        function atualizarModalFrame(dt) {
+            if (!previewModal || !previewModalBox) return false;
+            if (Math.abs(estadoModal.mix - estadoModal.target) < 0.001) {
+                if (estadoModal.mix !== estadoModal.target) {
+                    estadoModal.mix = estadoModal.target;
+                    previewModal.style.opacity = estadoModal.mix.toFixed(3);
+                    previewModalBox.style.opacity = estadoModal.mix.toFixed(3);
+                }
+                return false;
+            }
+
+            estadoModal.mix = damp(estadoModal.mix, estadoModal.target, 11, dt);
+            const m = clamp(estadoModal.mix, 0, 1);
+            const y = lerp(16, 0, m);
+            const sc = lerp(0.96, 1, m);
+
+            previewModal.style.opacity = m.toFixed(3);
+            previewModalBox.style.opacity = m.toFixed(3);
+            previewModalBox.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+            return true;
+        }
+
+        document.querySelectorAll('[data-open-preview]').forEach(btn => {
+            btn.addEventListener('click', abrirModalPrevia);
+        });
+        document.getElementById('close-preview-modal')?.addEventListener('click', fecharModalPrevia);
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+            btn.addEventListener('click', fecharModalPrevia);
+        });
+        previewModal?.addEventListener('click', (e) => {
+            if (e.target === previewModal) fecharModalPrevia();
+        });
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 fecharModalPrevia();
                 return;
             }
-            if (
-                previewModal.classList.contains('is-open') ||
-                e.altKey || e.ctrlKey || e.metaKey || e.shiftKey
-            ) {
-                return;
-            }
+            if (estadoModal.aberto || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
             if (e.key === 'ArrowLeft' && slideAtual > 0) {
                 e.preventDefault();
-                const destino = slideAtual - 1;
-                const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                if (botaoNav) animarLetrasSuave(botaoNav);
-                irParaSlide(destino);
+                irParaSlide(slideAtual - 1);
             } else if (e.key === 'ArrowRight' && slideAtual < totalSlides - 1) {
                 e.preventDefault();
-                const destino = slideAtual + 1;
-                const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
-                if (botaoNav) animarLetrasSuave(botaoNav);
-                irParaSlide(destino);
+                irParaSlide(slideAtual + 1);
             }
         });
 
-        atualizarSetasPagina();
-
         // =========================================================
-        // 4. MODAL DE PRÉVIA EM LIQUID GLASS
+        // 8. TOASTS E FLUXO DE DOWNLOAD APK QUADRO A QUADRO
         // =========================================================
-        function abrirModalPrevia() {
-            if (previewModal) previewModal.classList.add('is-open');
-        }
+        const activeToasts = [];
 
-        function fecharModalPrevia() {
-            if (previewModal) previewModal.classList.remove('is-open');
-        }
-
-        document.querySelectorAll('[data-open-preview]').forEach(btn => {
-            btn.addEventListener('click', abrirModalPrevia);
-        });
-
-        document.getElementById('close-preview-modal')?.addEventListener('click', fecharModalPrevia);
-        document.querySelectorAll('[data-close-modal]').forEach(btn => {
-            btn.addEventListener('click', fecharModalPrevia);
-        });
-
-        previewModal?.addEventListener('click', (e) => {
-            if (e.target === previewModal) fecharModalPrevia();
-        });
-
-        // =========================================================
-        // 5. TOASTS, PROGRESSO DE DOWNLOAD E BOTÕES "EM BREVE"
-        // =========================================================
         function mostrarToast(mensagem, corPonto = 'bg-g-cyan') {
             const container = document.getElementById('toast-container');
             if (!container) return;
             const toast = document.createElement('div');
-            toast.className = 'liquid-glass text-g-text px-4 py-3 rounded-full shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-500 translate-y-2 opacity-0 pointer-events-auto';
+            toast.className = 'liquid-glass text-g-text px-4 py-3 rounded-full shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2.5 pointer-events-auto';
+            toast.style.opacity = '0';
+            toast.style.transform = 'translate3d(0, 10px, 0)';
             toast.innerHTML = `<span class="w-2 h-2 rounded-full ${corPonto} shrink-0"></span><span>${mensagem}</span>`;
             container.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
-            setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => toast.remove(), 420);
-            }, 3200);
+
+            const tObj = { el: toast, mix: 0, target: 1, vida: 3.1 };
+            activeToasts.push(tObj);
+            acordarMotor();
+        }
+
+        function atualizarToastsFrame(dt) {
+            if (activeToasts.length === 0) return false;
+            for (let i = activeToasts.length - 1; i >= 0; i--) {
+                const t = activeToasts[i];
+                t.vida -= dt;
+                if (t.vida <= 0) t.target = 0;
+
+                t.mix = damp(t.mix, t.target, 11, dt);
+                const m = clamp(t.mix, 0, 1);
+                t.el.style.opacity = m.toFixed(3);
+                t.el.style.transform = `translate3d(0, ${(10 * (1 - m)).toFixed(2)}px, 0)`;
+
+                if (t.target === 0 && m < 0.008) {
+                    t.el.remove();
+                    activeToasts.splice(i, 1);
+                }
+            }
+            return activeToasts.length > 0;
         }
 
         const iconeDownloadSvg = `<svg class="dl-arrow w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>`;
         const iconeCheckSvg = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
 
         document.querySelectorAll('.apk-btn').forEach(btn => {
-            const btnContent = btn.querySelector('.btn-content');
+            const st = pressItems.get(btn);
+            if (!st) return;
+
             const defaultLabel = btn.dataset.labelDefault || 'Baixar APK';
             const loadingLabel = btn.dataset.labelLoading || 'Baixando...';
             const autoReset = btn.dataset.autoReset === 'true';
 
             let isBusy = false;
-            let resetTimer = null;
 
             btn.addEventListener('click', () => {
                 if (isBusy) return;
+                isBusy = true;
                 mostrarToast('Download do APK iniciado!', 'bg-g-cyan');
 
-                btn.classList.add('is-downloading');
-                btnContent.classList.add('fade-out');
+                st.dlTarget = 1;
+                st.progWidth = 0;
+                st.progAtivo = true;
+                st.progEncerrando = false;
+                st.contentAlphaTarget = 0;
+                st.contentOffsetTarget = -4;
+                acordarMotor();
 
                 setTimeout(() => {
-                    btnContent.innerHTML = `${iconeCheckSvg}<span class="btn-label">${loadingLabel}</span>`;
-                    btnContent.classList.remove('fade-out');
-                }, 260);
+                    if (st.contentEl) {
+                        st.contentEl.innerHTML = `${iconeCheckSvg}<span class="btn-label">${loadingLabel}</span>`;
+                        st.arrowEl = null;
+                    }
+                    st.contentOffsetY = 4;
+                    st.contentOffsetTarget = 0;
+                    st.contentAlphaTarget = 1;
+                    acordarMotor();
+                }, 190);
 
                 if (autoReset) {
-                    isBusy = true;
-                    clearTimeout(resetTimer);
-                    resetTimer = setTimeout(() => {
-                        btnContent.classList.add('fade-out');
-                        btn.classList.remove('is-downloading');
+                    setTimeout(() => {
+                        st.dlTarget = 0;
+                        st.progAtivo = false;
+                        st.progEncerrando = true;
+                        st.contentAlphaTarget = 0;
+                        st.contentOffsetTarget = -4;
+                        acordarMotor();
 
                         setTimeout(() => {
-                            btnContent.innerHTML = `${iconeDownloadSvg}<span class="btn-label">${defaultLabel}</span>`;
-                            btnContent.classList.remove('fade-out');
+                            if (st.contentEl) {
+                                st.contentEl.innerHTML = `${iconeDownloadSvg}<span class="btn-label">${defaultLabel}</span>`;
+                                st.arrowEl = st.contentEl.querySelector('.dl-arrow');
+                            }
+                            st.contentOffsetY = 4;
+                            st.contentOffsetTarget = 0;
+                            st.contentAlphaTarget = 1;
                             isBusy = false;
-                        }, 280);
-                    }, 3400);
+                            acordarMotor();
+                        }, 200);
+                    }, 3300);
                 }
             });
         });
@@ -2219,44 +2555,84 @@
         });
 
         // =========================================================
-        // 6. COREOGRAFIA SUAVE DE ENTRADA (LOGO + BARRA DE NAVEGAÇÃO)
+        // 9. ENTRADA INICIAL QUADRO A QUADRO DOS CARTÕES E BARRA DE ABAS
         // =========================================================
-        const headerNavGroup = document.getElementById('header-nav-group');
-        const brandTitleInit = document.getElementById('brand-pill-title');
-        if (brandTitleInit) {
-            brandTitleInit.classList.add('brand-title-pop');
-            setTimeout(() => brandTitleInit.classList.remove('brand-title-pop'), 760);
+        const cardsEntrada = [...document.querySelectorAll('[data-panel="0"] .panel-card')].map((el, idx) => {
+            el.style.opacity = '0';
+            el.style.transform = 'translate3d(0, 14px, 0)';
+            return { el, delay: idx * 0.07, mix: 0, concluido: false };
+        });
+
+        function atualizarEntradaInicialFrame(dt) {
+            let ativo = false;
+            for (let i = 0; i < cardsEntrada.length; i++) {
+                const c = cardsEntrada[i];
+                if (c.concluido) continue;
+                ativo = true;
+                if (c.delay > 0) {
+                    c.delay -= dt;
+                    continue;
+                }
+                c.mix = damp(c.mix, 1, 8.5, dt);
+                const m = clamp(c.mix, 0, 1);
+                c.el.style.opacity = m.toFixed(3);
+                c.el.style.transform = `translate3d(0, ${(14 * (1 - m)).toFixed(2)}px, 0)`;
+
+                if (1 - m < 0.001) {
+                    c.el.style.opacity = '';
+                    c.el.style.transform = '';
+                    c.concluido = true;
+                }
+            }
+            return ativo;
         }
 
-        if (headerNavGroup) {
-            const pillsTopo = [...headerNavGroup.querySelectorAll('.nav-pill')];
-            const ordemOutros = [...pillsTopo]
-                .filter(pill => parseInt(pill.dataset.slide, 10) !== 0)
-                .sort((a, b) => parseInt(b.dataset.slide, 10) - parseInt(a.dataset.slide, 10));
+        // Coreografia suave de boas-vindas APENAS nas 3 abas do menu (com boing fluido)
+        setTimeout(() => {
+            const outrasAbas = navTabs.filter(t => t.slideIdx !== 0).reverse();
+            outrasAbas.forEach((t, idx) => {
+                setTimeout(() => {
+                    t.expTarget = 1;
+                    acordarMotor();
+                }, idx * 170);
+            });
 
-            setTimeout(() => {
-                const passoExpansaoMs = 175;
-                const pausaAbertaMs = 540;
-                const passoRecolhimentoMs = 130;
+            const fecharEm = (outrasAbas.length - 1) * 170 + 560;
+            outrasAbas.forEach((t, idx) => {
+                setTimeout(() => {
+                    if (t.slideIdx !== slideAtual) {
+                        t.expTarget = 0;
+                        acordarMotor();
+                    }
+                }, fecharEm + idx * 130);
+            });
+        }, 480);
 
-                const pillAtivo = pillsTopo.find(p => parseInt(p.dataset.slide, 10) === slideAtual);
-                if (pillAtivo) pillAtivo.classList.add('nav-expanded');
+        // =========================================================
+        // LOOP PRINCIPAL (TICK QUADRO A QUADRO)
+        // =========================================================
+        function tickMotor(agora) {
+            const dt = clamp((agora - ultimoTempo) / 1000, 0.001, 0.032);
+            ultimoTempo = agora;
 
-                ordemOutros.forEach((pill, idx) => {
-                    setTimeout(() => pill.classList.add('nav-expanded'), idx * passoExpansaoMs);
-                });
+            const a1 = atualizarTituloFrame(dt);
+            const a2 = atualizarNavTabsFrame(dt);
+            const a3 = atualizarPressItemsFrame(dt);
+            const a4 = atualizarVidrosECapaFrame(dt);
+            const a5 = atualizarSlidesEDotsFrame(dt);
+            const a6 = atualizarModalFrame(dt);
+            const a7 = atualizarToastsFrame(dt);
+            const a8 = atualizarEntradaInicialFrame(dt);
 
-                const inicioRecolhimentoMs = (ordemOutros.length - 1) * passoExpansaoMs + pausaAbertaMs;
-
-                ordemOutros.forEach((pill, idx) => {
-                    setTimeout(() => {
-                        if (parseInt(pill.dataset.slide, 10) !== slideAtual) {
-                            pill.classList.remove('nav-expanded');
-                        }
-                    }, inicioRecolhimentoMs + idx * passoRecolhimentoMs);
-                });
-            }, 540);
+            if (a1 || a2 || a3 || a4 || a5 || a6 || a7 || a8) {
+                requestAnimationFrame(tickMotor);
+            } else {
+                rafAtivo = false;
+            }
         }
+
+        // Renderiza o primeiro frame sincronizado
+        acordarMotor();
     </script>
 </body>
 </html>
