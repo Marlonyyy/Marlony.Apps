@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aplicativos e Jogos — Marlony</title>
+    <title>Aplicativos e Jogos — Marlony (Edição de Natal 🎄)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,17 +19,19 @@
                     },
                     colors: {
                         g: {
-                            surface: '#16191E',
-                            card: '#1F242C',
-                            container: '#282E38',
-                            outline: '#3A414E',
-                            text: '#F1F3F4',
-                            subtext: '#A8B0BC',
-                            terracotta: '#E88D67',
-                            terracottaLight: 'rgba(232, 141, 103, 0.16)',
-                            terracottaDark: '#F2A98A',
-                            sage: '#7EC8A3',
-                            sageLight: 'rgba(126, 200, 163, 0.15)',
+                            surface: '#0F1614',
+                            card: '#16211E',
+                            container: '#1E2D29',
+                            outline: '#2E453E',
+                            text: '#F8FAFC',
+                            subtext: '#B2C5BF',
+                            terracotta: '#E63946',
+                            terracottaLight: 'rgba(230, 57, 70, 0.20)',
+                            terracottaDark: '#FF5A67',
+                            sage: '#2EC486',
+                            sageLight: 'rgba(46, 196, 134, 0.18)',
+                            gold: '#F6C453',
+                            goldLight: 'rgba(246, 196, 83, 0.18)',
                         }
                     }
                 }
@@ -50,6 +52,100 @@
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 18% 0%, rgba(230, 57, 70, 0.11) 0%, transparent 42%),
+                radial-gradient(circle at 82% 8%, rgba(46, 196, 134, 0.10) 0%, transparent 45%),
+                radial-gradient(circle at 50% 100%, rgba(246, 196, 83, 0.06) 0%, transparent 50%);
+        }
+
+        /* Canvas de neve suave ao fundo */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Fio minimalista de luzes de Natal no topo */
+        .christmas-lights {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 14px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 45;
+            padding: 0 12px;
+        }
+
+        .christmas-lights::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1.5px;
+            background: linear-gradient(90deg, transparent, rgba(246, 196, 83, 0.35), rgba(46, 196, 134, 0.35), transparent);
+        }
+
+        .light-bulb {
+            width: 6px;
+            height: 9px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            margin-top: 1px;
+            animation: bulbTwinkle var(--dur, 2.8s) ease-in-out infinite alternate;
+            animation-delay: var(--delay, 0s);
+        }
+
+        .light-bulb.bulb-red {
+            background: #FF5A67;
+            box-shadow: 0 2px 10px 1px rgba(230, 57, 70, 0.75);
+        }
+
+        .light-bulb.bulb-gold {
+            background: #F6C453;
+            box-shadow: 0 2px 10px 1px rgba(246, 196, 83, 0.75);
+        }
+
+        .light-bulb.bulb-green {
+            background: #34D399;
+            box-shadow: 0 2px 10px 1px rgba(46, 196, 134, 0.75);
+        }
+
+        .light-bulb.bulb-ice {
+            background: #E0F2FE;
+            box-shadow: 0 2px 10px 1px rgba(186, 230, 253, 0.75);
+        }
+
+        @keyframes bulbTwinkle {
+            0% { opacity: 0.35; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.12); }
+        }
+
+        /* Partícula de neve/estrela ao clicar nos botões */
+        .festive-spark {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            font-size: 12px;
+            user-select: none;
+            animation: sparkFly 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes sparkFly {
+            0% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(0.6) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate3d(var(--tx), var(--ty), 0) scale(1.15) rotate(var(--rot));
+            }
         }
 
         /* Botões da barra de navegação: boing fluido com largura exata e ícones centralizados */
@@ -163,7 +259,7 @@
         }
 
         .page-arrow-btn:hover:not(.is-disabled) {
-            border-color: rgba(255, 255, 255, 0.42);
+            border-color: rgba(246, 196, 83, 0.5);
             transform: scale(1.08);
         }
 
@@ -174,7 +270,7 @@
         }
 
         /* =========================================================
-           VIDRO REALISTA (DARK OPTICAL GLASS — DESKTOP)
+           VIDRO REALISTA NATALINO (FROSTED LIQUID GLASS — DESKTOP)
            ========================================================= */
         .liquid-glass {
             position: relative;
@@ -182,29 +278,30 @@
             background: linear-gradient(
                 165deg,
                 rgba(255, 255, 255, 0.11) 0%,
-                rgba(255, 255, 255, 0.04) 48%,
+                rgba(46, 196, 134, 0.04) 48%,
                 rgba(255, 255, 255, 0.07) 100%
             );
             backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
             -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
             border: 1.5px solid rgba(255, 255, 255, 0.18);
-            border-top-color: rgba(255, 255, 255, 0.34);
-            border-bottom-color: rgba(255, 255, 255, 0.22);
+            border-top-color: rgba(240, 249, 255, 0.38);
+            border-bottom-color: rgba(246, 196, 83, 0.22);
             box-shadow:
-                0 10px 28px -6px rgba(0, 0, 0, 0.65),
-                inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
-                inset 0 -1px 0.5px rgba(255, 255, 255, 0.12);
+                0 10px 28px -6px rgba(0, 0, 0, 0.68),
+                inset 0 1px 0.5px rgba(255, 255, 255, 0.30),
+                inset 0 -1px 0.5px rgba(246, 196, 83, 0.12);
         }
 
-        /* Reflexo óptico sutil que segue o cursor no vidro */
+        /* Reflexo óptico dourado/neve que segue o cursor no vidro */
         .liquid-glass::before {
             content: "";
             position: absolute;
             inset: 0;
             background: radial-gradient(
                 220px circle at var(--mx, 50%) var(--my, 50%),
-                rgba(255, 255, 255, 0.12) 0%,
-                transparent 65%
+                rgba(246, 196, 83, 0.14) 0%,
+                rgba(255, 255, 255, 0.06) 35%,
+                transparent 68%
             );
             opacity: 0;
             transition: opacity 0.35s ease;
@@ -215,7 +312,7 @@
             opacity: 1;
         }
 
-        /* Fio fino de refração na borda inferior do vidro */
+        /* Fio fino de refração natalina na borda inferior do vidro */
         .liquid-glass::after {
             content: "";
             position: absolute;
@@ -226,17 +323,17 @@
             background: linear-gradient(
                 90deg,
                 transparent 0%,
-                rgba(255, 255, 255, 0.45) 50%,
+                rgba(246, 196, 83, 0.55) 50%,
                 transparent 100%
             );
-            opacity: 0.35;
+            opacity: 0.38;
             transition: opacity 0.3s ease, left 0.3s ease, right 0.3s ease;
             pointer-events: none;
         }
 
         .liquid-glass:hover::after,
         .liquid-glass.glass-refracting::after {
-            opacity: 0.85;
+            opacity: 0.9;
             left: 8%;
             right: 8%;
         }
@@ -246,13 +343,13 @@
             overflow: hidden;
             background: linear-gradient(
                 165deg,
-                rgba(255, 255, 255, 0.22) 0%,
-                rgba(255, 255, 255, 0.12) 100%
+                rgba(230, 57, 70, 0.34) 0%,
+                rgba(246, 196, 83, 0.16) 100%
             );
             backdrop-filter: blur(28px) saturate(200%);
             -webkit-backdrop-filter: blur(28px) saturate(200%);
             color: #FFFFFF !important;
-            border: 1.5px solid rgba(255, 255, 255, 0.42);
+            border: 1.5px solid rgba(246, 196, 83, 0.48);
             box-shadow:
                 0 10px 26px -6px rgba(0, 0, 0, 0.72),
                 inset 0 1px 1px rgba(255, 255, 255, 0.45);
@@ -266,7 +363,7 @@
             bottom: 0;
             height: 2px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.75);
+            background: linear-gradient(90deg, #FF5A67, #F6C453);
             pointer-events: none;
         }
 
@@ -315,7 +412,7 @@
             border-radius: 50%;
             transform: scale(0);
             animation: gRippleAnim 0.85s cubic-bezier(0.2, 0, 0, 1) forwards;
-            background: rgba(255, 255, 255, 0.14);
+            background: rgba(246, 196, 83, 0.18);
             pointer-events: none;
         }
 
@@ -365,13 +462,13 @@
         }
 
         .page-dot:hover {
-            background: rgba(255, 255, 255, 0.55);
+            background: rgba(246, 196, 83, 0.65);
             transform: scale(1.15);
         }
 
         .page-dot.is-active {
             width: 26px;
-            background: #E88D67;
+            background: linear-gradient(90deg, #E63946, #F6C453);
         }
 
         /* Botão de download com transição de texto */
@@ -436,7 +533,7 @@
             #brand-pill.liquid-glass,
             .social-pill-btn.liquid-glass,
             #header-nav-group.liquid-glass {
-                background: rgba(31, 36, 44, 0.86);
+                background: rgba(22, 33, 30, 0.88);
                 backdrop-filter: blur(8px);
                 -webkit-backdrop-filter: blur(8px);
                 box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
@@ -447,8 +544,8 @@
             nav .nav-pill.liquid-glass {
                 background: linear-gradient(
                     165deg,
-                    rgba(43, 50, 61, 0.94) 0%,
-                    rgba(31, 36, 44, 0.92) 100%
+                    rgba(30, 45, 41, 0.94) 0%,
+                    rgba(22, 33, 30, 0.92) 100%
                 );
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
@@ -464,8 +561,8 @@
             nav .nav-pill.liquid-glass-active {
                 background: linear-gradient(
                     165deg,
-                    rgba(255, 255, 255, 0.24) 0%,
-                    rgba(255, 255, 255, 0.14) 100%
+                    rgba(230, 57, 70, 0.38) 0%,
+                    rgba(246, 196, 83, 0.18) 100%
                 );
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
@@ -582,17 +679,23 @@
 </head>
 <body class="bg-g-surface text-g-text antialiased selection:bg-g-terracottaLight selection:text-g-terracottaDark">
 
+    <!-- Canvas de Neve Suave -->
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <!-- Luzes de Natal Minimalistas no Topo -->
+    <div id="christmas-lights" class="christmas-lights" aria-hidden="true"></div>
+
     <!-- Barra Superior em Pílulas Separadas de Vidro Realista -->
     <header id="glass-header" class="sticky top-0 z-40 pt-3.5 pb-2.5 px-3 sm:px-6 pointer-events-none">
         <div class="max-w-6xl mx-auto flex flex-nowrap items-center justify-between gap-2.5">
-            <!-- Pílula Logo -->
-            <button id="brand-pill" type="button" data-slide="0" class="nav-pill g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0">
-                <span class="w-7 h-7 shrink-0 rounded-full bg-g-terracotta text-[#16191E] flex items-center justify-center">
+            <!-- Pílula Logo com Estrela de Natal Dourada -->
+            <button id="brand-pill" type="button" data-slide="0" title="Clique duplo para alternar nevasca ❄️" class="nav-pill g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0">
+                <span class="w-7 h-7 shrink-0 rounded-full bg-gradient-to-br from-[#F6C453] via-[#F59E0B] to-[#E63946] text-[#0F1614] flex items-center justify-center shadow-sm">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                        <path d="M12 1L14.4 8.8L22 12L14.4 15.2L12 23L9.6 15.2L2 12L9.6 8.8L12 1Z"/>
                     </svg>
                 </span>
-                <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Marlony<span class="text-g-terracotta">.apps</span></span>
+                <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Marlony<span class="text-g-terracotta">.apps</span> <span class="text-xs align-middle">🎄</span></span>
             </button>
 
             <!-- Grupo Direita: Pílula de Navegação (no topo no PC / embaixo centralizada no celular) + GitHub e YouTube no topo -->
@@ -615,7 +718,7 @@
                    rel="noopener noreferrer"
                    aria-label="Abrir página no GitHub"
                    title="GitHub"
-                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-text hover:text-white">
+                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-text hover:text-g-gold">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
                     </svg>
@@ -627,7 +730,7 @@
                    rel="noopener noreferrer"
                    aria-label="Abrir canal no YouTube"
                    title="YouTube"
-                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-[#ff6b6b] hover:text-[#ff8585]">
+                   class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-[#ff5a67] hover:text-[#ff858f]">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                     </svg>
@@ -657,7 +760,7 @@
                                     <span class="w-14 h-14 rounded-2xl bg-g-terracottaLight border border-g-terracotta/40 text-g-terracotta flex items-center justify-center">
                                         <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     </span>
-                                    <span class="font-display font-bold text-sm text-g-text">Quiz do Marlony</span>
+                                    <span class="font-display font-bold text-sm text-g-text">Quiz do Marlony 🎄</span>
                                     <span class="text-xs text-g-subtext">Capa do Aplicativo Principal</span>
                                 </div>
                             </div>
@@ -665,11 +768,14 @@
 
                         <div class="lg:col-span-6 space-y-3.5 sm:space-y-5">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-3.5 py-1.5 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark text-xs font-semibold">
-                                    Aplicativo Principal
+                                <span class="px-3.5 py-1.5 rounded-full bg-g-terracottaLight border border-g-terracotta/40 text-[#FF8A93] text-xs font-semibold">
+                                    Aplicativo Principal 🎅
                                 </span>
-                                <span id="mainAppVersion" class="px-3.5 py-1.5 rounded-full bg-g-sageLight border border-g-sage/30 text-g-sage text-xs font-semibold">
+                                <span id="mainAppVersion" class="px-3.5 py-1.5 rounded-full bg-g-sageLight border border-g-sage/35 text-g-sage text-xs font-semibold">
                                     Versão 2.0.1
+                                </span>
+                                <span class="px-3 py-1.5 rounded-full bg-g-goldLight border border-g-gold/35 text-g-gold text-xs font-semibold">
+                                    Especial de Natal ✨
                                 </span>
                             </div>
 
@@ -684,14 +790,14 @@
                             <div class="flex flex-wrap gap-2.5 sm:gap-3 pt-1">
                                 <a href="Quiz_Do_Marlony_Versao_2.0.1.apk"
                                    download
-                                   class="apk-btn g-press px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm inline-flex items-center gap-2"
+                                   class="apk-btn g-press px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-white font-semibold text-xs sm:text-sm inline-flex items-center gap-2 shadow-lg shadow-red-950/40"
                                    data-auto-reset="true"
-                                   data-text-default="Baixar APK ⚡"
-                                   data-text-success="Baixando... 📥">
-                                    <span class="btn-text">Baixar APK ⚡</span>
+                                   data-text-default="Baixar APK 🎁"
+                                   data-text-success="Baixando... 🛷">
+                                    <span class="btn-text">Baixar APK 🎁</span>
                                 </a>
 
-                                <button type="button" data-slide="2" class="nav-pill g-press px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-g-container border-2 border-g-outline hover:border-white/30 text-g-text font-medium text-xs sm:text-sm">
+                                <button type="button" data-slide="2" class="nav-pill g-press px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-g-container border-2 border-g-outline hover:border-g-gold/40 text-g-text font-medium text-xs sm:text-sm">
                                     Ver Novidades da v2.0.1
                                 </button>
                             </div>
@@ -702,7 +808,7 @@
                     <div class="grid sm:grid-cols-3 gap-3 sm:gap-4">
                         <button type="button" data-slide="1" class="mobile-card-compact nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
-                                <span class="text-xs font-semibold text-g-terracotta">Catálogo</span>
+                                <span class="text-xs font-semibold text-[#FF7A85]">Catálogo 🎄</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Meus Apps e Jogos</h3>
                                 <p class="text-xs text-g-subtext mt-1">Explore todos os projetos e baixe os APKs direto.</p>
                             </div>
@@ -713,7 +819,7 @@
 
                         <button type="button" data-slide="2" class="mobile-card-compact nav-pill g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
-                                <span class="text-xs font-semibold text-g-sage">Changelog</span>
+                                <span class="text-xs font-semibold text-g-sage">Changelog ❄️</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Atualizações</h3>
                                 <p class="text-xs text-g-subtext mt-1">Veja o que mudou na versão 2.0.1 e nos outros apps.</p>
                             </div>
@@ -724,7 +830,7 @@
 
                         <a href="https://github.com/Marlonyyy/APPS-DO-MARLONY" target="_blank" rel="noopener noreferrer" class="mobile-card-compact g-press liquid-glass rounded-[24px] p-5 text-left flex items-start justify-between gap-4">
                             <div>
-                                <span class="text-xs font-semibold text-amber-300">Repositório</span>
+                                <span class="text-xs font-semibold text-g-gold">Repositório ⭐</span>
                                 <h3 class="font-display font-bold text-base text-g-text mt-0.5">Código no GitHub</h3>
                                 <p class="text-xs text-g-subtext mt-1">Acompanhe os lançamentos e arquivos oficiais.</p>
                             </div>
@@ -742,17 +848,17 @@
                 <div class="max-w-6xl mx-auto px-4 sm:px-6">
                     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                         <div>
-                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Meus Aplicativos e Jogos</h2>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Meus Aplicativos e Jogos 🎄</h2>
                             <p class="text-sm text-g-subtext mt-1">Projetos desenvolvidos para Android — baixe e teste no seu aparelho.</p>
                         </div>
-                        <span class="px-3.5 py-1.5 rounded-full bg-g-card border-2 border-g-outline text-xs font-semibold text-g-subtext self-start sm:self-auto">
-                            3 projetos listados
+                        <span class="px-3.5 py-1.5 rounded-full bg-g-card border-2 border-g-outline text-xs font-semibold text-g-gold self-start sm:self-auto">
+                            3 projetos listados ✨
                         </span>
                     </div>
 
                     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                         <!-- CARD 1 -->
-                        <article class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
+                        <article class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-g-gold/35 flex flex-col justify-between">
                             <div>
                                 <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo1.jpg"
@@ -763,27 +869,27 @@
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
                                         <svg class="w-8 h-8 text-g-terracotta" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        <span class="text-xs font-medium">Jogo 1 • Em breve</span>
+                                        <span class="text-xs font-medium">Jogo 1 • Em breve 🎄</span>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
                                     <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">Versão 1.0.0</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/35 text-[#FF8A93] shrink-0">Versão 1.0.0</span>
                                 </div>
                                 <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição do seu primeiro jogo ou aplicativo criado.</p>
                             </div>
                             <a href="seu-jogo1.apk"
                                download
-                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-white font-semibold text-xs sm:text-sm flex items-center justify-center"
                                data-auto-reset="true"
                                data-text-default="Baixar APK 🎮"
-                               data-text-success="Baixando... 📥">
+                               data-text-success="Baixando... 🛷">
                                 <span class="btn-text">Baixar APK 🎮</span>
                             </a>
                         </article>
 
                         <!-- CARD 2 -->
-                        <article style="animation-delay: 60ms" class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
+                        <article style="animation-delay: 60ms" class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-g-gold/35 flex flex-col justify-between">
                             <div>
                                 <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-jogo2.jpg"
@@ -794,27 +900,27 @@
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
                                         <svg class="w-8 h-8 text-g-sage" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
-                                        <span class="text-xs font-medium">Jogo 2 • Em breve</span>
+                                        <span class="text-xs font-medium">Jogo 2 • Em breve ❄️</span>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
                                     <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">Versão 1.0.0</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-terracottaLight border border-g-terracotta/35 text-[#FF8A93] shrink-0">Versão 1.0.0</span>
                                 </div>
                                 <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição do seu segundo jogo ou aplicativo criado.</p>
                             </div>
                             <a href="seu-jogo2.apk"
                                download
-                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-white font-semibold text-xs sm:text-sm flex items-center justify-center"
                                data-auto-reset="true"
-                               data-text-default="Baixar APK 🎮"
-                               data-text-success="Baixando... 📥">
-                                <span class="btn-text">Baixar APK 🎮</span>
+                               data-text-default="Baixar APK 🎁"
+                               data-text-success="Baixando... 🛷">
+                                <span class="btn-text">Baixar APK 🎁</span>
                             </a>
                         </article>
 
                         <!-- CARD 3 -->
-                        <article style="animation-delay: 120ms" class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between">
+                        <article style="animation-delay: 120ms" class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-g-gold/35 flex flex-col justify-between">
                             <div>
                                 <div class="rounded-[18px] overflow-hidden border-2 border-g-outline bg-g-surface h-40 sm:h-44 mb-4 flex items-center justify-center">
                                     <img src="https://raw.githubusercontent.com/seu-usuario/seu-repositorio/main/imagem-app1.jpg"
@@ -824,22 +930,22 @@
                                          class="w-full h-full object-cover"
                                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                     <div class="hidden w-full h-full flex-col items-center justify-center gap-2 text-g-subtext">
-                                        <svg class="w-8 h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                                        <span class="text-xs font-medium">App Utilitário • Em breve</span>
+                                        <svg class="w-8 h-8 text-g-gold" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                        <span class="text-xs font-medium">App Utilitário • Em breve ⭐</span>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mb-2">
                                     <h3 class="font-display text-lg font-bold text-g-text">em desenvolvimento</h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage shrink-0">Versão 1.1.0</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-g-sageLight border border-g-sage/35 text-g-sage shrink-0">Versão 1.1.0</span>
                                 </div>
                                 <p class="text-sm text-g-subtext leading-relaxed mb-5">Descrição de uma ferramenta ou aplicativo utilitário em APK.</p>
                             </div>
                             <a href="seu-app.apk"
                                download
-                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm flex items-center justify-center"
+                               class="apk-btn g-press w-full py-3 px-4 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-white font-semibold text-xs sm:text-sm flex items-center justify-center"
                                data-auto-reset="true"
                                data-text-default="Baixar APK 📱"
-                               data-text-success="Baixando... 📥">
+                               data-text-success="Baixando... 🛷">
                                 <span class="btn-text">Baixar APK 📱</span>
                             </a>
                         </article>
@@ -851,7 +957,7 @@
             <section data-panel="2" class="slide-panel inactive-panel py-8 sm:py-12">
                 <div class="max-w-6xl mx-auto px-4 sm:px-6">
                     <div class="mb-6">
-                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Atualizações dos Aplicativos ⚡</h2>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">Atualizações dos Aplicativos ❄️</h2>
                         <p class="text-sm text-g-subtext mt-1">Registro oficial de novidades, melhorias e correções de bugs.</p>
                     </div>
 
@@ -859,10 +965,10 @@
                         <!-- ATUALIZAÇÃO 1 -->
                         <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline space-y-3">
                             <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-display font-bold text-lg text-g-text">Quiz do Marlony</h3>
-                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-g-sageLight border border-g-sage/30 text-g-sage">v2.0.1</span>
+                                <h3 class="font-display font-bold text-lg text-g-text">Quiz do Marlony 🎄</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-g-sageLight border border-g-sage/35 text-g-sage">v2.0.1</span>
                             </div>
-                            <span class="block text-xs font-medium text-g-terracotta">22/11/2026</span>
+                            <span class="block text-xs font-medium text-g-gold">22/11/2026</span>
                             <p class="text-sm text-g-subtext leading-relaxed">
                                 Atualização 2.0.1. Mudança de música de fundo, agora o fundo das telas tem um novo design, corrigido o bug da música continuar mesmo fechando o app e agora ambas as perguntas têm ilustrações.
                             </p>
@@ -872,7 +978,7 @@
                         <article class="mobile-card-compact g-press liquid-glass p-6 rounded-[24px] border-2 border-g-outline space-y-3">
                             <div class="flex items-center justify-between gap-2">
                                 <h3 class="font-display font-bold text-lg text-g-text">em desenvolvimento</h3>
-                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark">v1.0.0</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-g-terracottaLight border border-g-terracotta/35 text-[#FF8A93]">v1.0.0</span>
                             </div>
                             <span class="block text-xs font-medium text-g-subtext">20/11/2026</span>
                             <p class="text-sm text-g-subtext leading-relaxed">
@@ -920,7 +1026,7 @@
     <!-- Rodapé Minimalista (ancorado na base da tela) -->
     <footer class="relative z-10 mt-auto pt-8 pb-24 sm:pb-20 px-4 sm:px-6 border-t-2 border-g-outline">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-g-subtext">
-            <span class="font-display font-semibold text-g-text">Marlony.apps</span>
+            <span class="font-display font-semibold text-g-text">Marlony.apps <span class="text-g-gold">• Boas Festas 🎄</span></span>
             <span>© 2026 Gemini e Marlony • Aplicativos e Jogos</span>
         </div>
     </footer>
@@ -929,17 +1035,146 @@
         const isTelaCelular = () => window.innerWidth < 768;
 
         // =========================================================
-        // 1. FÍSICA DE PRESSIONAR / PUXAR BORDA (APENAS MOUSE NO DESKTOP)
+        // 0. EFEITO DE NEVE INTERATIVA & PISCA-PISCA NATALINO
+        // =========================================================
+        (function iniciarNatal() {
+            // Monta as luzes minimalistas no topo
+            const lightsContainer = document.getElementById('christmas-lights');
+            if (lightsContainer) {
+                const cores = ['bulb-red', 'bulb-gold', 'bulb-green', 'bulb-ice'];
+                const qtdLuzes = isTelaCelular() ? 10 : 22;
+                for (let i = 0; i < qtdLuzes; i++) {
+                    const bulb = document.createElement('span');
+                    bulb.className = `light-bulb ${cores[i % cores.length]}`;
+                    bulb.style.setProperty('--dur', `${(2.1 + (i % 4) * 0.45).toFixed(2)}s`);
+                    bulb.style.setProperty('--delay', `${(i * 0.22).toFixed(2)}s`);
+                    lightsContainer.appendChild(bulb);
+                }
+            }
+
+            // Canvas de neve
+            const canvas = document.getElementById('snow-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+            let modoNevasca = false;
+            let rajadaVento = 0;
+
+            function criarFlocos(quantidade) {
+                const lista = [];
+                for (let i = 0; i < quantidade; i++) {
+                    const camada = Math.random(); // 0 = fundo distante, 1 = mais próximo
+                    lista.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: 1.1 + camada * 2.4,
+                        speedY: 0.45 + camada * 1.15,
+                        drift: (Math.random() - 0.5) * 0.45,
+                        phase: Math.random() * Math.PI * 2,
+                        alpha: 0.22 + camada * 0.55,
+                        goldTint: Math.random() < 0.14 // 14% dos flocos têm um brilho dourado sutil
+                    });
+                }
+                return lista;
+            }
+
+            let flocos = criarFlocos(isTelaCelular() ? 30 : 75);
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }, { passive: true });
+
+            // Expõe rajada de vento ao trocar de slide e modo nevasca
+            window.soprarNeveNatal = (direcao = 1) => {
+                rajadaVento = direcao * (isTelaCelular() ? 3.2 : 5.5);
+            };
+
+            window.alternarModoNevasca = () => {
+                modoNevasca = !modoNevasca;
+                const base = isTelaCelular() ? 30 : 75;
+                flocos = criarFlocos(modoNevasca ? base * 2 : base);
+                return modoNevasca;
+            };
+
+            let animId = null;
+            function animarNeve() {
+                if (document.hidden) {
+                    animId = requestAnimationFrame(animarNeve);
+                    return;
+                }
+
+                ctx.clearRect(0, 0, width, height);
+                rajadaVento *= 0.96; // desacelera suavemente a brisa
+
+                const multVelocidade = modoNevasca ? 1.85 : 1;
+
+                for (let i = 0; i < flocos.length; i++) {
+                    const f = flocos[i];
+                    f.phase += 0.018;
+                    f.y += f.speedY * multVelocidade;
+                    f.x += f.drift + Math.sin(f.phase) * 0.35 + rajadaVento * (0.4 + f.r * 0.18);
+
+                    if (f.y > height + 8) {
+                        f.y = -8;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width + 10) f.x = -10;
+                    if (f.x < -10) f.x = width + 10;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = f.goldTint
+                        ? `rgba(246, 196, 83, ${f.alpha})`
+                        : `rgba(240, 249, 255, ${f.alpha})`;
+                    ctx.fill();
+                }
+
+                animId = requestAnimationFrame(animarNeve);
+            }
+
+            animarNeve();
+        })();
+
+        // =========================================================
+        // 1. FÍSICA DE PRESSIONAR / PUXAR BORDA + FAÍSCAS FESTIVAS
         // =========================================================
         let elementoArrastado = null;
         let inicioX = 0;
         let inicioY = 0;
         let arrastouSignificativamente = false;
 
+        function soltarFaiscasNatal(x, y) {
+            const simbolos = ['❄️', '✨', '⭐'];
+            const total = isTelaCelular() ? 3 : 5;
+            for (let i = 0; i < total; i++) {
+                const spark = document.createElement('span');
+                spark.className = 'festive-spark';
+                spark.textContent = simbolos[i % simbolos.length];
+                const angulo = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.6;
+                const dist = 26 + Math.random() * 28;
+                spark.style.left = `${x}px`;
+                spark.style.top = `${y}px`;
+                spark.style.setProperty('--tx', `${(Math.cos(angulo) * dist).toFixed(1)}px`);
+                spark.style.setProperty('--ty', `${(Math.sin(angulo) * dist - 14).toFixed(1)}px`);
+                spark.style.setProperty('--rot', `${((Math.random() - 0.5) * 90).toFixed(0)}deg`);
+                document.body.appendChild(spark);
+                setTimeout(() => spark.remove(), 860);
+            }
+        }
+
         document.addEventListener('pointerdown', (e) => {
-            if (e.pointerType !== 'mouse' || isTelaCelular()) return;
             const alvo = e.target.closest('.g-press');
             if (!alvo) return;
+
+            // Solta faíscas natalinas leves em botões e pílulas
+            if (alvo.matches('button, a')) {
+                soltarFaiscasNatal(e.clientX, e.clientY);
+            }
+
+            if (e.pointerType !== 'mouse' || isTelaCelular()) return;
 
             elementoArrastado = alvo;
             inicioX = e.clientX;
@@ -1127,7 +1362,6 @@
 
         function animarLetrasDoBotao(pill) {
             expandirBotaoTopo(pill);
-            // No celular, o próprio boing elástico da pílula e do ícone já anima sem timers por letra
             if (isTelaCelular()) return;
 
             const letras = pill.querySelectorAll('.nav-letter');
@@ -1168,7 +1402,12 @@
 
         function irParaSlide(indice) {
             if (indice < 0 || indice >= totalSlides || indice === slideAtual) return;
+            const direcaoVento = indice > slideAtual ? -1 : 1;
             slideAtual = indice;
+
+            if (typeof window.soprarNeveNatal === 'function') {
+                window.soprarNeveNatal(direcaoVento);
+            }
 
             clearTimeout(slideTransitionTimeout);
             pulsarRefracaoVidroTopo();
@@ -1212,6 +1451,17 @@
                     }
                 });
             }, duracao);
+        }
+
+        // Easter egg: clique duplo na logo alterna entre neve suave e nevasca
+        const brandPillEl = document.getElementById('brand-pill');
+        if (brandPillEl) {
+            brandPillEl.addEventListener('dblclick', () => {
+                if (typeof window.alternarModoNevasca === 'function') {
+                    const ativo = window.alternarModoNevasca();
+                    mostrarToast(ativo ? 'Modo Nevasca ativado! ❄️' : 'Neve suave ativada 🌨️');
+                }
+            });
         }
 
         navPills.forEach(pill => {
@@ -1327,7 +1577,7 @@
             const container = document.getElementById('toast-container');
             if (!container) return;
             const toast = document.createElement('div');
-            toast.className = 'bg-g-container border-2 border-g-outline text-g-text px-4 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
+            toast.className = 'bg-g-container border-2 border-g-gold/40 text-g-text px-4 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
             toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-g-sage"></span><span>${mensagem}</span>`;
             container.appendChild(toast);
             requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
@@ -1339,8 +1589,8 @@
 
         document.querySelectorAll('.apk-btn').forEach(btn => {
             const btnText = btn.querySelector('.btn-text');
-            const defaultText = btn.dataset.textDefault || 'Baixar APK';
-            const successText = btn.dataset.textSuccess || 'Baixando... 📥';
+            const defaultText = btn.dataset.textDefault || 'Baixar APK 🎁';
+            const successText = btn.dataset.textSuccess || 'Baixando... 🛷';
             const autoReset = btn.dataset.autoReset === 'true';
 
             let isBusy = false;
@@ -1348,10 +1598,10 @@
 
             btn.addEventListener('click', () => {
                 if (isBusy) return;
-                mostrarToast('Download iniciado!');
+                mostrarToast('Presente a caminho! Download iniciado 🎅');
 
-                btn.classList.remove('bg-g-terracotta', 'hover:bg-g-terracottaDark');
-                btn.classList.add('bg-g-sage');
+                btn.classList.remove('bg-g-terracotta', 'hover:bg-g-terracottaDark', 'text-white');
+                btn.classList.add('bg-g-sage', 'text-[#0F1614]');
                 btnText.classList.add('fade-out');
 
                 setTimeout(() => {
@@ -1364,8 +1614,8 @@
                     clearTimeout(resetTimer);
                     resetTimer = setTimeout(() => {
                         btnText.classList.add('fade-out');
-                        btn.classList.remove('bg-g-sage');
-                        btn.classList.add('bg-g-terracotta', 'hover:bg-g-terracottaDark');
+                        btn.classList.remove('bg-g-sage', 'text-[#0F1614]');
+                        btn.classList.add('bg-g-terracotta', 'hover:bg-g-terracottaDark', 'text-white');
 
                         setTimeout(() => {
                             btnText.textContent = defaultText;
